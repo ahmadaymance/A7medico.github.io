@@ -1020,4 +1020,88 @@ h1 strong {
     font-size: clamp(8px, 2.4vw, 13px);
   }
 }
-.ticker span { padding-inline-end: .65em; }
+.ticker span {
+  padding-inline-end: 0.65em;
+}
+
+/* Shared scene boundaries. The front frame crosses the bottom of the sticky stage. */
+html.lenis-smooth {
+  scroll-behavior: auto;
+}
+main {
+  overflow: clip;
+}
+.story .sequence {
+  position: relative;
+  background: none;
+  z-index: 2;
+  pointer-events: none;
+}
+.story .sequence:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  clip-path: inset(0 var(--edge, 0%) round var(--edge, 0%));
+}
+.story .pin {
+  overflow: visible;
+}
+.story .row {
+  position: relative;
+  border-top-color: transparent;
+}
+.story .row:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+  transform: scaleX(var(--stroke, 1));
+}
+[dir="rtl"].story .row:before {
+  transform-origin: right;
+}
+.story .shot:focus-visible,
+.story .case:focus-within,
+.story footer:focus-within,
+.story footer a:focus-visible {
+  opacity: 1 !important;
+  translate: none !important;
+  clip-path: none !important;
+}
+.story .frames img:last-child {
+  filter: saturate(0.66);
+}
+.story .ticker div {
+  animation-duration: 54s;
+}
+@media (max-width: 740px) {
+  .story .sequence {
+    height: 190svh;
+  }
+  .story .pin {
+    height: 100svh;
+  }
+}
+.story .row:after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--gap) * -0.5);
+  top: var(--packet, 0%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+  transform: translate(-50%, -50%);
+  opacity: clamp(
+    0,
+    min(calc(var(--packet, 0%) * 9), calc((100% - var(--packet, 0%)) * 9)),
+    100%
+  );
+}
+[dir="rtl"].story .row:after {
+  transform: translate(50%, -50%);
+}

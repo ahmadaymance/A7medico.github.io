@@ -1,3 +1,6 @@
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import { createStory } from "./story";
 import { topology } from "./network";
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -30,10 +33,14 @@ const updateClock = () => {
 updateClock();
 setInterval(updateClock, 15000);
 
+const story = createStory();
+let smooth: Lenis | undefined;
 const nav = get("#nav");
 const menu = get("#menu");
 function toggleMenu(open: boolean) {
   nav.hidden = !open;
+  if (open) smooth?.stop();
+  else smooth?.start();
   get("main").inert = open;
   menu.setAttribute("aria-expanded", String(open));
   root.classList.toggle("menu-open", open);
@@ -41,7 +48,31 @@ function toggleMenu(open: boolean) {
 }
 menu.onclick = () => toggleMenu(nav.hidden);
 document.addEventListener("click", (event) => {
-  if (!nav.hidden && (event.target as Element).closest("a")) toggleMenu(false);
+  const link = (event.target as Element).closest("a");
+  if (!link) return;
+  if (!nav.hidden) toggleMenu(false);
+  if (
+    !smooth ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.shiftKey ||
+    !link.getAttribute("href")?.startsWith("#")
+  )
+    return;
+  const section = document.getElementById(link.hash.slice(1));
+  if (!section) return;
+  event.preventDefault();
+  if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  // Pass focus to the destination without triggering a second native scroll.
+  section.tabIndex = -1;
+  section.focus({ preventScroll: true });
+  smooth.scrollTo(section, {
+    duration: 1.18,
+    easing: (t) => 1 - Math.pow(1 - t, 3),
+  });
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !nav.hidden) {
@@ -81,6 +112,7 @@ function language(ar: boolean) {
     if (ar) el.textContent = el.dataset.ar!;
     else el.innerHTML = english;
   }
+  story.refreshText();
   canvas.style.transform = ar ? "scaleX(-1)" : "none";
   motionLabel();
   paint();
@@ -93,7 +125,7 @@ lang.onclick = () => {
 const metricNodes = document.querySelectorAll<HTMLElement>("[data-number]");
 const terminal = get("code");
 const log = terminal.textContent!;
-const animations = new Set<Animation>();
+
 let counterStart = 0;
 function count(now: number) {
   const f = paused ? 1 : Math.min((now - counterStart) / 1250, 1);
@@ -105,36 +137,14 @@ function count(now: number) {
   terminal.textContent = log.slice(0, Math.ceil(log.length * f));
   if (f < 1) requestAnimationFrame(count);
 }
-const reveal = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      reveal.unobserve(entry.target);
-      if (paused) continue;
-      const el = entry.target;
-      const title = el.classList.contains("display");
-      const anim = el.animate(
-        [
-          {
-            opacity: 0.1,
-            transform: "translateY(55px)",
-            clipPath: title ? "inset(0 0 90%)" : "inset(-25%)",
-          },
-          { opacity: 1, transform: "none", clipPath: "inset(-25%)" },
-        ],
-        { duration: 850, easing: "cubic-bezier(.16,.8,.26,1)" },
-      );
-      animations.add(anim);
-      anim.onfinish = () => animations.delete(anim);
-      if (el.contains(terminal)) {
-        counterStart = performance.now();
-        requestAnimationFrame(count);
-      }
-    }
-  },
-  { threshold: 0.08 },
-);
-document.querySelectorAll(".reveal").forEach((el) => reveal.observe(el));
+const metricsObserver = new IntersectionObserver((entries) => {
+  if (entries.some((entry) => entry.isIntersecting)) {
+    metricsObserver.disconnect();
+    counterStart = performance.now();
+    requestAnimationFrame(count);
+  }
+});
+metricsObserver.observe(get(".metrics"));
 
 let x = 0,
   y = 0,
@@ -147,25 +157,31 @@ let heroVisible = true;
 const narrow = matchMedia("(max-width: 740px)");
 const title = get("h1");
 const pitch = get(".pitch");
-const shots = [...document.querySelectorAll<HTMLElement>(".shot img")];
+const nameParts = title.querySelectorAll<HTMLElement>("span,strong");
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 function paint() {
   const progress = paused ? 0 : clamp(scrollY / hero.offsetHeight);
   const direction = arabic ? -1 : 1;
-  const shift = progress * 100;
+  const shift = 1 - (1 - progress) ** 2;
+  const travel = narrow.matches ? -80 : hero.offsetHeight * 0.48;
+  const exit = clamp((progress - 0.53) / 0.47);
+  const dx = x * 13 + exit * exit * object.offsetWidth * 0.64 * direction;
+  const dy = Math.sin(t * 1.25) * 7 + y * 10 + progress * travel;
+  const angle = (x * 1.25 + Math.sin(t * 0.73) * 1.35 + shift * 37) * direction;
   object.style.transform =
     "translate3d(" +
-    (x * 13 + shift * 0.08 * direction) +
+    dx +
     "px," +
-    (Math.sin(t * 1.25) * 7 + y * 10 + shift * (narrow.matches ? -0.6 : 1.65)) +
+    dy +
     "px,0) rotate(" +
-    (x * 1.25 + Math.sin(t * 0.73) * 1.35 + progress * 26) * direction +
+    angle +
     "deg) scale(" +
-    (1 - progress * 0.46) +
+    (1 - shift * 0.55) +
     ")";
-  title.style.transform =
-    "translate3d(" + -progress * 13 + "vw," + -shift * 0.3 + "px,0)";
-  pitch.style.transform = "translateY(" + -shift * 0.55 + "px)";
+  nameParts.forEach((part, i) => {
+    part.style.translate = (i ? 1 : -1) * shift * 38 + "vw 0";
+  });
+  pitch.style.translate = "0 " + -shift * 65 + "px";
   network.render(t, x, y);
 }
 function loop(now: number) {
@@ -191,49 +207,11 @@ new ResizeObserver(() => {
   paint();
 }).observe(canvas);
 matchMedia("(prefers-color-scheme:light)").onchange = paint;
-// The interlude is pinned for one viewport. The three previews land in project order.
-const sequence = get(".sequence");
-const words = sequence.querySelectorAll<HTMLElement>(".display");
-const frames = [...sequence.querySelectorAll("img")];
-function transitionScene() {
-  if (paused) return;
-  const rect = sequence.getBoundingClientRect();
-  if (rect.top > innerHeight || rect.bottom < 0) return;
-  const distance = Math.max(1, rect.height - get(".pin").offsetHeight);
-  const p = clamp(-rect.top / distance);
-  const shift = clamp(1 - rect.top / innerHeight);
-  const spread = (1 - shift) * 55 + p * 34;
-  words[0]!.style.transform = "translateX(" + -spread + "vw)";
-  words[1]!.style.transform = "translateX(" + spread + "vw)";
-  frames.forEach((frame, i) => {
-    const v = clamp((p - i * 0.19) / 0.6);
-    const eased = 1 - (1 - v) ** 3;
-    const sign = i === 1 ? -1 : 1;
-    frame.style.transform =
-      "translate3d(" +
-      ((1 - eased) * sign * 85 + (2 - i) * sign * 7) +
-      "vw," +
-      (1 - eased) * 75 +
-      "vh,0) rotate(" +
-      ((1 - eased) * sign * 35 + (2 - i) * sign * 7) +
-      "deg) scale(" +
-      (eased * 0.7 + 0.3) +
-      ")";
-  });
-}
 let scrolling = false;
 function scrollScene() {
   scrolling = false;
-  transitionScene();
   root.classList.toggle("past", scrollY > 36);
-  for (const shot of shots) {
-    const rect = shot.parentElement!.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > innerHeight) continue;
-    const ratio = clamp((innerHeight - rect.top) / (innerHeight + rect.height));
-    shot.style.transform = paused
-      ? "none"
-      : "translateY(" + (ratio - 0.5) * 9 + "%) scale(1.1)";
-  }
+  story.draw();
 }
 addEventListener(
   "scroll",
@@ -281,8 +259,18 @@ targets.forEach((el) => {
 function setPaused(stop: boolean) {
   paused = stop;
   root.classList.toggle("paused", paused);
+  story.enable(!stop);
   if (stop) {
-    animations.forEach((a) => a.finish());
+    smooth?.destroy();
+    smooth = undefined;
+  } else if (!smooth && mouse.matches) {
+    smooth = new Lenis({
+      autoRaf: true,
+      lerp: 0.12,
+      stopInertiaOnNavigate: true,
+    });
+  }
+  if (stop) {
     targets.forEach((el) => {
       el.style.transform = "";
     });
