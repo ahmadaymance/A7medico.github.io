@@ -245,7 +245,7 @@ time {
     clip-path: inset(0);
   }
 }
-#home {
+.hero-scene {
   min-height: max(100svh, 54vw, 690px);
   position: relative;
   isolation: isolate;
@@ -253,7 +253,7 @@ time {
   overflow: clip;
   background: radial-gradient(ellipse at 86% 57%, #b0ce100c, transparent 45%);
 }
-#home:after {
+.hero-scene:after {
   content: "";
   position: absolute;
   inset: 0;
@@ -476,7 +476,7 @@ h2.label {
 .facts p,
 .case p,
 .row p,
-#skills > p {
+#skills .sheet > p {
   font-size: clamp(17px, 1.35vw, 25px);
   line-height: 1.55;
   color: var(--muted);
@@ -582,7 +582,7 @@ h3 {
 .row p {
   margin-top: 14px;
 }
-#skills > p {
+#skills .sheet > p {
   margin-inline-start: 35%;
 }
 footer.block {
@@ -736,7 +736,7 @@ footer a:hover {
   .action span[aria-hidden] {
     font-size: 18px;
   }
-  #home {
+  .hero-scene {
     padding-top: 94px;
     min-height: 100svh;
     padding-bottom: 108px;
@@ -797,7 +797,7 @@ footer a:hover {
   .row b {
     margin: 12px 0;
   }
-  #skills > p {
+  #skills .sheet > p {
     margin: 0;
   }
   .bottom {
@@ -858,7 +858,7 @@ h1 strong {
   .pitch {
     margin-top: 14svh;
   }
-  #home {
+  .hero-scene {
     min-height: max(680px, 86svh);
   }
   .object {
@@ -867,7 +867,7 @@ h1 strong {
   }
 }
 @media (max-width: 740px) {
-  #home {
+  .hero-scene {
     padding-top: clamp(86px, 12svh, 115px);
   }
   .object {
@@ -1061,11 +1061,7 @@ main {
   background: var(--accent);
   box-shadow: 0 0 14px var(--accent);
   transform: translate(-50%, -50%);
-  opacity: clamp(
-    0,
-    min(calc(var(--packet, 0%) * 9), calc((100% - var(--packet, 0%)) * 9)),
-    100%
-  );
+  opacity: var(--pulse, 0);
 }
 [dir="rtl"].story .row:after {
   transform: translate(50%, -50%);
@@ -1307,7 +1303,7 @@ main {
 .story #projects::after {
   content: "";
   display: block;
-  height: 32svh;
+  height: 132svh;
 }
 .chapter-type.display {
   font-size: 13vw;
@@ -1320,7 +1316,7 @@ main {
 #skills h2 {
   margin-bottom: 2vw;
 }
-#skills > .chapter-type {
+#skills .sheet > .chapter-type {
   margin-inline-start: 0;
   max-width: none;
   color: var(--fg);
@@ -1333,13 +1329,10 @@ main {
 [dir="rtl"] .chapter-type.display {
   letter-spacing: 0;
 }
-.story #experience {
-  position: relative;
-  z-index: 1;
-}
+
 @media (max-width: 740px) {
   .chapter-type.display,
-  #skills > .chapter-type {
+  #skills .sheet > .chapter-type {
     margin-bottom: 28px;
   }
 }
@@ -1406,5 +1399,225 @@ main {
   .case .tools,
   .case .metrics {
     margin-block: 10px;
+  }
+}
+
+/* Leave a viewport for the following section to cover the pinned page. */
+.scene,
+footer.block {
+  position: relative;
+  isolation: isolate;
+}
+.scene,
+#contact {
+  scroll-margin-top: -72px;
+}
+.sheet {
+  position: relative;
+  overflow: clip;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+.story .scene,
+.story #projects {
+  margin-block-end: -100svh;
+}
+.story .scene::after {
+  content: "";
+  display: block;
+  height: 100svh;
+  pointer-events: none;
+}
+.story .sheet {
+  position: sticky;
+  top: var(--hold, 0px);
+  min-height: 100svh;
+  transform-origin: 50% 46%;
+}
+.story .sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #050711;
+  opacity: var(--shade, 0);
+  z-index: 3;
+}
+.story .scene:not(#home)::after {
+  height: 130svh;
+}
+.story .scene:not(#home) .sheet {
+  padding-bottom: clamp(4rem, 10svh, 9rem);
+}
+.about-scene {
+  --fg: #f6f7ec;
+  --muted: #ced6c9;
+  --accent: var(--acid);
+  background:
+    radial-gradient(ellipse at 90% 80%, #293820, transparent 61%), #141a15;
+}
+.about-scene .block {
+  padding-block: clamp(50px, 7svh, 100px) 0;
+  border: 0;
+}
+.about-scene .facts {
+  margin-top: clamp(34px, 6svh, 95px);
+}
+#experience .sheet {
+  --fg: #181a14;
+  --muted: #40423a;
+  --accent: #475705;
+  --rule: #15171044;
+  background: #f4f3e9;
+}
+#skills .sheet {
+  --fg: #f1f3ff;
+  --muted: #d3d9e9;
+  --accent: var(--acid);
+  --rule: #d4e0ff40;
+  background:
+    radial-gradient(ellipse at 100% 10%, #203459, transparent 60%), #0b1220;
+}
+#experience .sheet,
+#skills .sheet,
+footer.block {
+  padding-top: clamp(100px, 13svh, 190px);
+}
+#experience .row,
+#skills .row {
+  padding-block: clamp(26px, 4svh, 78px);
+}
+#experience .chapter-type,
+#skills .chapter-type {
+  margin-bottom: 4svh;
+}
+footer.block {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: clip;
+  gap: clamp(26px, 5vh, 82px);
+}
+footer.block :is(.facts, .bottom, h2) {
+  margin-block: 0;
+}
+footer.block .display {
+  width: fit-content;
+  line-height: 1.14;
+  font-size: 14vw;
+}
+[dir="rtl"] footer.block .display {
+  font-size: 10vw;
+}
+#nav #motion {
+  display: flex;
+  margin-top: 20px;
+  border-top: 1px solid var(--rule);
+  width: 100%;
+  font:
+    500 14px Inter,
+    Arial,
+    sans-serif;
+}
+#nav a {
+  font-size: clamp(34px, min(8vw, 9.7svh), 150px);
+}
+.base .scroll {
+  position: static;
+  transform: none;
+}
+@media (max-width: 740px) {
+  .base .scroll {
+    display: block;
+  }
+  .base .scroll span {
+    display: none;
+  }
+  .base .scroll {
+    font-size: 23px;
+    padding-inline: 12px;
+  }
+  footer.block {
+    padding-bottom: 28px;
+  }
+  .about-scene .block {
+    padding-top: 44px;
+  }
+}
+
+@media (scripting: none) {
+  #nav #motion {
+    display: none;
+  }
+}
+
+/* Subtle moving signal through the open areas of the page. */
+.story
+  :is(.about-scene, #experience .sheet, #skills .sheet, footer.block)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 70vmax;
+  aspect-ratio: 1;
+  top: 0;
+  right: -38vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  color: currentColor;
+  opacity: 0.09;
+  background: repeating-radial-gradient(
+    ellipse at 40% 50%,
+    transparent 0 5%,
+    currentColor 5.05%,
+    transparent 5.18%
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  animation: orbit 28s linear infinite;
+}
+.story footer.block::after {
+  opacity: 0.18;
+  top: -16%;
+  right: -30vmax;
+}
+.story #skills .sheet::after {
+  color: var(--accent);
+  animation-direction: reverse;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.story .block h2.label::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-inline-end: 10px;
+  animation: heartbeat 2.8s ease-in-out infinite alternate;
+}
+@keyframes heartbeat {
+  from {
+    opacity: 0.55;
+    scale: 0.78;
+  }
+  to {
+    opacity: 1;
+    scale: 1.12;
+  }
+}
+@media (max-width: 740px) {
+  .base .scroll span {
+    display: inline;
+    font-size: 10px;
+    vertical-align: middle;
+  }
+  .base .scroll {
+    font-size: 14px;
+    padding-inline: 0;
   }
 }

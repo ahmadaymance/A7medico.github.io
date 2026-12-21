@@ -61,9 +61,19 @@ export function createStory() {
   });
   const credits = el("#contact");
   const ticker = el(".ticker div");
-  const home = el("#home");
+  const sheets = all(".sheet");
+  const home = el(".hero-scene");
+  const contactLink = el("footer .display");
+  // Pinned elements report the current stick position in offsetTop. Measure
+  // their descendants against the wrapper so resizing mid-scroll is stable.
+  function naturalBox(node: HTMLElement) {
+    const rect = box(node);
+    const sheet = node.closest<HTMLElement>(".sheet");
+    if (sheet) rect.top += box(sheet.parentElement!).top - box(sheet).top;
+    return rect;
+  }
   const content = all(
-    ".facts p, .row, .block h2, #skills > p, footer .display, .bottom",
+    ".facts p, .row, .block h2, #skills .sheet > p:not(.chapter-type), .bottom",
   );
   let tokens: HTMLElement[] = [];
   let enabled = false;
@@ -94,7 +104,7 @@ export function createStory() {
     const vw = document.documentElement.clientWidth;
     const rtl = document.dir === "rtl" ? -1 : 1;
     const height = home.offsetHeight;
-    const start = box(statement);
+    const start = naturalBox(statement);
     const stage = box(gallery);
     const pinHeight = backdrop.offsetHeight;
     const end = stage.top + stage.height - pinHeight;
@@ -116,6 +126,30 @@ export function createStory() {
         previous = y;
       });
     }
+
+    // The same depth curve as the project stack, with a separate entrance for
+    // the text so reading and navigation never depend on an elapsed timer.
+    for (const sheet of sheets) {
+      const origin = box(sheet.parentElement!).top;
+      const height = sheet.offsetHeight;
+      const exit = box(
+        sheet.parentElement!.nextElementSibling as HTMLElement,
+      ).top;
+      const top = Math.min(0, vh - height);
+      reset.add(sheet);
+      sheet.style.setProperty("--hold", top + "px");
+      track(origin - vh, exit, (scroll) => {
+        const enter =
+          sheet === home ? 0 : 1 - ease((scroll + vh - origin) / vh);
+        const leave = ease((scroll + vh - exit) / vh);
+        sheet.style.scale = String(1 - 0.145 * leave - 0.045 * enter);
+        sheet.style.translate = "0 " + -7 * leave + "svh";
+        sheet.style.borderRadius = 4 * (enter + leave) + "vw";
+        sheet.style.setProperty("--shade", String(0.52 * leave));
+      });
+    }
+    reset.add(statement);
+    reset.add(contactLink);
     reset.add(ticker);
     reset.add(credits);
     reset.add(destination);
@@ -123,6 +157,9 @@ export function createStory() {
     track(0, start.top + start.height, (scroll) => {
       const passage = clamp((scroll + vh - height) / (vh + 90));
       ticker.style.translate = `${-passage * 22}vw 0`;
+      const approach = 1 - ease((scroll + vh - start.top) / (vh * 0.7));
+      statement.style.translate = rtl * approach * 19 + "vw 0";
+      statement.style.scale = String(1 - 0.13 * approach);
       const read = clamp(
         (scroll + vh * 0.91 - start.top) / (start.height + vh * 0.33),
       );
@@ -132,7 +169,12 @@ export function createStory() {
       });
     });
     track(foot.top - vh, pageHeight, (scroll) => {
-      const finish = ease((scroll + vh - foot.top) / last);
+      const finish = ease((scroll + vh - foot.top) / Math.min(vh, last));
+      const remaining = 1 - finish;
+      contactLink.style.translate =
+        rtl * (-25 * remaining) + "vw " + remaining * 7 + "svh";
+      contactLink.style.scale = String(1 - 0.27 * remaining);
+      contactLink.style.rotate = -6 * rtl * remaining + "deg";
       credits.style.clipPath = `inset(0 ${(1 - finish) * 7}% 0 round ${(1 - finish) * 6}vw)`;
     });
 
@@ -191,20 +233,17 @@ export function createStory() {
       const image = shot.querySelector("img")!;
       const copy = [...details[i]!.children] as HTMLElement[];
       const start = origins[i]!;
-      const next = origins[i + 1];
+      const next = origins[i + 1] ?? box(el("#experience")).top;
       const side = i % 2 === 0 ? -rtl : rtl;
       const height = heights[i]!;
-      const exit = next ?? start + height + vh * 0.32;
+      const exit = next;
       const stickyTop = Math.min(0, vh - height);
       chapter.style.setProperty("--hold", stickyTop + "px");
       for (const item of [chapter, shot, image, ...copy]) reset.add(item);
       track(start - vh, exit, (scroll) => {
         const enter = i === 0 ? 0 : 1 - ease((scroll + vh - start) / vh);
-        const leave = next === undefined ? 0 : ease((scroll + vh - exit) / vh);
-        const release =
-          next === undefined
-            ? ease((scroll - start + stickyTop - vh * 0.32) / vh)
-            : 0;
+        const leave = ease((scroll + vh - exit) / vh);
+        const release = i === chapters.length - 1 ? leave : 0;
         const depth = enter + leave;
         chapter.style.scale = String(1 - leave * 0.145);
         chapter.style.translate = "0 " + -leave * 7 + "svh";
@@ -239,19 +278,21 @@ export function createStory() {
 
     // The type arrives from alternating sides and separates again on exit.
     for (const [i, line] of all(".chapter-type").entries()) {
-      const rect = box(line);
+      const rect = naturalBox(line);
       const side = rtl * (i === 0 ? 1 : -1);
       reset.add(line);
       track(rect.top - vh, rect.top + rect.height, (scroll) => {
         const p = clamp((scroll + vh - rect.top) / (vh + rect.height));
         const inView = ease(p / 0.36);
-        const out = ease((p - 0.66) / 0.34);
+        const out = ease(
+          (scroll - rect.top + rect.height * 0.2) / (rect.height + vh * 0.12),
+        );
         line.style.translate = side * ((1 - inView) * 49 - out * 31) + "vw 0";
         line.style.scale = String(0.75 + inView * 0.25 - out * 0.1);
       });
     }
     for (const node of content) {
-      const rect = box(node);
+      const rect = naturalBox(node);
       const heading = node.classList.contains("display");
       const row = node.classList.contains("row");
       if (row) {
@@ -261,6 +302,10 @@ export function createStory() {
           (scroll) => {
             const signal = clamp((scroll + vh * 0.65 - rect.top) / rect.height);
             node.style.setProperty("--packet", signal * 100 + "%");
+            node.style.setProperty(
+              "--pulse",
+              String(Math.min(1, signal * 12, (1 - signal) * 12)),
+            );
           },
         );
       }
@@ -269,7 +314,7 @@ export function createStory() {
       children.forEach((child) => reset.add(child));
       reset.add(node);
       const available = Math.max(1, pageHeight - rect.top);
-      const duration = Math.min(vh * 0.35, available * 0.78);
+      const duration = Math.min(vh * 0.29, available * 0.78);
       track(rect.top - vh, rect.top - vh + duration, (scroll) => {
         const distance = scroll + vh - rect.top;
         const f = clamp(distance / duration);
@@ -310,6 +355,7 @@ export function createStory() {
           "clip-path",
           "--stroke",
           "--packet",
+          "--pulse",
           "--hold",
           "--shade",
           "border-radius",
@@ -324,7 +370,7 @@ export function createStory() {
   const observer = new ResizeObserver(layout);
   observer.observe(el("main"));
   observer.observe(statement);
-  chapters.forEach((chapter) => observer.observe(chapter));
+  [...chapters, ...sheets].forEach((panel) => observer.observe(panel));
   addEventListener("resize", layout);
   document.fonts.ready.then(layout);
   return { draw, enable, refreshText };

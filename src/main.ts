@@ -17,7 +17,7 @@ if (document.readyState === "complete") advance();
 else addEventListener("load", advance, { once: true });
 
 const root = document.documentElement;
-const hero = get("#home");
+const hero = get(".hero-scene");
 const object = get(".object");
 const canvas = get<HTMLCanvasElement>("canvas");
 const network = topology(canvas);
@@ -182,7 +182,7 @@ function paint() {
   const progress = paused ? 0 : clamp(scrollY / hero.offsetHeight);
   const direction = arabic ? -1 : 1;
   const shift = 1 - (1 - progress) ** 2;
-  const travel = narrow.matches ? -80 : hero.offsetHeight * 0.48;
+  const travel = narrow.matches ? -125 : -hero.offsetHeight * 0.24;
   const exit = clamp((progress - 0.53) / 0.47);
   const dx = x * 13 + exit * exit * object.offsetWidth * 0.64 * direction;
   const dy = Math.sin(t * 1.25) * 7 + y * 10 + progress * travel;
@@ -276,6 +276,14 @@ targets.forEach((el) => {
   };
 });
 function setPaused(stop: boolean) {
+  // Changing motion mode changes sticky track heights. Preserve the reading position.
+  const landmarks = [
+    ...document.querySelectorAll<HTMLElement>(".scene,.chapter-anchor,footer"),
+  ];
+  const current = landmarks
+    .filter((node) => node.getBoundingClientRect().top <= innerHeight * 0.35)
+    .pop();
+  const previousTop = current?.getBoundingClientRect().top ?? 0;
   paused = stop;
   root.classList.toggle("paused", paused);
   story.enable(!stop);
@@ -298,12 +306,23 @@ function setPaused(stop: boolean) {
     cursor.style.opacity = "0";
     x = y = t = 0;
   }
+  if (current) {
+    const delta = current.getBoundingClientRect().top - previousTop;
+    if (Math.abs(delta) > 1)
+      window.scrollBy({ top: delta, behavior: "instant" });
+  }
   motionLabel();
   paint();
   scrollScene();
   start();
 }
-motion.onclick = () => setPaused(!paused);
+motion.onclick = () => {
+  setPaused(!paused);
+  if (!nav.hidden) {
+    toggleMenu(false);
+    menu.focus({ preventScroll: true });
+  }
+};
 preference.onchange = (e) => setPaused(e.matches);
 setPaused(paused);
 if (localStorage.getItem("portfolio-lang") === "ar") language(true);

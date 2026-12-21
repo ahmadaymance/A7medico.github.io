@@ -96,104 +96,110 @@
       <a href="#experience" data-ar="الخبرة">Experience</a>
       <a href="#skills" data-ar="المهارات">Skills</a>
       <a href="#contact" data-ar="التواصل">Contact</a>
+      <button id="motion" aria-pressed="false">
+        <i></i><span data-ar="إيقاف الحركة">Pause motion</span>
+      </button>
     </nav>
     <main id="main">
-      <section id="home">
-        <canvas aria-hidden="true"></canvas>
-        <h1 aria-label="Ahmad Ayman Ismail">
-          <span>Ahmad</span> <strong>Ismail</strong>
-        </h1>
-        <div class="object">
-          <img
-            src="/cable.webp"
-            srcset="
-              /cable-520.webp  520w,
-              /cable-820.webp  820w,
-              /cable.webp     1254w
-            "
-            sizes="(max-width: 740px) min(88vw,46svh), min(48vw,76svh)"
-            width="1254"
-            height="1254"
-            fetchpriority="high"
-            alt=""
-          />
-        </div>
-        <div class="pitch">
-          <div class="status label">
-            <i></i><span data-ar="متاح للعمل">Open to work</span>
+      <div class="scene" id="home">
+        <section class="sheet hero-scene">
+          <canvas aria-hidden="true"></canvas>
+          <h1 aria-label="Ahmad Ayman Ismail">
+            <span>Ahmad</span> <strong>Ismail</strong>
+          </h1>
+          <div class="object">
+            <img
+              src="/cable.webp"
+              srcset="
+                /cable-520.webp  520w,
+                /cable-820.webp  820w,
+                /cable.webp     1254w
+              "
+              sizes="(max-width: 740px) min(88vw,46svh), min(48vw,76svh)"
+              width="1254"
+              height="1254"
+              fetchpriority="high"
+              alt=""
+            />
           </div>
-          <p>
-            <strong data-ar="مهندس حاسوب">Computer Engineer</strong
-            ><span class="separator"> | </span
-            ><span data-ar="الشبكات والأمن">Network &amp; Security</span>
-            <em>|</em>
-            <span data-ar="تطوير البرمجيات المتكامل"
-              >Full-Stack Development</span
-            >
-          </p>
-          <div class="buttons">
-            <a class="action" href="#projects"
-              ><span data-ar="عرض المشاريع">View projects</span
-              ><span aria-hidden="true">↓</span></a
-            >
-            <a class="action outline" download href="/AHMAD_ISMAIL_CV.pdf"
-              ><span data-ar="السيرة الذاتية">Download CV</span
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" /></svg
-            ></a>
+          <div class="pitch">
+            <div class="status label">
+              <i></i><span data-ar="متاح للعمل">Open to work</span>
+            </div>
+            <p>
+              <strong data-ar="مهندس حاسوب">Computer Engineer</strong
+              ><span class="separator"> | </span
+              ><span data-ar="الشبكات والأمن">Network &amp; Security</span>
+              <em>|</em>
+              <span data-ar="تطوير البرمجيات المتكامل"
+                >Full-Stack Development</span
+              >
+            </p>
+            <div class="buttons">
+              <a class="action" href="#projects"
+                ><span data-ar="عرض المشاريع">View projects</span
+                ><span aria-hidden="true">↓</span></a
+              >
+              <a class="action outline" download href="/AHMAD_ISMAIL_CV.pdf"
+                ><span data-ar="السيرة الذاتية">Download CV</span
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" /></svg
+              ></a>
+            </div>
           </div>
-        </div>
-        <div class="base label">
-          <div>
-            <a href="https://github.com/ahmadaymance?tab=repositories"
-              >GitHub ↗</a
-            ><a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/"
-              >LinkedIn ↗</a
+          <div class="base label">
+            <div>
+              <a href="https://github.com/ahmadaymance?tab=repositories"
+                >GitHub ↗</a
+              ><a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/"
+                >LinkedIn ↗</a
+              >
+            </div>
+            <a href="#about" class="scroll"
+              ><span data-ar="مرّر للاستكشاف">Scroll to explore</span> ↓</a
             >
           </div>
-          <a href="#about" class="scroll"
-            ><span data-ar="مرّر للاستكشاف">Scroll to explore</span> ↓</a
-          >
-          <button id="motion" aria-pressed="false">
-            <i></i><span data-ar="إيقاف الحركة">Pause motion</span>
-          </button>
-        </div>
-      </section>
-      <div class="ticker" aria-hidden="true">
-        <div>
-          <span
-            >Networking ✳ Network Security ✳ Full-Stack Development ✳ Machine
-            Learning ✳ IT Support ✳ Cloud ✳ </span
-          ><span
-            >Networking ✳ Network Security ✳ Full-Stack Development ✳ Machine
-            Learning ✳ IT Support ✳ Cloud ✳
-          </span>
+        </section>
+      </div>
+      <div class="scene" id="about">
+        <div class="sheet about-scene">
+          <div class="ticker" aria-hidden="true">
+            <div>
+              <span
+                >Networking ✳ Network Security ✳ Full-Stack Development ✳
+                Machine Learning ✳ IT Support ✳ Cloud ✳ </span
+              ><span
+                >Networking ✳ Network Security ✳ Full-Stack Development ✳
+                Machine Learning ✳ IT Support ✳ Cloud ✳
+              </span>
+            </div>
+          </div>
+          <section class="block">
+            <h2 class="label" data-ar="٠١ / عني">01 / About</h2>
+            <p
+              class="statement reveal"
+              data-ar="أنا أحمد أيمن إسماعيل، مهندس حاسوب في الرياض. أهتم بكيفية انتقال البيانات عبر الشبكات وكيفية حمايتها."
+            >
+              I’m <b>Ahmad Ayman Ismail</b>, a computer engineer in Riyadh. I’m
+              interested in how data travels through a <b>network</b> and how to
+              keep it <b>secure.</b>
+            </p>
+            <div class="facts reveal">
+              <p
+                data-ar="أردني مقيم في الرياض، السعودية. إقامة قابلة للنقل حتى ٢٥ أكتوبر ٢٠٢٧."
+              >
+                Jordanian, based in Riyadh, Saudi Arabia. Transferable iqama
+                until 25 Oct 2027.
+              </p>
+              <p
+                data-ar="العربية لغتي الأم، أجيد الإنجليزية بطلاقة ولدي معرفة أساسية بالتركية."
+              >
+                Arabic · Native<br />English · Fluent<br />Turkish · Basic
+              </p>
+            </div>
+          </section>
         </div>
       </div>
-      <section id="about" class="block">
-        <h2 class="label" data-ar="٠١ / عني">01 / About</h2>
-        <p
-          class="statement reveal"
-          data-ar="أنا أحمد أيمن إسماعيل، مهندس حاسوب في الرياض. أهتم بكيفية انتقال البيانات عبر الشبكات وكيفية حمايتها."
-        >
-          I’m <b>Ahmad Ayman Ismail</b>, a computer engineer in Riyadh. I’m
-          interested in how data travels through a <b>network</b> and how to
-          keep it <b>secure.</b>
-        </p>
-        <div class="facts reveal">
-          <p
-            data-ar="أردني مقيم في الرياض، السعودية. إقامة قابلة للنقل حتى ٢٥ أكتوبر ٢٠٢٧."
-          >
-            Jordanian, based in Riyadh, Saudi Arabia. Transferable iqama until
-            25 Oct 2027.
-          </p>
-          <p
-            data-ar="العربية لغتي الأم، أجيد الإنجليزية بطلاقة ولدي معرفة أساسية بالتركية."
-          >
-            Arabic · Native<br />English · Fluent<br />Turkish · Basic
-          </p>
-        </div>
-      </section>
       <div class="sequence" aria-hidden="true">
         <div class="pin">
           <span class="display">Net<b>work</b></span>
@@ -397,77 +403,85 @@
           </div>
         </article>
       </section>
-      <section class="block" id="experience">
-        <h2 class="label" data-ar="٠٣ / الخبرة والتعليم">
-          03 / Experience &amp; education
-        </h2>
-        <p class="chapter-type display" data-ar="مسيرتي"><b>My</b> journey</p>
-        <div class="row reveal">
-          <span data-ar="يناير – فبراير ٢٠٢٤">Jan – Feb 2024</span>
-          <div>
-            <h3 data-ar="متدرب هندسة شبكات">Network Engineering Intern</h3>
-            <b data-ar="شركة ابتكار للتقنية، الرياض"
-              >Ebttikar Technology Company, Riyadh</b
-            >
+      <div class="scene" id="experience">
+        <section class="sheet block">
+          <h2 class="label" data-ar="٠٣ / الخبرة والتعليم">
+            03 / Experience &amp; education
+          </h2>
+          <p class="chapter-type display" data-ar="مسيرتي"><b>My</b> journey</p>
+          <div class="row reveal">
+            <span data-ar="يناير – فبراير ٢٠٢٤">Jan – Feb 2024</span>
+            <div>
+              <h3 data-ar="متدرب هندسة شبكات">Network Engineering Intern</h3>
+              <b data-ar="شركة ابتكار للتقنية، الرياض"
+                >Ebttikar Technology Company, Riyadh</b
+              >
+              <p
+                data-ar="تعرّفت على البنية التحتية لمراكز البيانات وحلّلت حركة الشبكة باستخدام Wireshark وتدرّبت على Cisco IOS وقوائم التحكم بالوصول وSSH."
+              >
+                I worked with data-centre infrastructure, inspected traffic in
+                Wireshark and practised configuring access control lists and SSH
+                in Cisco IOS.
+              </p>
+            </div>
+          </div>
+          <div class="row reveal">
+            <span data-ar="تخرّجت في يناير ٢٠٢٦">Graduated Jan 2026</span>
+            <div>
+              <h3 data-ar="بكالوريوس هندسة الحاسوب">
+                BSc Computer Engineering
+              </h3>
+              <b data-ar="جامعة تيد">TED University</b>
+            </div>
+          </div>
+          <div class="row reveal">
+            <span data-ar="التدريب">Training</span>
+            <div>
+              <h3 data-ar="دراسة CCNA">CCNA studies</h3>
+              <p data-ar="أكملت الدراسة بالكامل ولم أتقدّم للامتحان بعد.">
+                Completed the full course of study. Exam pending.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="scene" id="skills">
+        <section class="sheet block">
+          <h2 class="label" data-ar="٠٤ / المهارات">04 / Skills</h2>
+          <p class="chapter-type display" data-ar="مهاراتي">Skill <b>set</b></p>
+          <div class="row reveal">
+            <h3 data-ar="الشبكات">Networking</h3>
             <p
-              data-ar="تعرّفت على البنية التحتية لمراكز البيانات وحلّلت حركة الشبكة باستخدام Wireshark وتدرّبت على Cisco IOS وقوائم التحكم بالوصول وSSH."
+              data-ar="البنية التحتية لمراكز البيانات · Cisco IOS · تحليل الحزم"
             >
-              I worked with data-centre infrastructure, inspected traffic in
-              Wireshark and practised configuring access control lists and SSH
-              in Cisco IOS.
+              Data-centre infrastructure · Cisco IOS · Packet analysis
             </p>
           </div>
-        </div>
-        <div class="row reveal">
-          <span data-ar="تخرّجت في يناير ٢٠٢٦">Graduated Jan 2026</span>
-          <div>
-            <h3 data-ar="بكالوريوس هندسة الحاسوب">BSc Computer Engineering</h3>
-            <b data-ar="جامعة تيد">TED University</b>
-          </div>
-        </div>
-        <div class="row reveal">
-          <span data-ar="التدريب">Training</span>
-          <div>
-            <h3 data-ar="دراسة CCNA">CCNA studies</h3>
-            <p data-ar="أكملت الدراسة بالكامل ولم أتقدّم للامتحان بعد.">
-              Completed the full course of study. Exam pending.
+          <div class="row reveal">
+            <h3 data-ar="الأمن">Security</h3>
+            <p data-ar="قوائم التحكم بالوصول · SSH · كشف التسلل · Suricata">
+              ACLs · SSH · Intrusion detection · Suricata
             </p>
           </div>
-        </div>
-      </section>
-      <section class="block" id="skills">
-        <h2 class="label" data-ar="٠٤ / المهارات">04 / Skills</h2>
-        <p class="chapter-type display" data-ar="مهاراتي">Skill <b>set</b></p>
-        <div class="row reveal">
-          <h3 data-ar="الشبكات">Networking</h3>
-          <p data-ar="البنية التحتية لمراكز البيانات · Cisco IOS · تحليل الحزم">
-            Data-centre infrastructure · Cisco IOS · Packet analysis
+          <div class="row reveal">
+            <h3 data-ar="البرمجيات">Software</h3>
+            <p
+              data-ar="Next.js · TypeScript · Tailwind CSS · LightGBM · IsolationForest"
+            >
+              Next.js · TypeScript · Tailwind CSS · LightGBM · IsolationForest
+            </p>
+          </div>
+          <div class="row reveal">
+            <h3 data-ar="الأدوات">Tools</h3>
+            <p data-ar="Wireshark · SHAP · Raspberry Pi">
+              Wireshark · SHAP · Raspberry Pi
+            </p>
+          </div>
+          <p data-ar="تشمل اهتماماتي أيضاً الدعم التقني والحوسبة السحابية.">
+            I’m also interested in IT support and cloud infrastructure.
           </p>
-        </div>
-        <div class="row reveal">
-          <h3 data-ar="الأمن">Security</h3>
-          <p data-ar="قوائم التحكم بالوصول · SSH · كشف التسلل · Suricata">
-            ACLs · SSH · Intrusion detection · Suricata
-          </p>
-        </div>
-        <div class="row reveal">
-          <h3 data-ar="البرمجيات">Software</h3>
-          <p
-            data-ar="Next.js · TypeScript · Tailwind CSS · LightGBM · IsolationForest"
-          >
-            Next.js · TypeScript · Tailwind CSS · LightGBM · IsolationForest
-          </p>
-        </div>
-        <div class="row reveal">
-          <h3 data-ar="الأدوات">Tools</h3>
-          <p data-ar="Wireshark · SHAP · Raspberry Pi">
-            Wireshark · SHAP · Raspberry Pi
-          </p>
-        </div>
-        <p data-ar="تشمل اهتماماتي أيضاً الدعم التقني والحوسبة السحابية.">
-          I’m also interested in IT support and cloud infrastructure.
-        </p>
-      </section>
+        </section>
+      </div>
       <footer id="contact" class="block">
         <h2 class="label" data-ar="٠٥ / التواصل">05 / Contact</h2>
         <a
