@@ -9,326 +9,61 @@
   <meta property="og:description" content="Building intelligent systems at the intersection of Machine Learning, IoT Security, and modern software engineering.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- ARCHITECTURAL PRO BACKGROUND & SILKY LIGHTING -->
-<div class="pro-ambient-bg" id="pro_bg" aria-hidden="true">
-  <div class="pro-grid-layer"></div>
-  <div class="pro-spotlight-beam" id="pro_spotlight"></div>
-  <div class="grain-overlay"></div>
-</div>
 
-<!-- LOADER -->
-<div class="loader" id="loader">
-  <div class="loader-terminal">
-    <div class="loader-spinner"></div>
-    <div class="loader-text">Ahmad Ismail</div>
-  </div>
-</div>
-
-<!-- NAVBAR -->
-<nav class="navbar" id="navbar">
-  <a href="#" class="nav-brand">
-    <span class="brand-logo" aria-hidden="true">
-      <svg class="brand-logo-svg" width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="cubeTop" x1="7" y1="6" x2="25" y2="16" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#3b82f6"/>
-          </linearGradient>
-          <linearGradient id="cubeRight" x1="16" y1="11" x2="25" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#2563eb"/>
-            <stop offset="100%" stop-color="#1d4ed8"/>
-          </linearGradient>
-          <linearGradient id="cubeLeft" x1="7" y1="11" x2="16" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#1e40af"/>
-            <stop offset="100%" stop-color="#0f172a"/>
-          </linearGradient>
-          <filter id="logoGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="1.2" result="blur"/>
-            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-          </filter>
-        </defs>
-        <rect x="1" y="1" width="30" height="30" rx="8" fill="#090b10" stroke="rgba(59, 130, 246, 0.35)" stroke-width="1.2"/>
-        <path d="M16 6.5 L24.2 11.2 L16 15.8 L7.8 11.2 Z" fill="url(#cubeTop)"/>
-        <path d="M7.2 12.3 L15.4 16.9 L15.4 25.5 L7.2 20.8 Z" fill="url(#cubeLeft)"/>
-        <path d="M16.6 16.9 L24.8 12.3 L24.8 20.8 L16.6 25.5 Z" fill="url(#cubeRight)"/>
-        <circle cx="16" cy="6.5" r="1.3" fill="#ffffff"/>
-        <circle cx="24.8" cy="12.3" r="1.3" fill="#e0e7ff"/>
-        <circle cx="24.8" cy="20.8" r="1.3" fill="#60a5fa"/>
-        <circle cx="16" cy="25.5" r="1.3" fill="#3b82f6"/>
-        <circle cx="7.2" cy="20.8" r="1.3" fill="#60a5fa"/>
-        <circle cx="7.2" cy="12.3" r="1.3" fill="#e0e7ff"/>
-        <circle cx="16" cy="16.4" r="2.2" fill="#ffffff" filter="url(#logoGlow)"/>
-        <circle cx="16" cy="16.4" r="1.2" fill="#38bdf8"/>
-      </svg>
-    </span>
-    <span class="brand-name">Ahmad Ismail</span>
-  </a>
-  <div class="nav-links" id="nav_links">
-    <a href="#projects" data-i18n="nav.projects">Work</a>
-    <a href="#services" data-i18n="nav.services">Workbench</a>
-    <a href="#solutions" data-i18n="nav.solutions">Value</a>
-    <a href="#skills" data-i18n="nav.stack">Stack</a>
-    <a href="#journey" data-i18n="nav.journey">Journey</a>
-    <a href="#contact" data-i18n="nav.contact">Contact</a>
-  </div>
-  <div class="nav-right">
-    <a href="#contact" class="nav-cta-btn" data-i18n="nav.hire_btn">
-      <span>Discuss Project</span>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-    </a>
-    <button class="lang-switch-btn" id="lang_toggle" aria-label="Switch Language">
-      <span class="lang-text">AR</span>
-      <span class="lang-indicator"></span>
-    </button>
-    <button class="mobile-toggle" id="mobile_toggle" aria-label="Open Menu">
-      <span></span><span></span><span></span>
-    </button>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+</svg>
+<nav id="navbar">
+  <div class="wrap topbar">
+    <a href="#hero" aria-label="Ahmad Ismail"><img src="favicon.svg" width="51" height="34" alt=""></a>
+    <div class="nav-links" id="nav_links">
+      <a href="#hero" class="active" data-i18n="nav.home">Home</a>
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#services" data-i18n="nav.expertise">Expertise</a>
+      <a href="#journey" data-i18n="nav.journey">Journey</a>
+    </div>
+    <div class="actions">
+      <button id="lang_toggle" aria-label="Switch language">
+        <svg class="line" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+        <span id="lang_label">AR</span>
+      </button>
+      <a class="talk" href="#contact"><span data-i18n="nav.talk">Let's talk</span><svg class="line"><use href="#up-right"/></svg></a>
+      <button id="menu_toggle" aria-expanded="false" aria-controls="nav_links" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
   </div>
 </nav>
-
-<!-- HERO -->
-<section class="hero" id="hero">
-  <div class="hero-container">
-    <div class="hero-grid">
-      <!-- Left Column: High-Impact Pitch & Call to Action -->
-      <div class="hero-content">
-        <div id="boot_sequence">
-          <div class="boot-line" data-delay="100">
-            <div class="hero-status-row">
-              <span class="hero-greeting-badge" data-i18n="hero.greeting"><span class="badge-prefix">Portfolio ·</span> Ahmad Ismail</span>
-              <span class="hero-badge"><span class="pulse"></span> <span data-i18n="hero.available">Available for Contracts &amp; Roles</span></span>
-            </div>
-          </div>
-
-          <div class="boot-line highlight" data-delay="250" data-i18n="hero.name">Ahmad Ismail<span class="cursor-blink"></span></div>
-
-          <div class="boot-line subtitle" data-delay="400">
-            <span class="role-arrow">&gt; </span><span id="typing_text">Full-Stack Systems Architect</span>
-          </div>
-
-          <div class="boot-line desc" data-delay="550" data-i18n="hero.desc">
-            Engineering resilient digital systems where <strong>Full-Stack Software</strong>, <strong>Machine Learning</strong>, and <strong>Enterprise Cybersecurity</strong> converge into mission-critical products.
-          </div>
-
-          <div class="boot-line" data-delay="700">
-            <div class="hero-tags-row">
-              <span class="hero-tag-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                <span data-i18n="chip.dev">Full-Stack Software</span>
-              </span>
-              <span class="hero-tag-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                <span data-i18n="chip.ml">Machine Learning</span>
-              </span>
-              <span class="hero-tag-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span data-i18n="chip.sec">IoT Cyber Defense</span>
-              </span>
-              <span class="hero-tag-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>
-                <span data-i18n="chip.net">Network Infrastructure</span>
-              </span>
-            </div>
-          </div>
-
-          <div class="boot-line" data-delay="850">
-            <div class="hero-buttons">
-              <a href="#projects" class="btn btn-primary" data-i18n="btn.projects">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                Explore Projects
-              </a>
-              <a href="#contact" class="btn btn-primary-accent" data-i18n="btn.hire">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-                Hire / Inquire
-              </a>
-              <a href="AHMAD_AYMAN_ISMAIL_CV.pdf" class="btn btn-outline" target="_blank" download data-i18n="btn.cv">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Resume
-              </a>
-            </div>
-          </div>
-
-          <div class="boot-line" data-delay="1000">
-            <div class="hero-socials-row">
-              <div class="hero-socials">
+<section id="hero">
+  <div class="wrap intro">
+    <div class="availability"><i></i><span data-i18n="intro.status">Available for work</span></div>
+    <h1><span data-i18n="hero.name">Ahmad Ismail</span><b>.</b></h1>
+    <h2 data-i18n="intro.role">Computer Engineer</h2>
+    <p data-i18n="intro.bio">I build full-stack web applications and use machine learning to protect connected devices.</p>
+    <div class="choices">
+      <a href="#projects"><span data-i18n="intro.work">View projects</span><svg class="line"><use href="#down"/></svg></a>
+      <a href="AHMAD_AYMAN_ISMAIL_CV.pdf" download><span data-i18n="intro.cv">Download CV</span><svg class="line" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+    </div>
+  </div>
+  <div class="wrap horizon">
+    <div class="profiles">
                 <a href="https://github.com/A7medico" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844a9.59 9.59 0 012.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                  <span class="social-hover-label">github</span>
                 </a>
                 <a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                  <span class="social-hover-label">linkedin</span>
                 </a>
                 <a href="mailto:ahmedaymance@gmail.com" aria-label="Email">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                  <span class="social-hover-label">email</span>
                 </a>
               </div>
-              <div class="hero-trust-chips">
-                <span class="trust-chip"><span class="trust-icon">✦</span> Full-Stack Next.js &amp; Python</span>
-                <span class="trust-chip"><span class="trust-icon">✦</span> 96.1% ROC-AUC ML</span>
-                <span class="trust-chip"><span class="trust-icon">✦</span> Zero-Trust Defense</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Interactive Motion Architecture & Telemetry Deck -->
-      <div class="hero-visual-col reveal" data-tilt>
-        <div class="hero-deck-card">
-          <div class="deck-header">
-            <div class="deck-window-controls">
-              <span class="control red"></span>
-              <span class="control yellow"></span>
-              <span class="control green"></span>
-            </div>
-            <div class="deck-title-wrap">
-              <span class="deck-title">SYSTEM_ARCHITECTURE // CLUSTER-01</span>
-            </div>
-            <div class="deck-status-pill">
-              <span class="pulse"></span> <span>ONLINE</span>
-            </div>
-          </div>
-
-          <!-- Deck Mode Selector Tabs -->
-          <div class="deck-mode-tabs">
-            <button class="deck-tab active" data-deck-view="architecture">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              <span>Architecture</span>
-            </button>
-            <button class="deck-tab" data-deck-view="code">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <span>Code Stack</span>
-            </button>
-            <button class="deck-tab" data-deck-view="telemetry">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              <span>Live Telemetry</span>
-            </button>
-          </div>
-
-          <!-- VIEW 1: Live Interactive Architecture Flow -->
-          <div class="deck-view-content active" id="deck_view_architecture">
-            <div class="arch-flow-diagram">
-              <!-- Tier 1: Client Full-Stack App -->
-              <div class="arch-node tier-client">
-                <div class="arch-node-badge">FRONTEND · TIER 01</div>
-                <div class="arch-node-title">Next.js 14 SSR &amp; React UI</div>
-                <div class="arch-node-desc">Client Kanban · WebSocket Stream · 60fps Motion</div>
-                <div class="arch-node-pills">
-                  <span>TypeScript</span><span>WebSockets</span><span>Canvas</span><span>CSS3</span>
-                </div>
-              </div>
-
-              <!-- Animated Data Pulse Path 1 -->
-              <div class="arch-stream-bridge">
-                <svg class="stream-bridge-svg" viewBox="0 0 200 24">
-                  <line x1="100" y1="0" x2="100" y2="24" class="bridge-path"/>
-                  <circle cx="100" cy="12" r="3" class="bridge-packet packet-down"/>
-                </svg>
-                <span class="bridge-tag">Bidirectional JSON / WSS Stream</span>
-              </div>
-
-              <!-- Tier 2: Microservices & Async API -->
-              <div class="arch-node tier-api">
-                <div class="arch-node-badge">BACKEND · TIER 02</div>
-                <div class="arch-node-title">FastAPI &amp; Python 3.11 Microservices</div>
-                <div class="arch-node-desc">Async Flow Queue · Docker · REST Endpoints &lt;4ms</div>
-                <div class="arch-node-pills">
-                  <span>FastAPI</span><span>Flask</span><span>Docker</span><span>JWT Auth</span>
-                </div>
-              </div>
-
-              <!-- Animated Data Pulse Path 2 -->
-              <div class="arch-stream-bridge">
-                <svg class="stream-bridge-svg" viewBox="0 0 200 24">
-                  <line x1="100" y1="0" x2="100" y2="24" class="bridge-path"/>
-                  <circle cx="100" cy="12" r="3" class="bridge-packet packet-down delay"/>
-                </svg>
-                <span class="bridge-tag">13 Normalized Features Pipeline</span>
-              </div>
-
-              <!-- Tier 3: ML Intelligence & Cyber Defense Engine -->
-              <div class="arch-dual-node">
-                <div class="arch-node half tier-ml">
-                  <div class="arch-node-badge gold">AI ENGINE</div>
-                  <div class="arch-node-title">LightGBM + SHAP</div>
-                  <div class="arch-node-desc">1.2ms inference · 96.1% AUC</div>
-                </div>
-                <div class="arch-node half tier-sec">
-                  <div class="arch-node-badge cyan">NET DEFENSE</div>
-                  <div class="arch-node-title">nftables + Suricata</div>
-                  <div class="arch-node-desc">Automated Rule Injection</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- VIEW 2: Code Stack (Interactive Editor) -->
-          <div class="deck-view-content" id="deck_view_code">
-            <div class="code-terminal-snippet">
-              <div class="code-terminal-bar">
-                <span class="code-file-tab active">telemetry_engine.ts</span>
-                <span class="code-file-tab">model_inference.py</span>
-              </div>
-              <pre class="code-block"><code><span class="c-keyword">import</span> { WebSocketServer } <span class="c-keyword">from</span> <span class="c-string">'ws'</span>;
-<span class="c-keyword">import</span> { MLInferenceClient } <span class="c-keyword">from</span> <span class="c-string">'@ai/engine'</span>;
-
-<span class="c-comment">// Production Telemetry Stream &amp; Anomaly Engine</span>
-<span class="c-keyword">export async function</span> <span class="c-fn">dispatchPacketFlow</span>(rawFlow: <span class="c-type">PacketVector</span>) {
-  <span class="c-keyword">const</span> vector = <span class="c-fn">extractFeatures</span>(rawFlow); <span class="c-comment">// 13 features</span>
-  <span class="c-keyword">const</span> score = <span class="c-keyword">await</span> MLInferenceClient.<span class="c-fn">evaluate</span>(vector);
-  
-  <span class="c-keyword">if</span> (score &gt; <span class="c-num">0.95</span>) {
-    <span class="c-keyword">await</span> firewall.<span class="c-fn">injectRule</span>({ action: <span class="c-string">'DROP'</span>, ip: rawFlow.src });
-    telemetryStream.<span class="c-fn">broadcastAlert</span>({ auc: <span class="c-num">0.961</span>, threat: <span class="c-string">'BLOCKED'</span> });
-    <span class="c-keyword">return</span> { status: <span class="c-string">'MITIGATED'</span>, latency: <span class="c-string">'1.1ms'</span> };
-  }
-  <span class="c-keyword">return</span> { status: <span class="c-string">'FORWARDED'</span>, latency: <span class="c-string">'0.4ms'</span> };
-}</code></pre>
-            </div>
-          </div>
-
-          <!-- VIEW 3: Live Telemetry Metrics -->
-          <div class="deck-view-content" id="deck_view_telemetry">
-            <div class="live-metrics-panel">
-              <div class="metric-meter-row">
-                <div class="metric-meter">
-                  <div class="meter-info"><span class="meter-lbl">MODEL ROC-AUC</span><span class="meter-val">96.1%</span></div>
-                  <div class="meter-bar-wrap"><div class="meter-bar-fill" style="width: 96.1%;"></div></div>
-                </div>
-                <div class="metric-meter">
-                  <div class="meter-info"><span class="meter-lbl">INFERENCE LATENCY</span><span class="meter-val">&lt; 1.2ms</span></div>
-                  <div class="meter-bar-wrap"><div class="meter-bar-fill cyan" style="width: 15%;"></div></div>
-                </div>
-                <div class="metric-meter">
-                  <div class="meter-info"><span class="meter-lbl">FLOW CLASSIFICATION</span><span class="meter-val">2.14M+ Flows</span></div>
-                  <div class="meter-bar-wrap"><div class="meter-bar-fill purple" style="width: 99%;"></div></div>
-                </div>
-                <div class="metric-meter">
-                  <div class="meter-info"><span class="meter-lbl">ZERO-TRUST SECURITY</span><span class="meter-val">100% Pass</span></div>
-                  <div class="meter-bar-wrap"><div class="meter-bar-fill green" style="width: 100%;"></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Deck Footer Metrics -->
-          <div class="deck-footer">
-            <div class="deck-foot-cell"><span class="k">STACK</span><span class="v">FULL-STACK + ML + NET</span></div>
-            <div class="deck-foot-cell"><span class="k">UPTIME</span><span class="v">99.98%</span></div>
-            <div class="deck-foot-cell"><span class="k">STATUS</span><span class="v ok">READY TO DEPLOY</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <a class="explore" href="#about"><i></i><span data-i18n="intro.scroll">Scroll to explore</span></a>
+    <button id="sound" aria-pressed="false"><i aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i><span data-i18n="sound.off">Sound off</span></button>
   </div>
 </section>
 
@@ -338,9 +73,9 @@
     <div class="about-grid">
       <div class="about-text reveal">
         <div class="section-eyebrow" data-i18n="about.eyebrow">About Me</div>
-        <h2 class="section-big-title" data-i18n="about.title">Turning Raw Flows &amp; Complex Data into Resilient Engineering</h2>
-        <p data-i18n="about.p1">I'm a <strong>Computer Engineer</strong> driven by the challenge of designing resilient, high-performance systems. My work bridges the gap between algorithmic intelligence and physical network infrastructure — from training ensemble machine learning models on millions of packet flows to configuring dynamic enterprise routing and real-time interactive dashboards.</p>
-        <p data-i18n="about.p2">Whether constructing <strong>IoTGuard</strong> to combat distributed denial-of-service threats with millisecond automated responses or building production web applications with <strong>Next.js</strong> and <strong>WebSockets</strong>, I focus on clean architecture, verifiable security, and interfaces that humans enjoy using.</p>
+        <h2 class="section-big-title" data-i18n="about.title">From network traffic to user interfaces</h2>
+        <p data-i18n="about.p1">For my computer engineering capstone, I built <strong>IoTGuard</strong> to detect attacks on connected devices. I trained models on more than two million network flows and used SHAP to show which features led to each alert.</p>
+        <p data-i18n="about.p2">I also design tools that help people make decisions. With <strong>UniPath</strong>, students can compare universities in Australia and New Zealand, save a shortlist, and track their applications.</p>
         <div class="about-stats">
           <div class="about-stat"><div class="number" data-count="96.1" data-suffix="%">0%</div><div class="label" data-i18n="stat.auc">Model ROC-AUC</div><div class="stat-sub" data-i18n="stat.auc_sub">LightGBM IDS</div></div>
           <div class="about-stat"><div class="number" data-count="2.1" data-suffix="M+">0</div><div class="label" data-i18n="stat.samples">Network Flows</div><div class="stat-sub" data-i18n="stat.samples_sub">Trained &amp; Validated</div></div>
@@ -357,11 +92,11 @@
     <div class="section-tag-ribbon reveal"><span class="section-index-num">02</span><span class="section-index-line"></span><span class="section-index-label" data-i18n="tag.projects">FLAGSHIP SYSTEMS</span></div>
     <div class="section-heading-wrap reveal">
       <div class="section-eyebrow" data-i18n="projects.eyebrow">Featured Work</div>
-      <h2 class="section-big-title" data-i18n="projects.title">Featured Systems &amp; Live Deployments</h2>
+      <h2 class="section-big-title" data-i18n="projects.title">Selected projects</h2>
     </div>
     <div class="projects-grid">
       <!-- IoTGuard -->
-      <div class="project-card featured reveal" data-tilt>
+      <div class="project-card featured reveal">
         <div class="project-visual-module">
           <div class="visual-module-header"><span class="module-status-dot"></span><span class="module-header-title">IoTGuard Telemetry</span><span class="module-chip-badge">AI ENSEMBLE</span></div>
           <div class="module-graphic-center">
@@ -373,13 +108,15 @@
             <div class="feed-line"><span class="f-danger">[ALERT]</span> LightGBM + IsolationForest: 98.4% ANOMALY</div>
             <div class="feed-line"><span class="f-cyan">[NFTABLES]</span> Rule #412: DROP IP 192.168.1.105 [BLOCKED]</div>
           </div>
-          <div class="module-footer-bar"><span class="live-tag"><span class="pulse"></span> LIVE MONITORING</span><span>2.1M+ PACKETS</span></div>
+          <div class="module-footer-bar"><span class="live-tag"><span class="pulse"></span> SIMULATION</span><span>2.1M+ PACKETS</span></div>
         </div>
         <div class="project-info">
           <div class="project-badge-line"><span class="project-featured-badge" data-i18n="badge.featured">SENIOR CAPSTONE</span><span class="project-type-chip">AI &amp; Network Defense</span></div>
           <h3>IoTGuard</h3>
           <div class="project-tagline" data-i18n="iotguard.tagline">AI-Powered Intrusion Detection &amp; Mitigation System</div>
-          <p data-i18n="iotguard.desc">A production-grade cyber-defense framework protecting IoT ecosystems from DDoS, SYN floods, and port scans. Ensemble of LightGBM and IsolationForest trained on 2.1M+ flows, achieving 96.1% AUC with SHAP explainability and automated firewall enforcement.</p>
+          <p data-i18n="iotguard.desc">IoTGuard detects suspicious traffic and blocks attacks with firewall rules. I trained and tested the models on over 2.1 million network flows, reaching a ROC-AUC of 96.1%.</p>
+          <details>
+            <summary data-i18n="project.details">Technical details</summary>
           <ul class="project-highlights-list">
             <li data-i18n="iotguard.point1">✦ <strong>Real-Time Pipeline:</strong> Scapy + Suricata for microsecond classification.</li>
             <li data-i18n="iotguard.point2">✦ <strong>Explainable AI:</strong> SHAP values pinpoint triggering features.</li>
@@ -395,6 +132,7 @@
             <div class="tools-label" data-i18n="tools.used">Technologies &amp; Tools:</div>
             <div class="project-tags"><span class="project-tag">Python 3.11</span><span class="project-tag">LightGBM</span><span class="project-tag">IsolationForest</span><span class="project-tag">SHAP</span><span class="project-tag">scikit-learn</span><span class="project-tag">Pandas</span><span class="project-tag">NumPy</span><span class="project-tag">Flask</span><span class="project-tag">Scapy</span><span class="project-tag">Suricata</span><span class="project-tag">nftables</span><span class="project-tag">WebSockets</span><span class="project-tag">Chart.js</span><span class="project-tag">Docker</span><span class="project-tag">Pytest</span><span class="project-tag">Linux</span><span class="project-tag">Git</span></div>
           </div>
+          </details>
           <div class="project-links">
             <a href="https://github.com/A7medico/iotguard" class="project-link primary" target="_blank" rel="noopener noreferrer" data-i18n="btn.git_clone"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85 0 1.7.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg> View Code</a>
             <a href="https://iotguard-five.vercel.app" class="project-link secondary" target="_blank" rel="noopener noreferrer" data-i18n="btn.open_site"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Live Demo</a>
@@ -402,7 +140,7 @@
         </div>
       </div>
       <!-- UniPath -->
-      <div class="project-card featured reveal" data-tilt>
+      <div class="project-card featured reveal">
         <div class="project-visual-module">
           <div class="visual-module-header"><span class="module-status-dot"></span><span class="module-header-title">Oceania Admissions Portal</span><span class="module-chip-badge">GO8 &amp; NZ</span></div>
           <div class="module-graphic-center">
@@ -436,7 +174,9 @@
           <div class="project-badge-line"><span class="project-featured-badge" data-i18n="badge.portal">LIVE PORTAL</span><span class="project-type-chip">Full-Stack Application</span></div>
           <h3>UniPath Portal</h3>
           <div class="project-tagline" data-i18n="unipath.tagline">Australian &amp; Oceania Higher Education Admissions Hub</div>
-          <p data-i18n="unipath.desc">Interactive portal for international scholars navigating admissions across Australia's Group of Eight and NZ universities. ATAR/IELTS conversion, Subclass 485 visa calculators, and Kanban application trackers.</p>
+          <p data-i18n="unipath.desc">A planning tool for international students applying to universities in Australia and New Zealand. Students can compare entry requirements, estimate costs, and track applications in one place.</p>
+          <details>
+            <summary data-i18n="project.details">Technical details</summary>
           <ul class="project-highlights-list">
             <li data-i18n="unipath.point1">✦ <strong>Eligibility Engine:</strong> GPA, ATAR, IELTS multi-tier matching.</li>
             <li data-i18n="unipath.point2">✦ <strong>Visa Calculators:</strong> Post-study visa &amp; CRICOS compliance mapping.</li>
@@ -452,6 +192,7 @@
             <div class="tools-label" data-i18n="tools.used">Technologies &amp; Tools:</div>
             <div class="project-tags"><span class="project-tag">JavaScript (ES6+)</span><span class="project-tag">Next.js</span><span class="project-tag">React</span><span class="project-tag">HTML5/CSS3</span><span class="project-tag">Chart.js</span><span class="project-tag">Lucide Icons</span><span class="project-tag">CRICOS Framework</span><span class="project-tag">Kanban</span><span class="project-tag">Vercel</span><span class="project-tag">Git</span></div>
           </div>
+          </details>
           <div class="project-links">
             <a href="https://github.com/A7medico/unipathportal" class="project-link primary" target="_blank" rel="noopener noreferrer" data-i18n="btn.git_clone"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85 0 1.7.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg> View Code</a>
             <a href="https://unipathportal.vercel.app" class="project-link secondary" target="_blank" rel="noopener noreferrer" data-i18n="btn.open_site"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Live Demo</a>
@@ -459,7 +200,7 @@
         </div>
       </div>
       <!-- Aureum -->
-      <div class="project-card featured reveal" data-tilt>
+      <div class="project-card featured reveal">
         <div class="project-visual-module module-aureum">
           <div class="visual-module-header">
             <span class="module-status-dot gold"></span>
@@ -509,7 +250,9 @@
           </div>
           <h3>Aureum — Private Art Advisory</h3>
           <div class="project-tagline" data-i18n="aureum.tagline">Exclusive Art Deco Digital Experience &amp; Collection Curation</div>
-          <p data-i18n="aureum.desc">A single-page digital masterpiece embodying 1920s Art Deco grandeur and contemporary digital engineering. Built to showcase ultra-high-end UI/UX capabilities: custom geometric sunbursts, gold foil shimmer shaders, interactive collection vaults, and refined typography.</p>
+          <p data-i18n="aureum.desc">A private art advisory site with an interactive collection browser. I used geometric patterns, gold highlights, and Art Deco typography to frame the artwork.</p>
+          <details>
+            <summary data-i18n="project.details">Technical details</summary>
           <ul class="project-highlights-list">
             <li data-i18n="aureum.point1">✦ <strong>Art Deco Design System:</strong> Handcrafted sunburst geometry, chevron motifs, and jewel-tone palette.</li>
             <li data-i18n="aureum.point2">✦ <strong>Curated Capabilities:</strong> Bespoke animations, interactive catalog filtering, and theatrical narrative.</li>
@@ -533,6 +276,7 @@
               <span class="project-tag">Git</span>
             </div>
           </div>
+          </details>
           <div class="project-links">
             <a href="https://github.com/A7medico/aureum" class="project-link primary" target="_blank" rel="noopener noreferrer" data-i18n="btn.git_clone"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85 0 1.7.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg> View Code</a>
             <a href="https://aureum-liart.vercel.app/" class="project-link secondary" target="_blank" rel="noopener noreferrer" data-i18n="btn.open_site"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Live Demo</a>
@@ -552,11 +296,10 @@
       <span class="section-index-label" data-i18n="tag.workbench">SYSTEMS WORKBENCH</span>
     </div>
     <div class="section-heading-wrap reveal">
-      <div class="section-eyebrow" data-i18n="expertise.eyebrow">Interactive Systems Testbed</div>
-      <h2 class="section-big-title" data-i18n="expertise.title">Four Domains of Technical Rigor — Tested Live</h2>
-      <p class="section-sub-desc" data-i18n="expertise.subtitle">Select an engineering domain on the left to inspect its live reactive testbed on the right. Experience real-time latency simulations, dynamic ROC threshold sweeps, and automated cyber defense execution.</p>
+      <div class="section-eyebrow" data-i18n="expertise.eyebrow">Engineering simulations</div>
+      <h2 class="section-big-title" data-i18n="expertise.title">Interactive workbench</h2>
+      <p class="section-sub-desc" data-i18n="expertise.subtitle">Choose a demo to explore network traffic, tune a detection threshold, or see how a firewall responds to an attack.</p>
     </div>
-
     <div class="capabilities-studio reveal">
       <!-- Left side: 4 Engineering Channels -->
       <div class="studio-channels" role="tablist" aria-label="Engineering Capabilities">
@@ -573,7 +316,6 @@
             <span>Next.js</span><span>Flask</span><span>WebSockets</span><span>Docker</span><span>PostgreSQL</span><span>JWT Auth</span>
           </div>
         </button>
-
         <!-- Channel 02 -->
         <button class="studio-channel-btn" data-channel="ml" role="tab" aria-selected="false" aria-controls="pane-ml">
           <div class="channel-indicator"></div>
@@ -587,7 +329,6 @@
             <span>LightGBM</span><span>IsolationForest</span><span>SHAP</span><span>scikit-learn</span><span>Pandas</span><span>NumPy</span>
           </div>
         </button>
-
         <!-- Channel 03 -->
         <button class="studio-channel-btn" data-channel="cyber" role="tab" aria-selected="false" aria-controls="pane-cyber">
           <div class="channel-indicator"></div>
@@ -601,7 +342,6 @@
             <span>Suricata</span><span>nftables</span><span>Scapy</span><span>Threat Intel</span><span>Zero Trust</span><span>Nmap</span>
           </div>
         </button>
-
         <!-- Channel 04 -->
         <button class="studio-channel-btn" data-channel="net" role="tab" aria-selected="false" aria-controls="pane-net">
           <div class="channel-indicator"></div>
@@ -616,7 +356,6 @@
           </div>
         </button>
       </div>
-
       <!-- Right side: Live Engineering Workstation / Interactive Sandbox -->
       <div class="studio-sandbox">
         <!-- Workstation Frame Header -->
@@ -635,7 +374,6 @@
             <span id="sandbox_conn_status" class="sandbox-status-text">ONLINE · 60 FPS</span>
           </div>
         </div>
-
         <!-- Pane 01: Full-Stack & WebSocket Telemetry Stream -->
         <div class="sandbox-pane active" id="pane-fullstack" data-pane="fullstack">
           <div class="sandbox-toolbar">
@@ -674,7 +412,6 @@
             </div>
           </div>
         </div>
-
         <!-- Pane 02: ML ROC-AUC Curve & Dynamic Threshold Slider -->
         <div class="sandbox-pane" id="pane-ml" data-pane="ml">
           <div class="sandbox-toolbar">
@@ -691,7 +428,6 @@
               <span class="stat-accent purple">96.1%</span>
             </div>
           </div>
-
           <div class="pane-slider-bar">
             <label for="roc_slider" class="slider-label">
               <span>Decision Threshold:</span>
@@ -699,7 +435,6 @@
             </label>
             <input type="range" id="roc_slider" class="interactive-range" min="0.05" max="0.95" step="0.01" value="0.50">
           </div>
-
           <div class="interactive-roc-wrap">
             <svg class="roc-interactive-svg" viewBox="0 0 400 160" preserveAspectRatio="none">
               <defs>
@@ -728,7 +463,6 @@
               <text x="380" y="153" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">1.0</text>
             </svg>
           </div>
-
           <div class="sandbox-metrics-bar">
             <div class="metric-item">
               <span class="metric-label">TRUE POSITIVE RATE</span>
@@ -744,7 +478,6 @@
             </div>
           </div>
         </div>
-
         <!-- Pane 03: Cyber Defense & Threat Mitigation Simulator -->
         <div class="sandbox-pane" id="pane-cyber" data-pane="cyber">
           <div class="sandbox-toolbar">
@@ -761,7 +494,6 @@
               <span>Simulate SYN Flood</span>
             </button>
           </div>
-
           <div class="cyber-radar-terminal-split">
             <div class="radar-box">
               <svg class="interactive-radar-svg" viewBox="0 0 180 180">
@@ -783,7 +515,6 @@
               <div class="term-line active-pulse">[14:02:20.100] <span class="c-type">[MONITOR]</span> Listening for TCP flag anomalies on interface eth0...</div>
             </div>
           </div>
-
           <div class="sandbox-metrics-bar">
             <div class="metric-item">
               <span class="metric-label">MITIGATION SPEED</span>
@@ -799,7 +530,6 @@
             </div>
           </div>
         </div>
-
         <!-- Pane 04: Enterprise Network Topology Inspector -->
         <div class="sandbox-pane" id="pane-net" data-pane="net">
           <div class="sandbox-toolbar">
@@ -816,7 +546,6 @@
               <span class="stat-accent">Click node to inspect</span>
             </div>
           </div>
-
           <div class="interactive-topo-stage">
             <svg class="topo-interactive-svg" viewBox="0 0 460 170">
               <line x1="80" y1="85" x2="230" y2="40" class="topo-mesh-link"/>
@@ -824,32 +553,27 @@
               <line x1="230" y1="40" x2="380" y2="85" class="topo-mesh-link"/>
               <line x1="230" y1="130" x2="380" y2="85" class="topo-mesh-link"/>
               <line x1="230" y1="40" x2="230" y2="130" class="topo-mesh-link backbone"/>
-
               <circle cx="155" cy="62" r="3.5" class="topo-packet"/>
               <circle cx="305" cy="108" r="3.5" class="topo-packet" style="animation-delay: 0.9s;"/>
               <circle cx="230" cy="85" r="3.5" class="topo-packet" style="animation-delay: 1.4s;"/>
-
               <g class="topo-node-g active" data-node="R1" transform="translate(230, 40)" role="button" tabindex="0">
                 <circle cx="0" cy="0" r="22" class="node-halo"/>
                 <circle cx="0" cy="0" r="16" class="node-core core-r"/>
                 <text x="0" y="4" class="node-txt">R1</text>
                 <text x="0" y="-22" class="node-sub">Area 0 (ABR)</text>
               </g>
-
               <g class="topo-node-g" data-node="R2" transform="translate(230, 130)" role="button" tabindex="0">
                 <circle cx="0" cy="0" r="22" class="node-halo"/>
                 <circle cx="0" cy="0" r="16" class="node-core core-r"/>
                 <text x="0" y="4" class="node-txt">R2</text>
                 <text x="0" y="32" class="node-sub">Area 0 (Core)</text>
               </g>
-
               <g class="topo-node-g" data-node="SW1" transform="translate(80, 85)" role="button" tabindex="0">
                 <circle cx="0" cy="0" r="20" class="node-halo"/>
                 <circle cx="0" cy="0" r="14" class="node-core core-sw"/>
                 <text x="0" y="4" class="node-txt">SW1</text>
                 <text x="0" y="30" class="node-sub">VLAN 10/20 Trunk</text>
               </g>
-
               <g class="topo-node-g" data-node="SW2" transform="translate(380, 85)" role="button" tabindex="0">
                 <circle cx="0" cy="0" r="20" class="node-halo"/>
                 <circle cx="0" cy="0" r="14" class="node-core core-sw"/>
@@ -858,7 +582,6 @@
               </g>
             </svg>
           </div>
-
           <div class="interactive-terminal-screen net-inspector" id="topo_node_details">
             <span class="c-keyword">[NODE: R1]</span> Cisco IOS-XE / OSPF Router-ID 10.255.255.1 · State: FULL/DR · Metric Cost: 10<br>
             <span class="c-fn">INTERFACES:</span> GigabitEthernet0/0/0 (Area 0), Gi0/0/1 (Area 1) · MTU: 1500 · 802.1Q Active<br>
@@ -881,7 +604,7 @@
     </div>
     <div class="section-heading-wrap reveal">
       <div class="section-eyebrow" data-i18n="solutions.eyebrow">Engineered for High-Stakes Impact</div>
-      <h2 class="section-big-title" data-i18n="solutions.title">Why Work With Me · Enterprise Value Proposition</h2>
+      <h2 class="section-big-title" data-i18n="solutions.title">How I work</h2>
     </div>
     
     <!-- EXECUTIVE PROOF RIBBON -->
@@ -898,7 +621,6 @@
         <h3 class="proof-title" data-i18n="sol.item1_title">End-to-End Systems Execution</h3>
         <p class="proof-desc" data-i18n="sol.item1_desc">No handoff friction between data schemas, backend microservices, and network security. From database schema indexing to pixel-perfect Next.js interfaces, every layer is built to run reliably at scale.</p>
       </div>
-
       <div class="proof-pillar reveal reveal-delay-1">
         <div class="proof-head">
           <span class="proof-num">02</span>
@@ -911,7 +633,6 @@
         <h3 class="proof-title" data-i18n="sol.item2_title">Sub-Millisecond Inference &amp; Streaming</h3>
         <p class="proof-desc" data-i18n="sol.item2_desc">Trained across 2.1M+ traffic flows, optimized for real-time WebSocket pipelines and low-latency inference. High-throughput algorithmic code engineered without memory leaks or framework bloat.</p>
       </div>
-
       <div class="proof-pillar reveal reveal-delay-2">
         <div class="proof-head">
           <span class="proof-num">03</span>
@@ -924,7 +645,6 @@
         <h3 class="proof-title" data-i18n="sol.item3_title">Zero-Trust &amp; Hardened Infrastructure</h3>
         <p class="proof-desc" data-i18n="sol.item3_desc">Built with defense-in-depth principles: automated firewall enforcement via nftables, Suricata IDS flow correlation, rigorous input sanitization, and strict L2/L3 enterprise network isolation.</p>
       </div>
-
       <div class="proof-pillar reveal reveal-delay-3">
         <div class="proof-head">
           <span class="proof-num">04</span>
@@ -938,7 +658,6 @@
         <p class="proof-desc" data-i18n="sol.item4_desc">Seamless native communication in English and Arabic. Fast iterations, clean Git commits, architectural documentation, and production readiness for international clients.</p>
       </div>
     </div>
-
     <!-- Client CTA Banner inside Solutions -->
     <div class="solutions-cta-box reveal">
       <div class="cta-box-content">
@@ -966,7 +685,7 @@
     <div class="section-tag-ribbon reveal"><span class="section-index-num">05</span><span class="section-index-line"></span><span class="section-index-label" data-i18n="tag.stack">TECHNICAL ECOSYSTEM</span></div>
     <div class="section-heading-wrap reveal">
       <div class="section-eyebrow" data-i18n="skills.eyebrow">Technology Stack</div>
-      <h2 class="section-big-title" data-i18n="skills.title">Every Tool &amp; Framework in My Arsenal</h2>
+      <h2 class="section-big-title" data-i18n="skills.title">My toolkit</h2>
       <p class="section-subtitle" data-i18n="skills.subtitle">Everything I use to design, build, test, and protect intelligent systems.</p>
     </div>
     <div class="skills-filter-tabs reveal">
@@ -992,7 +711,7 @@
     <div class="section-tag-ribbon reveal"><span class="section-index-num">06</span><span class="section-index-line"></span><span class="section-index-label" data-i18n="tag.journey">CAREER TRAJECTORY</span></div>
     <div class="section-heading-wrap reveal">
       <div class="section-eyebrow" data-i18n="journey.eyebrow">Experience &amp; Education</div>
-      <h2 class="section-big-title" data-i18n="journey.title">Academic &amp; Engineering Trajectory</h2>
+      <h2 class="section-big-title" data-i18n="journey.title">Education and experience</h2>
     </div>
     <div class="timeline">
       <div class="timeline-item reveal">
