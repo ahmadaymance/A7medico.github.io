@@ -69,6 +69,25 @@ document.addEventListener("click", (event) => {
   // Pass focus to the destination without triggering a second native scroll.
   section.tabIndex = -1;
   section.focus({ preventScroll: true });
+  // Give the gallery its own beat on the way to the first project.
+  // A wheel or touch gesture can interrupt the journey at any point.
+  const approach = get(".sequence").getBoundingClientRect().top;
+  const distance = section.getBoundingClientRect().top;
+  if (link.hash === "#projects" && approach > 0 && distance > 0) {
+    const split = approach / distance;
+    const lead = Math.min(1.2, (approach / innerHeight) * 0.55);
+    const duration = lead + 2.35;
+    smooth.scrollTo(section, {
+      duration,
+      easing(t) {
+        const elapsed = t * duration;
+        if (elapsed < lead) return split * (1 - (1 - elapsed / lead) ** 2);
+        const u = (elapsed - lead) / 2.35;
+        return split + (1 - split) * u * u * (3 - 2 * u);
+      },
+    });
+    return;
+  }
   smooth.scrollTo(section, {
     duration: 1.18,
     easing: (t) => 1 - Math.pow(1 - t, 3),
@@ -263,9 +282,11 @@ function setPaused(stop: boolean) {
   if (stop) {
     smooth?.destroy();
     smooth = undefined;
-  } else if (!smooth && mouse.matches) {
+  } else if (!smooth) {
     smooth = new Lenis({
       autoRaf: true,
+      smoothWheel: mouse.matches,
+      syncTouch: false,
       lerp: 0.12,
       stopInertiaOnNavigate: true,
     });

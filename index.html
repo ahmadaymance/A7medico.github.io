@@ -145,7 +145,8 @@
         </div>
         <div class="base label">
           <div>
-            <a href="https://github.com/ahmadaymance?tab=repositories">GitHub ↗</a
+            <a href="https://github.com/ahmadaymance?tab=repositories"
+              >GitHub ↗</a
             ><a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/"
               >LinkedIn ↗</a
             >
@@ -222,135 +223,176 @@
           <span class="display"><b>To</b> code</span>
         </div>
       </div>
-      <section id="projects" class="block">
-        <h2 class="label" data-ar="٠٢ / المشاريع">02 / Projects</h2>
-        <p class="display reveal" data-ar="مشاريع مختارة">
-          <b>Selected</b> work
-        </p>
-        <article class="project reveal">
-          <a
-            class="shot"
-            href="https://iotguard-five.vercel.app/#features"
-            aria-label="IoTGuard / Suricata → detection → SHAP — Open demo"
-          >
-            <img
-              loading="lazy"
-              width="1280"
-              height="820"
-              src="/iotguard.webp"
-              alt="IoTGuard home page"
-            />
-            <code aria-hidden="true"
-              >IoTGuard / Suricata → detection → SHAP</code
+      <section id="projects" aria-labelledby="work-title">
+        <h2 class="sr" id="work-title" data-ar="مشاريع مختارة">
+          Selected work
+        </h2>
+        <div id="work-1" class="chapter-anchor"></div>
+        <article class="project" aria-labelledby="project-1">
+          <div class="chapter-bar label">
+            <span data-ar="٠٢ / المشاريع">02 / Projects</span>
+            <div class="chapter-links">
+              <span aria-current="step">01</span>
+              <a href="#work-2" aria-label="02 — UniPath Portal">02</a>
+              <a href="#work-3" aria-label="03 — Aureum">03</a>
+            </div>
+          </div>
+          <p class="display work-type" data-ar="مشاريع مختارة">
+            <b>Selected</b> work
+          </p>
+          <div class="project-body">
+            <a
+              class="shot"
+              href="https://iotguard-five.vercel.app/#features"
+              aria-label="IoTGuard / Suricata → detection → SHAP — Open demo"
             >
-          </a>
-          <div class="case">
-            <span class="label" data-ar="أمن الشبكات">Network security</span>
-            <h3>IoTGuard</h3>
-            <p
-              data-ar="كيف يمكن لجهاز صغير كشف حركة المرور المشبوهة وتفسير التنبيه؟ جمعت بين Suricata ونماذج الكشف على Raspberry Pi واستخدمت SHAP لتفسير النتائج."
-            >
-              How can a small device flag suspicious traffic and explain the
-              alert? I paired Suricata with LightGBM and IsolationForest on
-              Raspberry Pi, then used SHAP to show which features influenced
-              each prediction.
-            </p>
-            <div class="metrics" dir="ltr">
-              <div>
-                <strong data-number="96.1">96.1</strong>%<small>ROC-AUC</small>
+              <img
+                loading="lazy"
+                width="1280"
+                height="820"
+                src="/iotguard.webp"
+                alt="IoTGuard home page"
+              />
+              <code aria-hidden="true"
+                >IoTGuard / Suricata → detection → SHAP</code
+              >
+            </a>
+            <div class="case">
+              <span class="label" data-ar="أمن الشبكات">Network security</span>
+              <h3 id="project-1">IoTGuard</h3>
+              <p
+                data-ar="كيف يمكن لجهاز صغير كشف حركة المرور المشبوهة وتفسير التنبيه؟ جمعت بين Suricata ونماذج الكشف على Raspberry Pi واستخدمت SHAP لتفسير النتائج."
+              >
+                How can a small device flag suspicious traffic and explain the
+                alert? I paired Suricata with LightGBM and IsolationForest on
+                Raspberry Pi, then used SHAP to show which features influenced
+                each prediction.
+              </p>
+              <div class="metrics" dir="ltr">
+                <div>
+                  <strong data-number="96.1">96.1</strong>%<small
+                    >ROC-AUC</small
+                  >
+                </div>
+                <div>
+                  <strong data-number="2.1">2.1</strong>M+<small
+                    >Network flows</small
+                  >
+                </div>
               </div>
-              <div>
-                <strong data-number="2.1">2.1</strong>M+<small
-                  >Network flows</small
+              <p class="tools" dir="ltr">
+                Suricata · LightGBM · IsolationForest · SHAP · Raspberry Pi
+              </p>
+              <div class="buttons">
+                <a
+                  class="action"
+                  href="https://iotguard-five.vercel.app/#features"
+                  ><span data-ar="الموقع">Live demo</span> ↗</a
+                ><a href="https://github.com/ahmadaymance/iotguard"
+                  ><span data-ar="المصدر">View code</span> ↗</a
                 >
               </div>
             </div>
-            <p class="tools" dir="ltr">
-              Suricata · LightGBM · IsolationForest · SHAP · Raspberry Pi
-            </p>
-            <div class="buttons">
-              <a class="action" href="https://iotguard-five.vercel.app/#features"
-                ><span data-ar="الموقع">Live demo</span> ↗</a
-              ><a href="https://github.com/ahmadaymance/iotguard"
-                ><span data-ar="المصدر">View code</span> ↗</a
+          </div>
+        </article>
+        <div id="work-2" class="chapter-anchor"></div>
+        <article class="project" aria-labelledby="project-2">
+          <div class="chapter-bar label">
+            <span data-ar="٠٢ / المشاريع">02 / Projects</span>
+            <div class="chapter-links">
+              <a href="#work-1" aria-label="01 — IoTGuard">01</a>
+              <span aria-current="step">02</span>
+              <a href="#work-3" aria-label="03 — Aureum">03</a>
+            </div>
+          </div>
+          <div class="project-body">
+            <a
+              class="shot"
+              href="https://unipathportal.vercel.app/#"
+              aria-label="Open UniPath Portal demo"
+            >
+              <img
+                loading="lazy"
+                width="1280"
+                height="820"
+                src="/unipath.webp"
+                alt="UniPath Portal home page"
+              />
+            </a>
+            <div class="case">
+              <span class="label" data-ar="برمجيات القبول"
+                >Admissions software</span
               >
+              <h3 id="project-2">UniPath Portal</h3>
+              <p
+                data-ar="جمعت الحاسبات ولوحة كانبان في بوابة واحدة لمساعدة الطلاب على التخطيط ومتابعة طلبات القبول في أستراليا ونيوزيلندا."
+              >
+                Comparing universities and tracking applications often means
+                juggling several tools. I brought calculators and a Kanban board
+                into one portal so students can plan applications across
+                Australia and New Zealand.
+              </p>
+
+              <p class="tools" dir="ltr">Calculators · Kanban · AU/NZ</p>
+              <div class="buttons">
+                <a class="action" href="https://unipathportal.vercel.app/#"
+                  ><span data-ar="الموقع">Live demo</span> ↗</a
+                ><a href="https://github.com/ahmadaymance/unipathportal"
+                  ><span data-ar="المصدر">View code</span> ↗</a
+                >
+              </div>
             </div>
           </div>
         </article>
-        <article class="project reveal">
-          <a
-            class="shot"
-            href="https://unipathportal.vercel.app/#"
-            aria-label="Open UniPath Portal demo"
-          >
-            <img
-              loading="lazy"
-              width="1280"
-              height="820"
-              src="/unipath.webp"
-              alt="UniPath Portal home page"
-            />
-          </a>
-          <div class="case">
-            <span class="label" data-ar="برمجيات القبول"
-              >Admissions software</span
-            >
-            <h3>UniPath Portal</h3>
-            <p
-              data-ar="جمعت الحاسبات ولوحة كانبان في بوابة واحدة لمساعدة الطلاب على التخطيط ومتابعة طلبات القبول في أستراليا ونيوزيلندا."
-            >
-              Comparing universities and tracking applications often means
-              juggling several tools. I brought calculators and a Kanban board
-              into one portal so students can plan applications across Australia
-              and New Zealand.
-            </p>
-
-            <p class="tools" dir="ltr">Calculators · Kanban · AU/NZ</p>
-            <div class="buttons">
-              <a class="action" href="https://unipathportal.vercel.app/#"
-                ><span data-ar="الموقع">Live demo</span> ↗</a
-              ><a href="https://github.com/ahmadaymance/unipathportal"
-                ><span data-ar="المصدر">View code</span> ↗</a
-              >
+        <div id="work-3" class="chapter-anchor"></div>
+        <article class="project" aria-labelledby="project-3">
+          <div class="chapter-bar label">
+            <span data-ar="٠٢ / المشاريع">02 / Projects</span>
+            <div class="chapter-links">
+              <a href="#work-1" aria-label="01 — IoTGuard">01</a>
+              <a href="#work-2" aria-label="02 — UniPath Portal">02</a>
+              <span aria-current="step">03</span>
             </div>
           </div>
-        </article>
-        <article class="project reveal">
-          <a
-            class="shot"
-            href="https://aureum-liart.vercel.app/#journal"
-            aria-label="Open Aureum demo"
-          >
-            <img
-              loading="lazy"
-              width="1280"
-              height="820"
-              src="/aureum.webp"
-              alt="Aureum home page"
-            />
-          </a>
-          <div class="case">
-            <span class="label" data-ar="تطوير متكامل"
-              >Full-stack development</span
+          <div class="project-body">
+            <a
+              class="shot"
+              href="https://aureum-liart.vercel.app/#journal"
+              aria-label="Open Aureum demo"
             >
-            <h3>Aureum</h3>
-            <p
-              data-ar="صمّمت تطبيقاً متكاملاً للفن يتيح للزائر تصفّح المجموعة والانتقال إلى غرفة عرض مخصّصة للأعمال."
-            >
-              An art catalogue needs to show both the collection and the details
-              of each work. I built a full-stack showcase with a browsable
-              collection and a dedicated viewing room.
-            </p>
-
-            <p class="tools" data-ar="تصفّح المجموعة · غرفة العرض">
-              Collection browser · Viewing room
-            </p>
-            <div class="buttons">
-              <a class="action" href="https://aureum-liart.vercel.app/#journal"
-                ><span data-ar="الموقع">Live demo</span> ↗</a
-              ><a href="https://github.com/ahmadaymance/aureum"
-                ><span data-ar="المصدر">View code</span> ↗</a
+              <img
+                loading="lazy"
+                width="1280"
+                height="820"
+                src="/aureum.webp"
+                alt="Aureum home page"
+              />
+            </a>
+            <div class="case">
+              <span class="label" data-ar="تطوير متكامل"
+                >Full-stack development</span
               >
+              <h3 id="project-3">Aureum</h3>
+              <p
+                data-ar="صمّمت تطبيقاً متكاملاً للفن يتيح للزائر تصفّح المجموعة والانتقال إلى غرفة عرض مخصّصة للأعمال."
+              >
+                An art catalogue needs to show both the collection and the
+                details of each work. I built a full-stack showcase with a
+                browsable collection and a dedicated viewing room.
+              </p>
+
+              <p class="tools" data-ar="تصفّح المجموعة · غرفة العرض">
+                Collection browser · Viewing room
+              </p>
+              <div class="buttons">
+                <a
+                  class="action"
+                  href="https://aureum-liart.vercel.app/#journal"
+                  ><span data-ar="الموقع">Live demo</span> ↗</a
+                ><a href="https://github.com/ahmadaymance/aureum"
+                  ><span data-ar="المصدر">View code</span> ↗</a
+                >
+              </div>
             </div>
           </div>
         </article>
@@ -359,6 +401,7 @@
         <h2 class="label" data-ar="٠٣ / الخبرة والتعليم">
           03 / Experience &amp; education
         </h2>
+        <p class="chapter-type display" data-ar="مسيرتي"><b>My</b> journey</p>
         <div class="row reveal">
           <span data-ar="يناير – فبراير ٢٠٢٤">Jan – Feb 2024</span>
           <div>
@@ -394,6 +437,7 @@
       </section>
       <section class="block" id="skills">
         <h2 class="label" data-ar="٠٤ / المهارات">04 / Skills</h2>
+        <p class="chapter-type display" data-ar="مهاراتي">Skill <b>set</b></p>
         <div class="row reveal">
           <h3 data-ar="الشبكات">Networking</h3>
           <p data-ar="البنية التحتية لمراكز البيانات · Cisco IOS · تحليل الحزم">
@@ -447,7 +491,8 @@
         </div>
         <div class="bottom">
           <a href="mailto:ahmedaymance@gmail.com">ahmedaymance@gmail.com</a
-          ><a href="https://github.com/ahmadaymance?tab=repositories">GitHub ↗</a
+          ><a href="https://github.com/ahmadaymance?tab=repositories"
+            >GitHub ↗</a
           ><a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/"
             >LinkedIn ↗</a
           ><a href="#home" data-ar="للأعلى ↑">Back to top ↑</a>

@@ -32,11 +32,38 @@ export function createStory() {
   const cards = all(".frames img");
   const shots = all(".shot");
   const destination = shots[0]!;
+  const workTitle = el(".work-type");
+  const chapters = all(".project");
+  const anchors = all(".chapter-anchor");
+  const details = all(".case");
+  // Tab or Shift+Tab may return to a link covered by the next sticky chapter.
+  chapters.forEach((chapter, i) => {
+    chapter.addEventListener("focusin", (event) => {
+      const target = event.target as HTMLElement;
+      if (!enabled || !target.matches(":focus-visible")) return;
+      const rect = target.getBoundingClientRect();
+      if (
+        rect.top < 76 ||
+        rect.bottom > innerHeight ||
+        !target.contains(
+          document.elementFromPoint(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+          ),
+        )
+      ) {
+        const y =
+          box(anchors[i]!).top +
+          Math.max(0, box(target).top - box(chapter).top - innerHeight / 2);
+        window.scrollTo({ top: y, behavior: "instant" });
+      }
+    });
+  });
   const credits = el("#contact");
   const ticker = el(".ticker div");
   const home = el("#home");
   const content = all(
-    ".facts p, #projects > .display, .case, .row, .block h2, #skills > p, footer .display, .bottom",
+    ".facts p, .row, .block h2, #skills > p, footer .display, .bottom",
   );
   let tokens: HTMLElement[] = [];
   let enabled = false;
@@ -71,7 +98,11 @@ export function createStory() {
     const stage = box(gallery);
     const pinHeight = backdrop.offsetHeight;
     const end = stage.top + stage.height - pinHeight;
+    const origins = anchors.map((node) => box(node).top);
+    const heights = chapters.map((node) => node.offsetHeight);
     const landing = box(destination);
+    // Sticky offsetTop changes during a pin. Measure the first preview relative to its chapter.
+    landing.top += origins[0]! - box(chapters[0]!).top;
     const cardWidth = cards[0]!.offsetWidth;
     const foot = box(credits);
     const pageHeight = document.documentElement.scrollHeight;
@@ -88,6 +119,7 @@ export function createStory() {
     reset.add(ticker);
     reset.add(credits);
     reset.add(destination);
+    reset.add(workTitle);
     track(0, start.top + start.height, (scroll) => {
       const passage = clamp((scroll + vh - height) / (vh + 90));
       ticker.style.translate = `${-passage * 22}vw 0`;
@@ -113,6 +145,8 @@ export function createStory() {
           Math.max(1, Math.min(pinHeight - 82, landing.top - end - vh * 0.34)),
       );
       const dock = ease(handoff / 0.89);
+      workTitle.style.translate =
+        rtl * -32 * (1 - ease(handoff / 0.93)) + "vw 0";
       const pinnedY = Math.min(end, Math.max(stage.top, scroll));
       const travel = arrival * fan;
       gallery.style.setProperty("--edge", String((1 - arrival) * 12) + "%");
@@ -150,21 +184,70 @@ export function createStory() {
       destination.style.opacity = String(ease((handoff - 0.89) / 0.02));
     });
 
-    for (const [i, shot] of shots.entries()) {
+    // Natural scrolling supplies the vertical travel. Pin each chapter only after
+    // its last line has cleared the fold, then let the next one cover it.
+    chapters.forEach((chapter, i) => {
+      const shot = shots[i]!;
       const image = shot.querySelector("img")!;
-      const rect = box(shot);
-      reset.add(shot);
-      reset.add(image);
+      const copy = [...details[i]!.children] as HTMLElement[];
+      const start = origins[i]!;
+      const next = origins[i + 1];
+      const side = i % 2 === 0 ? -rtl : rtl;
+      const height = heights[i]!;
+      const exit = next ?? start + height + vh * 0.32;
+      const stickyTop = Math.min(0, vh - height);
+      chapter.style.setProperty("--hold", stickyTop + "px");
+      for (const item of [chapter, shot, image, ...copy]) reset.add(item);
+      track(start - vh, exit, (scroll) => {
+        const enter = i === 0 ? 0 : 1 - ease((scroll + vh - start) / vh);
+        const leave = next === undefined ? 0 : ease((scroll + vh - exit) / vh);
+        const release =
+          next === undefined
+            ? ease((scroll - start + stickyTop - vh * 0.32) / vh)
+            : 0;
+        const depth = enter + leave;
+        chapter.style.scale = String(1 - leave * 0.145);
+        chapter.style.translate = "0 " + -leave * 7 + "svh";
+        chapter.style.borderRadius = depth * 4 + "vw";
+        chapter.style.setProperty("--shade", String(0.52 * leave));
+        shot.style.translate =
+          side * (enter * 32 - leave * 12 - release * 8) +
+          "vw " +
+          (enter * 8 - release * 7) +
+          "svh";
+        shot.style.rotate =
+          side * (enter * 13 - leave * 7 - release * 4) + "deg";
+        shot.style.scale = String(1 + enter * 0.23 - leave * 0.15);
+        image.style.transform =
+          "scale(" + (1 + enter * 0.2 + leave * 0.15 + release * 0.12) + ")";
+        copy.forEach((node, index) => {
+          const stagger = index * 0.045;
+          const arriving =
+            i === 0
+              ? 0
+              : 1 - ease(((scroll + vh - start) / vh - stagger) / 0.76);
+          const departing = leave + release * 0.45;
+          node.style.translate =
+            -side * (arriving * 22 + departing * 8) +
+            "vw " +
+            (arriving * 11 - departing * 5) +
+            "svh";
+          node.style.opacity = String(1 - arriving * 0.9);
+        });
+      });
+    });
+
+    // The type arrives from alternating sides and separates again on exit.
+    for (const [i, line] of all(".chapter-type").entries()) {
+      const rect = box(line);
+      const side = rtl * (i === 0 ? 1 : -1);
+      reset.add(line);
       track(rect.top - vh, rect.top + rect.height, (scroll) => {
-        const f = clamp((scroll + vh - rect.top) / (vh + rect.height));
-        const entering = i === 0 ? 0 : 1 - ease(f / 0.43);
-        const leaving = ease((f - 0.67) / 0.33);
-        const side = i === 1 ? rtl : -rtl;
-        shot.style.translate = `${side * (entering * 20 - leaving * 8)}vw 0`;
-        shot.style.rotate = `${side * (entering * 7 - leaving * 4)}deg`;
-        shot.style.scale = String(1 - entering * 0.22 - leaving * 0.08);
-        const depth = i === 0 ? ease((f - 0.56) / 0.4) : 1;
-        image.style.transform = `translateY(${(f - 0.5) * 9 * depth}%) scale(${1 + 0.1 * depth})`;
+        const p = clamp((scroll + vh - rect.top) / (vh + rect.height));
+        const inView = ease(p / 0.36);
+        const out = ease((p - 0.66) / 0.34);
+        line.style.translate = side * ((1 - inView) * 49 - out * 31) + "vw 0";
+        line.style.scale = String(0.75 + inView * 0.25 - out * 0.1);
       });
     }
     for (const node of content) {
@@ -182,7 +265,7 @@ export function createStory() {
         );
       }
       const children = row ? ([...node.children] as HTMLElement[]) : [node];
-      const side = node.matches(".project:nth-of-type(2) .case") ? -rtl : rtl;
+      const side = rtl;
       children.forEach((child) => reset.add(child));
       reset.add(node);
       const available = Math.max(1, pageHeight - rect.top);
@@ -227,6 +310,9 @@ export function createStory() {
           "clip-path",
           "--stroke",
           "--packet",
+          "--hold",
+          "--shade",
+          "border-radius",
         ])
           node.style.removeProperty(prop);
       }
@@ -238,6 +324,7 @@ export function createStory() {
   const observer = new ResizeObserver(layout);
   observer.observe(el("main"));
   observer.observe(statement);
+  chapters.forEach((chapter) => observer.observe(chapter));
   addEventListener("resize", layout);
   document.fonts.ready.then(layout);
   return { draw, enable, refreshText };
