@@ -818,16 +818,16 @@ footer a:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root:not(.story) {
     scroll-behavior: auto;
   }
-  *,
-  *:before,
-  *:after {
+  :root:not(.story) *,
+  :root:not(.story) *::before,
+  :root:not(.story) *::after {
     animation: none !important;
     transition: none !important;
   }
-  #progress {
+  :root:not(.story) #progress {
     display: none;
   }
 }

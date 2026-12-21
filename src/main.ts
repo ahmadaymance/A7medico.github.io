@@ -106,8 +106,10 @@ const preference = matchMedia("(prefers-reduced-motion:reduce)");
 const mouse = matchMedia("(hover:hover) and (pointer:fine)");
 const cursor = get("#cursor");
 const lang = get("#lang");
-let arabic = false,
-  paused = preference.matches;
+const motionKey = "portfolio-motion";
+const savedMotion = localStorage.getItem(motionKey);
+let arabic = false;
+let paused = savedMotion === "pause" || (savedMotion !== "play" && preference.matches);
 const copy = [...document.querySelectorAll<HTMLElement>("[data-ar]")].map(
   (el) => ({ el, english: el.innerHTML }),
 );
@@ -293,6 +295,8 @@ function setPaused(stop: boolean) {
   } else if (!smooth) {
     smooth = new Lenis({
       autoRaf: true,
+      // Only instantiate Lenis when motion is allowed by the visitor.
+      respectReducedMotion: false,
       smoothWheel: mouse.matches,
       syncTouch: false,
       lerp: 0.12,
@@ -318,11 +322,16 @@ function setPaused(stop: boolean) {
 }
 motion.onclick = () => {
   setPaused(!paused);
+  localStorage.setItem(motionKey, paused ? "pause" : "play");
   if (!nav.hidden) {
     toggleMenu(false);
     menu.focus({ preventScroll: true });
   }
 };
-preference.onchange = (e) => setPaused(e.matches);
+preference.onchange = (event) => {
+  // A new system preference supersedes the previous site choice.
+  localStorage.removeItem(motionKey);
+  setPaused(event.matches);
+};
 setPaused(paused);
 if (localStorage.getItem("portfolio-lang") === "ar") language(true);
