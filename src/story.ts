@@ -253,6 +253,7 @@ function createPreview(shot: HTMLElement) {
 
 export function createStory() {
   const statement = el(".statement");
+  const route = el(".packet-route");
   const gallery = el(".sequence");
   const backdrop = el(".pin");
   const words = all(".pin .display");
@@ -298,20 +299,36 @@ export function createStory() {
   const collection = el(".collection");
   const specimens = all(".specimen");
   const diagrams = all(".instrument svg");
+  const sample = new Image();
+  sample.className = "skill-sample";
+  sample.alt = "";
+  el(".instrument").append(sample);
+  const examples = ["subnetlab", "iotguard-scroll", "aureum", "iotguard-scroll"];
   let featured = 0;
   let hovered = -1;
   function showDiagram() {
     const index = hovered < 0 ? featured : hovered;
+    sample.classList.toggle("shown", hovered >= 0);
+    if (hovered >= 0) {
+      sample.src = "/" + examples[index] + ".webp";
+      sample.style.objectPosition = index === 3 ? "50% 30%" : "50% 51%";
+    }
     diagrams.forEach((diagram, i) => {
       diagram.classList.toggle("chosen", i === index);
       specimens[i]!.classList.toggle("chosen", i === index);
     });
   }
   specimens.forEach((skill, i) => {
-    skill.onpointerenter = skill.onfocus = () => { hovered = i; showDiagram(); };
+    skill.onpointerenter = (event) => {
+      if (event.pointerType === "mouse") { hovered = i; showDiagram(); }
+    };
+    skill.onfocus = () => { hovered = i; showDiagram(); };
     skill.onpointerleave = skill.onblur = () => { hovered = -1; showDiagram(); };
   });
   showDiagram();
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") { hovered = -1; showDiagram(); }
+  });
   const milestones = all(".milestones a");
   const historyRows = all("#experience .row");
   new IntersectionObserver(([entry]) => {
@@ -405,6 +422,14 @@ export function createStory() {
       });
     }
     reset.add(statement);
+    const circuit = naturalBox(route);
+    reset.add(route);
+    track(circuit.top - vh, circuit.top - vh * .4, (y) => {
+      const reveal = ease((y + vh - circuit.top) / (vh * .6));
+      route.style.setProperty("--trace", String(reveal));
+      route.style.opacity = String(.15 + .85 * reveal);
+      route.style.scale = String(.85 + .15 * reveal);
+    });
     reset.add(contactLink);
     invitation.forEach((item) => reset.add(item));
     reset.add(ticker);
@@ -459,11 +484,12 @@ export function createStory() {
         word.style.translate = `${side * ((1 - arrival) * 66 + travel * 37 + dock * 50)}vw 0`;
       });
       cards.forEach((card, i) => {
-        const side = i === 1 ? -1 : 1;
-        const enter = ease((fan - i * 0.145) / 0.54);
+        const side = i % 2 ? -1 : 1;
+        const enter = ease((fan - i * .065) / .38);
         const front = i === cards.length - 1;
         const away = front ? 0 : ease((fan - 0.78) / 0.22 + dock);
-        const spread = front ? 0 : (2 - i) * side * vw * 0.075;
+        const rank = Math.ceil((cards.length - 1 - i) / 2);
+        const spread = rank * side * vw * .14 * ease(fan / .6);
         const dx = front ? landing.left + landing.width / 2 - vw / 2 : 0;
         const dy = front
           ? landing.top + landing.height / 2 - pinnedY - pinHeight / 2
@@ -473,13 +499,13 @@ export function createStory() {
           spread +
           dx * dock +
           side * away * vw * 0.84;
-        const ty = (1 - enter) * vh * 0.7 + dy * dock - away * vh * 0.24;
+        const ty = (1 - enter) * vh * .56 + dy * dock - away * vh * .24 + rank * vh * .052;
         const angle =
-          (1 - enter) * side * 32 + (2 - i) * side * 7 + side * away * 32;
+          (1 - enter) * side * 32 + rank * side * 10 + side * away * 32;
         const scale =
           0.38 +
-          enter * 0.62 +
-          (front ? dock * (landing.width / cardWidth - 1) : 0);
+          enter * (0.46 - rank * .06) +
+          (front ? dock * (landing.width / cardWidth - .84) : 0);
         card.style.transform = `translate3d(${tx}px,${ty}px,0) rotate(${angle}deg) scale(${scale})`;
         card.style.opacity = String(
           front ? 1 - ease((handoff - 0.9) / 0.1) : 1 - away,
@@ -657,6 +683,7 @@ export function createStory() {
           "scale",
           "clip-path",
           "--stroke",
+          "--trace",
           "--packet",
           "--pulse",
           "--hold",

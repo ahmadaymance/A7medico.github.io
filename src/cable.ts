@@ -6,43 +6,43 @@ export function createCable() {
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = `
     <defs>
-      <linearGradient id="boot">
-        <stop stop-color="#677706"/><stop offset=".32" stop-color="#f2ff85"/>
-        <stop offset=".55" stop-color="#d1fc1c"/><stop offset="1" stop-color="#738808"/>
-      </linearGradient>
-      <linearGradient id="jack">
-        <stop stop-color="#54575c"/><stop offset=".23" stop-color="#e2edff"/>
-        <stop offset=".5" stop-color="#737d82"/><stop offset="1" stop-color="#e1e4d9"/>
-      </linearGradient>
+      <clipPath id="plug-cut">
+        <path d="M0 460V190H130L187 102 272 134 259 233 178 461Z"/>
+      </clipPath>
+      <clipPath id="port-lip"><rect width="2000" x="-500" y="-1000" height="3000"/></clipPath>
       <path id="wire" fill="none" />
+      <pattern id="braid" width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M0 0L6 6M0 6L6 0" stroke="#edff83" stroke-width="1.5"/>
+      </pattern>
     </defs>
     <g fill="none">
       <use href="#wire" stroke="#16190c" stroke-width="9"/>
       <use href="#wire" stroke="#aaca10" stroke-width="7"/>
-      <use href="#wire" stroke="#e0ff51" stroke-width="5" stroke-dasharray="2 2"/>
+      <use href="#wire" stroke="url(#braid)" stroke-width="5"/>
       <use href="#wire" stroke="white" stroke-opacity=".45" stroke-width="1.3" transform="translate(-1 0)"/>
     </g>
-    <g id="tip" stroke="#1d2012" stroke-width="1.2" stroke-linejoin="round">
-      <path d="M-7-56H7L11-36V-26H-11V-36Z" fill="url(#boot)"/>
-      <path d="M-7-51H7M-8-47H8M-9-43H9M-10-39H10" stroke-width="2"/>
-      <rect x="-12" y="-29" width="24" height="29" rx="2" fill="url(#jack)"/>
-      <path d="M-9-18H9V-2H-9Z" fill="#333"/>
-      <path d="M-8-9H9" stroke="#ffce6d" stroke-width="13" stroke-dasharray="1.3 1"/>
-      <path d="M-8-32H8L5-18H-5Z" fill="url(#boot)"/>
+    <g clip-path="url(#port-lip)">
+      <g id="tip">
+        <g transform="scale(.15) rotate(-32) translate(-75 -415)">
+          <image href="/cable-520.webp" width="520" height="520" clip-path="url(#plug-cut)"/>
+        </g>
+      </g>
     </g>`;
   document.body.append(svg);
   const wire = svg.querySelector("#wire")!;
   const tip = svg.querySelector("#tip")!;
+  const lip = svg.querySelector("#port-lip rect")!;
   const strands = Array.from(svg.querySelectorAll("use"));
   const weights = [9, 7, 5, 1.3];
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
   const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
   function measure(width: number, height: number, footer: number, page: number) {
-    const w = width * .2;
+    const w = svg.getBoundingClientRect().width;
     const edge = w - Math.min(21, width * .018);
-    const port = w - parseFloat(getComputedStyle(socket).insetInlineEnd) - socket.offsetWidth / 2;
-    const destination = footer + socket.offsetTop + socket.offsetHeight * .45;
+    const socketWidth = socket.offsetWidth;
+    const port = w - parseFloat(getComputedStyle(socket).insetInlineEnd) - socketWidth / 2;
+    const destination = footer + socket.offsetTop + socket.offsetHeight * .32;
     const size = Math.min(.94, width / 1270 + .08);
     const last = Math.max(1, page - height);
     const travel = Math.min(last, destination - height * .84);
@@ -55,9 +55,11 @@ export function createCable() {
       svg.style.opacity = String(opacity);
       if (!opacity) return;
       const x = edge + (port - edge) * approach;
-      const scale = size + (socket.offsetWidth / 48 - size) * approach;
+      const scale = size + (socketWidth / 42 - size) * approach;
       const y = Math.min(height * (.19 + .47 * drop), destination - scroll - 60 * (1 - docking));
-      const neck = y - scale * 54;
+      const depth = Math.max(0, Math.min(1, (y - destination + scroll + 10) / 10));
+      const neck = y - scale * (48 - depth * 13);
+      lip.setAttribute("height", String(1000 + destination - scroll + 2));
       const turn = Math.min(height * .21, Math.max(60, neck * .68));
       const wave = Math.sin(drop * 22) * size * 6;
       const bend = neck - turn;
@@ -66,7 +68,7 @@ export function createCable() {
         strands.forEach((line, i) => line.setAttribute("stroke-width", String(scale * weights[i]!)));
         previousScale = scale;
       }
-      tip.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+      tip.setAttribute("transform", `translate(${x} ${y + depth * scale * 13}) scale(${scale})`);
       socket.classList.toggle("connected", docking > .98 && y >= destination - scroll - 2);
     };
   }

@@ -204,18 +204,33 @@
               keep it <b>secure.</b>
             </p>
             <div class="facts reveal">
-              <p
-                data-ar="أردني مقيم في الرياض، السعودية. إقامة قابلة للنقل حتى ٢٥ أكتوبر ٢٠٢٧."
-              >
-                Jordanian, based in Riyadh, Saudi Arabia. Transferable iqama
-                until 25 Oct 2027.
+              <p data-ar="أردني مقيم في الرياض، المملكة العربية السعودية.">
+                Jordanian, based in Riyadh, Saudi Arabia.
               </p>
-              <p
-                data-ar="العربية لغتي الأم، أجيد الإنجليزية بطلاقة ولدي معرفة أساسية بالتركية."
-              >
-                Arabic · Native<br />English · Fluent<br />Turkish · Basic
+              <p data-ar="في مشروع تخرّجي، استخدمت Raspberry Pi لالتقاط حركة الشبكة وتفسير أسباب التنبيهات الأمنية.">
+                For my senior project, I used a Raspberry Pi to capture network
+                traffic and built a way to explain what triggered each alert.
               </p>
             </div>
+            <svg class="packet-route" viewBox="0 0 820 146" aria-hidden="true">
+              <defs>
+                <path id="route" pathLength="1" d="M10 92H116Q130 92 144 80L194 38Q204 30 218 30H346Q364 30 377 43L424 90Q437 103 458 103H565Q580 103 592 91L636 47Q648 35 662 35H810"/>
+              </defs>
+              <g class="lanes">
+                <use href="#route" y="18"/><use href="#route" y="12"/>
+                <use href="#route" y="6"/><use href="#route"/>
+              </g>
+              <use class="beam" href="#route"/>
+              <use class="packet" href="#route"/>
+              <g class="stops">
+                <circle cx="10" cy="92" r="5"/><circle cx="264" cy="30" r="5"/>
+                <circle cx="507" cy="103" r="5"/><circle cx="810" cy="35" r="5"/>
+              </g>
+              <g class="route-label">
+                <text x="6" y="72">01 / Pi</text><text x="264" y="16">02 / Suricata</text>
+                <text x="507" y="142">03 / LightGBM</text><text x="814" y="19" text-anchor="end">04 / SHAP</text>
+              </g>
+            </svg>
           </section>
         </div>
       </div>
@@ -223,6 +238,8 @@
         <div class="pin">
           <span class="display">Net<b>work</b></span>
           <div class="frames">
+            <img src="/subnetlab-scroll-1.webp" loading="lazy" width="1280" height="820" alt="" />
+            <img src="/iotguard-scroll.webp" loading="lazy" width="1280" height="820" alt="" />
             <img
               src="/aureum.webp"
               loading="lazy"
@@ -286,12 +303,11 @@
               <span class="label" data-ar="أمن الشبكات">Network security</span>
               <h3 id="project-1">IoTGuard</h3>
               <p
-                data-ar="كيف يمكن لجهاز صغير كشف حركة المرور المشبوهة وتفسير التنبيه؟ جمعت بين Suricata ونماذج الكشف على Raspberry Pi واستخدمت SHAP لتفسير النتائج."
+                data-ar="استخرجت ١٣ خاصية من سجلات Suricata كل ١٠ إلى ٣٠ ثانية. استخدمت LightGBM وIsolation Forest لرصد الحركة المشبوهة وSHAP لتفسير كل تنبيه."
               >
-                How can a small device flag suspicious traffic and explain the
-                alert? I paired Suricata with LightGBM and IsolationForest on
-                Raspberry Pi, then used SHAP to show which features influenced
-                each prediction.
+                Every 10–30 seconds, IoTGuard extracts 13 features from Suricata
+                logs. I used LightGBM and Isolation Forest to flag suspicious
+                traffic, then SHAP to explain each alert.
               </p>
               <div class="metrics" dir="ltr">
                 <div>
@@ -440,11 +456,11 @@
                 >Ebttikar Technology Company, Riyadh</b
               >
               <p
-                data-ar="تعرّفت على البنية التحتية لمراكز البيانات وحلّلت حركة الشبكة باستخدام Wireshark وتدرّبت على Cisco IOS وقوائم التحكم بالوصول وSSH."
+                data-ar="تعرّفت على تمديدات مراكز البيانات وترتيب الخوادم لضمان التوافر العالي. حلّلت الحزم باستخدام Wireshark وضبطت الواجهات وعناوين IP على موجّهات Cisco ISR، ودرست قوائم التحكم بالوصول وSSH."
               >
-                I worked with data-centre infrastructure, inspected traffic in
-                Wireshark and practised configuring access control lists and SSH
-                in Cisco IOS.
+                I studied data-centre cabling and high-availability server layouts,
+                inspected packets in Wireshark and configured interfaces and IP
+                addresses on Cisco ISR routers. I also studied ACLs and SSH.
               </p>
             </div>
           </div>
@@ -454,7 +470,11 @@
               <h3 data-ar="بكالوريوس هندسة الحاسوب">
                 BSc Computer Engineering
               </h3>
-              <b data-ar="جامعة تيد">TED University</b>
+              <b data-ar="جامعة تيد، أنقرة">TED University, Ankara</b>
+              <p data-ar="أكملت تخصصاً فرعياً في علم الاجتماع وحصلت على تقدير AA في الذكاء الاصطناعي وفصلي مشروع التخرّج.">
+                I minored in sociology and earned AA grades in Artificial
+                Intelligence and both semesters of Senior Design.
+              </p>
             </div>
           </div>
           <div id="training" class="row reveal">
@@ -532,7 +552,7 @@
           class="display reveal"
           href="mailto:ahmedaymance@gmail.com"
           data-ar="تواصل معي ↗"
-          ><b>Let’s</b> talk ↗</a
+          ><b>Let<span class="apostrophe">’</span>s</b> talk ↗</a
         >
         <div class="contact-invite">
           <p data-ar="أقيم حالياً في الرياض، ومستعد للانتقال مع توفير كفالة عمل.">Based in Riyadh. Willing to relocate with sponsorship.</p>
