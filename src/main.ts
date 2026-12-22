@@ -24,11 +24,28 @@ function landLogo() {
   intro.style.setProperty("--dot-x", dot.left + dot.width / 2 + "px");
   intro.style.setProperty("--dot-y", dot.top + dot.height / 2 + "px");
   intro.style.setProperty("--dot-radius", dot.width / 2 + "px");
+  const duration = 1220;
+  intro.style.setProperty("--merge-time", duration + "ms");
   root.classList.add("landing");
+  // Translate both layers in viewport pixels. Their scroll transforms still
+  // control the shape of the braid and the angle of the plug independently.
+  const lift = Math.min(innerHeight * .26, 230);
+  for (const layer of document.querySelectorAll("body > .object, .link-line")) {
+    layer.animate([
+      { translate: `0 -${lift}px` },
+      { translate: "0 5px", offset: .82 },
+      { translate: "0 0" },
+    ], {
+      delay: duration * .32,
+      duration: duration * .84,
+      easing: "cubic-bezier(.35,0,.18,1)",
+      fill: "backwards",
+    });
+  }
   mark.animate([
     { transform: "none" },
     { transform: `translate3d(${dx}px,${dy}px,0) scale(${to.width / from.width})` },
-  ], { duration: 850, easing: "cubic-bezier(.56,0,.2,1)", fill: "forwards" }).onfinish = dismiss;
+  ], { duration, easing: "cubic-bezier(.56,0,.2,1)", fill: "forwards" }).onfinish = dismiss;
 }
 if (root.classList.contains("opening")) {
   setTimeout(landLogo, 1450);

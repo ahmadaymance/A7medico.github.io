@@ -299,10 +299,10 @@ h1 strong {
   font-weight: 780;
 }
 h1 > * {
-  animation: rise 0.86s var(--ease) both;
+  animation: rise 1s .54s cubic-bezier(.32,0,.14,1) both;
 }
 h1 strong {
-  animation-delay: 0.1s;
+  animation-delay: .43s;
 }
 @keyframes rise {
   from {
@@ -339,7 +339,7 @@ h1 strong {
   margin-top: clamp(48px, 8svh, 9vw);
   position: relative;
   width: fit-content;
-  animation: rise 0.82s 0.18s var(--ease) both;
+  animation: rise .92s .54s var(--ease) both;
 }
 .label,
 .tools,
@@ -2058,10 +2058,10 @@ footer.block .display {
 }
 .opening #progress { z-index: 41; background: #10110f; }
 .landing .intro::before {
-  animation: merge-dot .84s cubic-bezier(.56,0,.2,1) both;
+  animation: merge-dot var(--merge-time) cubic-bezier(.56,0,.2,1) both;
 }
-.landing .intro svg { transition: color .12s .68s; color: var(--fg); }
-.landing .intro circle { fill: var(--acid); transition: fill .12s .68s; }
+.landing .intro svg { transition: color .15s calc(var(--merge-time) * .8); color: var(--fg); }
+.landing .intro circle { fill: var(--acid); transition: fill .15s calc(var(--merge-time) * .8); }
 @keyframes assemble {
   from { transform: translate(-11px,18px); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -2084,7 +2084,7 @@ footer.block .display {
 }
 #skills .chapter-type { --ink: var(--acid); }
 .story :is(.chapter-type, footer .display).revealing {
-  animation: uncover-type .78s cubic-bezier(.65,0,.23,1) backwards;
+  animation: uncover-type 1.04s cubic-bezier(.65,0,.23,1) backwards;
 }
 .story :is(.chapter-type, footer .display).revealing::after {
   content: "";
@@ -2093,7 +2093,7 @@ footer.block .display {
   background: var(--ink);
   pointer-events: none;
   transform-origin: right;
-  animation: lift-ink .53s .2s cubic-bezier(.65,0,.23,1) both;
+  animation: lift-ink .73s .27s cubic-bezier(.65,0,.23,1) both;
 }
 [dir="rtl"].story :is(.chapter-type, footer .display).revealing {
   animation-name: uncover-rtl;
