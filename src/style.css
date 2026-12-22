@@ -1006,9 +1006,9 @@ footer a:hover {
   :root:not(.story) {
     scroll-behavior: auto;
   }
-  :root:not(.story) *,
-  :root:not(.story) *::before,
-  :root:not(.story) *::after {
+  :root:not(.story, .opening) *,
+  :root:not(.story, .opening) *::before,
+  :root:not(.story, .opening) *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -2106,11 +2106,4 @@ footer.block .display {
 @keyframes lift-ink {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .opening .intro { display: none; }
-  .opening .logo svg { opacity: 1; }
-  .opening:not(.landing) :is(h1 > *, .object img, .pitch) { animation-play-state: running; }
-  .story :is(.chapter-type, footer .display).revealing { animation: none; }
-  .story :is(.chapter-type, footer .display).revealing::after { content: none; }
 }

@@ -52,7 +52,7 @@
     <script>
       // Decide before the first paint. A failed module must never cover the site.
       try {
-        if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches
+        if ((!location.hash || location.hash === "#home")
             && localStorage.getItem("portfolio-motion") !== "pause"
             && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
           document.documentElement.classList.add("opening");
