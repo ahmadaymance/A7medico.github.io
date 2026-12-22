@@ -537,15 +537,86 @@ h2.label {
   translate: 0 5px;
   transition: opacity 180ms, translate 240ms var(--ease);
 }
-.story .tour.ready.exploring .tour-scroll {
-  pointer-events: auto;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
+.preview-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 96vw;
+  max-width: 960px;
+  height: min(80dvh, 1050px);
+  max-height: none;
+  overflow: visible;
+  background: transparent;
+  color: #fff;
+  border: 0;
 }
-.story .tour.ready.exploring {
-  outline: 2px solid var(--acid);
-  outline-offset: -2px;
-  border-radius: inherit;
+.preview-dialog::backdrop {
+  background: #070805eb;
+  animation: preview-fade 300ms both;
+  touch-action: none;
+}
+.preview-dialog > div:first-child {
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  animation: preview-fade 300ms both;
+}
+.preview-dialog strong {
+  margin-inline: 8px auto;
+  font-size: 19px;
+}
+.preview-dialog button {
+  width: 44px;
+  height: 44px;
+  background: #242524;
+  border-radius: 50%;
+}
+.preview-dialog button:last-child {
+  background: var(--acid);
+  color: #10110f;
+  font-size: 26px;
+}
+.preview-dialog.closing::backdrop,
+.preview-dialog.closing > div:first-child {
+  animation: preview-exit 280ms both;
+}
+@keyframes preview-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes preview-exit {
+  to { opacity: 0; }
+}
+.preview-panel {
+  position: relative;
+  will-change: transform;
+  height: calc(100% - 52px);
+  transform-origin: top left;
+  isolation: isolate;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #10110f;
+}
+.preview-panel .tour {
+  transform: none !important;
+}
+.preview-panel .tour-scroll {
+  pointer-events: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  direction: ltr;
+}
+.preview-panel.zoomed .tour-scroll > span {
+  width: 200%;
+}
+.preview-panel img {
+  display: block;
+  width: 100%;
+}
+.preview-panel .tour-hint {
+  display: none;
 }
 @media (hover: none) {
   .story .tour.ready .tour-hint {
@@ -560,18 +631,9 @@ h2.label {
   :lang(ar) > .tour-hint::after {
     content: "اضغط للاستكشاف";
   }
-  .exploring .tour-hint::after {
-    content: "Swipe ↕ · Tap outside to exit";
-  }
-  .exploring:lang(ar) .tour-hint::after {
-    content: "مرّر ↕ · اضغط بالخارج للخروج";
-  }
-  .story .tour.ready.exploring.scrolled .tour-hint {
-    opacity: 0;
-  }
 }
 @media (hover: hover) {
-  .story .tour.ready:not(.exploring) .tour-scroll {
+  .story .shot .tour.ready .tour-scroll {
     pointer-events: auto;
     overflow-y: auto;
     overscroll-behavior: auto;
@@ -624,7 +686,7 @@ h2.label {
   transition: opacity 0.32s, scale 0.75s var(--ease);
 }
 .story .tour.ready,
-.story .shot video.playing {
+.story .tour video.playing {
   opacity: 1;
 }
 .shot:is(:hover, :focus) > img {

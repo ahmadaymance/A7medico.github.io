@@ -65,9 +65,24 @@ function createPreview(shot: HTMLElement) {
     );
   }
 
+  const dialog = document.createElement("dialog");
+  dialog.className = "preview-dialog";
+  dialog.setAttribute("data-lenis-prevent", "");
+  const toolbar = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = shot.closest("article")!.querySelector("h3")!.textContent;
+  dialog.setAttribute("aria-label", title.textContent!);
+  const zoom = document.createElement("button");
+  const close = document.createElement("button");
+  close.textContent = "×";
+  toolbar.append(title, zoom, close);
+  dialog.append(toolbar);
+  const panel = document.createElement("div");
+  panel.className = "preview-panel";
+  dialog.append(panel);
   let active = false;
   function playback() {
-    if (!active || document.hidden) {
+    if (!active || document.hidden || closing || flight?.playState === "running") {
       clip.pause();
       return;
     }
@@ -80,26 +95,97 @@ function createPreview(shot: HTMLElement) {
 
   let inScene = false;
   const touchLayout = matchMedia("(hover: none)");
+  // Move the existing preview into the top layer so pinned chapters cannot clip it.
+  // Measure only at the endpoints. The animation never changes layout per frame.
+  let flight: Animation | undefined;
+  let closing = false;
+  function movePreview(parent: HTMLElement, before: ChildNode | null = null) {
+    // Preserve the video decoder where the browser supports atomic DOM moves.
+    if ("moveBefore" in parent && typeof parent.moveBefore === "function") {
+      parent.moveBefore(viewport, before);
+    } else {
+      parent.insertBefore(viewport, before);
+    }
+  }
+  function transition(back: boolean) {
+    if (back && flight?.playState === "running") {
+      flight.reverse();
+      return;
+    }
+    const from = shot.getBoundingClientRect();
+    const to = panel.getBoundingClientRect();
+    const scale = from.width / to.width;
+    const inset = Math.max(0, to.height - from.height / scale);
+    const small = {
+      transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${scale})`,
+      clipPath: `inset(0 0 ${inset}px round 12px)`,
+    };
+    const large = {
+      transform: "translate(0px, 0px) scale(1)",
+      clipPath: "inset(0 0 0px round 12px)",
+    };
+    flight?.cancel();
+    flight = panel.animate(back ? [large, small] : [small, large], {
+      duration: back ? 280 : 380,
+      easing: "cubic-bezier(.22,.78,.22,1)",
+    });
+  }
+  function setZoom(expanded: boolean) {
+    const previous = scroller.scrollTop / page.offsetWidth;
+    panel.classList.toggle("zoomed", expanded);
+    zoom.textContent = expanded ? "1×" : "2×";
+    scroller.scrollTop = previous * page.offsetWidth;
+    scroller.scrollLeft = 0;
+  }
+  zoom.onclick = () => setZoom(!panel.classList.contains("zoomed"));
   function leavePreview() {
-    viewport.classList.remove("exploring");
-    document.removeEventListener("pointerdown", onOutside, true);
-    document.removeEventListener("keydown", onKey);
+    if (!dialog.open || closing) return;
+    closing = true;
+    clip.pause();
+    if (panel.classList.contains("zoomed")) setZoom(false);
+    dialog.classList.add("closing");
+    transition(true);
+    flight!.onfinish = () => {
+      const offset = scroller.scrollTop / page.offsetWidth;
+      movePreview(shot, poster.nextSibling);
+      scroller.scrollTop = offset * page.offsetWidth;
+      dialog.close();
+      dialog.remove();
+      dialog.classList.remove("closing");
+      flight = undefined;
+      closing = false;
+      updateProgress();
+      playback();
+    };
   }
-  function onOutside(event: PointerEvent) {
-    if (!shot.contains(event.target as Node)) leavePreview();
-  }
-  function onKey(event: KeyboardEvent) {
-    if (event.key === "Escape") leavePreview();
-  }
+  close.onclick = leavePreview;
+  dialog.onclick = (event) => {
+    if (event.target === dialog) leavePreview();
+  };
+  dialog.oncancel = (event) => {
+    event.preventDefault();
+    leavePreview();
+  };
   shot.addEventListener("click", (event) => {
     // Keep keyboard activation and mouse clicks as ordinary demo links.
     if (!inScene || !event.detail || event.metaKey || event.ctrlKey) return;
     const pointer = (event as PointerEvent).pointerType;
     if (pointer ? pointer !== "touch" : !touchLayout.matches) return;
     event.preventDefault();
-    viewport.classList.add("exploring");
-    document.addEventListener("pointerdown", onOutside, true);
-    document.addEventListener("keydown", onKey);
+    if (!viewport.classList.contains("ready") || dialog.open) return;
+    const ar = document.documentElement.lang === "ar";
+    close.setAttribute("aria-label", ar ? "إغلاق" : "Close preview");
+    zoom.setAttribute("aria-label", ar ? "تغيير التكبير" : "Toggle zoom");
+    zoom.textContent = "2×";
+    const offset = scroller.scrollTop / page.offsetWidth;
+    // Keep the current frame visible while the panel is in flight.
+    clip.pause();
+    document.body.append(dialog);
+    dialog.showModal();
+    movePreview(panel);
+    scroller.scrollTop = offset * page.offsetWidth;
+    transition(false);
+    flight!.onfinish = playback;
   });
   let atHero = true;
   function sync(visible: boolean) {
@@ -115,8 +201,9 @@ function createPreview(shot: HTMLElement) {
     const range = scroller.scrollHeight - scroller.clientHeight;
     const progress = clamp(scroller.scrollTop / Math.max(1, range));
     viewport.classList.toggle("scrolled", scroller.scrollTop > 2);
-    shot.style.setProperty("--read", String(progress));
-    atHero = scroller.scrollTop < scroller.clientHeight;
+    viewport.style.setProperty("--read", String(progress));
+    if (!dialog.open) shot.style.setProperty("--read", String(progress));
+    atHero = scroller.scrollTop < page.offsetWidth * (820 / 1280);
     sync(inScene);
   }
   scroller.addEventListener("scroll", updateProgress);
