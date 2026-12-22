@@ -24,6 +24,77 @@ function box(node: HTMLElement) {
   return { top, left, width: node.offsetWidth, height: node.offsetHeight };
 }
 
+// Keep the opening animation attached to the top of the moving page.
+function createPreview(shot: HTMLElement) {
+  const poster = shot.querySelector("img")!;
+  const base = poster.src.replace(/\.webp$/, "");
+  const viewport = document.createElement("span");
+  viewport.className = "tour";
+  viewport.setAttribute("aria-hidden", "true");
+  const page = document.createElement("span");
+  const clip = document.createElement("video");
+  clip.muted = clip.loop = clip.playsInline = true;
+  clip.onplaying = () => clip.classList.add("playing");
+  clip.onerror = () => clip.classList.remove("playing");
+  viewport.append(page);
+  poster.after(viewport);
+
+  // SubnetLab uses separate workspaces instead of a long landing page.
+  const parts = base.endsWith("/subnetlab") ? ["-0", "-1", "-2", "-3"] : [""];
+  let loaded = false;
+  let heroEnd = 1;
+  function load() {
+    loaded = true;
+    const images = parts.map((part) => {
+      const img = new Image();
+      img.alt = "";
+      img.src = base + "-scroll" + part + ".webp";
+      page.append(img);
+      return img.decode();
+    });
+    page.append(clip);
+    Promise.all(images).then(
+      () => {
+        const screens = Array.from(page.querySelectorAll("img")).reduce(
+          (sum, img) => sum + (img.naturalHeight / img.naturalWidth) * (1280 / 820),
+          0,
+        );
+        heroEnd = 1 / Math.max(1, screens - 1);
+        viewport.classList.add("ready");
+      },
+      () => viewport.classList.remove("ready"),
+    );
+  }
+
+  let active = false;
+  function playback() {
+    if (!active || document.hidden) {
+      clip.pause();
+      return;
+    }
+    if (!clip.src) clip.src = base + ".mp4";
+    void clip.play().catch(() => {
+      if (clip.paused) clip.classList.remove("playing");
+    });
+  }
+  document.addEventListener("visibilitychange", playback);
+
+  function sync(visible: boolean, progress = 0, height = 0) {
+    if (visible) {
+      if (!loaded) load();
+      // Percentages measure the whole page. Add back one viewport at the end.
+      page.style.transform =
+        `translateY(calc(${-100 * progress}% + ${progress * height}px))`;
+      shot.style.setProperty("--read", String(progress));
+    }
+    const animate = visible && progress < heroEnd;
+    if (animate === active) return;
+    active = animate;
+    playback();
+  }
+  return { viewport, sync };
+}
+
 export function createStory() {
   const statement = el(".statement");
   const gallery = el(".sequence");
@@ -31,35 +102,7 @@ export function createStory() {
   const words = all(".pin .display");
   const cards = all(".frames img");
   const shots = all(".shot");
-  const previews = shots.map((shot) => {
-    const poster = shot.querySelector("img")!;
-    const clip = document.createElement("video");
-    clip.muted = clip.loop = clip.playsInline = true;
-    clip.setAttribute("aria-hidden", "true");
-    poster.after(clip);
-    clip.onplaying = () => clip.classList.add("playing");
-    clip.onerror = () => clip.classList.remove("playing");
-    let inScene = false;
-    let running = false;
-    function sync(visible = inScene) {
-      inScene = visible;
-      const play = visible && !document.hidden;
-      if (play === running) return;
-      running = play;
-      if (!play) {
-        clip.pause();
-        clip.classList.remove("playing");
-        return;
-      }
-      if (!clip.src) clip.src = poster.src.replace(/\.webp$/, ".mp4");
-      // Keep the poster visible when autoplay is unavailable.
-      void clip.play().catch(() => {
-        if (clip.paused) clip.classList.remove("playing");
-      });
-    }
-    document.addEventListener("visibilitychange", () => sync());
-    return { clip, sync };
-  });
+  const previews = shots.map(createPreview);
   const destination = shots[0]!;
   const workTitle = el(".work-type");
   const chapters = all(".project");
@@ -138,6 +181,7 @@ export function createStory() {
     const pinHeight = backdrop.offsetHeight;
     const end = stage.top + stage.height - pinHeight;
     const origins = anchors.map((node) => box(node).top);
+    const shotHeights = shots.map((shot) => shot.offsetHeight);
     const heights = chapters.map((node) => node.offsetHeight);
     const landing = box(destination);
     // Sticky offsetTop changes during a pin. Measure the first preview relative to its chapter.
@@ -269,7 +313,8 @@ export function createStory() {
       const exit = next;
       const stickyTop = Math.min(0, vh - height);
       chapter.style.setProperty("--hold", stickyTop + "px");
-      for (const item of [chapter, shot, image, preview.clip, ...copy]) reset.add(item);
+      for (const item of [chapter, shot, image, preview.viewport, ...copy])
+        reset.add(item);
       track(start - vh, exit, (scroll) => {
         const enter = i === 0 ? 0 : 1 - ease((scroll + vh - start) / vh);
         const leave = ease((scroll + vh - exit) / vh);
@@ -289,9 +334,15 @@ export function createStory() {
         shot.style.scale = String(1 + enter * 0.23 - leave * 0.15);
         image.style.transform =
           "scale(" + (1 + enter * 0.2 + leave * 0.15 + release * 0.12) + ")";
-        preview.clip.style.transform = image.style.transform;
+        preview.viewport.style.transform = image.style.transform;
         // Sticky chapters stay intersecting even when the next panel covers them.
-        preview.sync(scroll > start - vh * 0.8 && scroll < exit - vh * 0.2);
+        const travel = Math.max(1, exit - vh - start - vh * 0.18);
+        const progress = clamp((scroll - start - vh * 0.1) / travel);
+        preview.sync(
+          scroll > start - vh * 0.8 && scroll < exit - vh * 0.2,
+          progress,
+          shotHeights[i]!,
+        );
         copy.forEach((node, index) => {
           const stagger = index * 0.045;
           const arriving =
@@ -392,6 +443,7 @@ export function createStory() {
           "--pulse",
           "--hold",
           "--shade",
+          "--read",
           "border-radius",
         ])
           node.style.removeProperty(prop);
