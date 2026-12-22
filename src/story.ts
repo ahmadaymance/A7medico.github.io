@@ -31,6 +31,35 @@ export function createStory() {
   const words = all(".pin .display");
   const cards = all(".frames img");
   const shots = all(".shot");
+  const previews = shots.map((shot) => {
+    const poster = shot.querySelector("img")!;
+    const clip = document.createElement("video");
+    clip.muted = clip.loop = clip.playsInline = true;
+    clip.setAttribute("aria-hidden", "true");
+    poster.after(clip);
+    clip.onplaying = () => clip.classList.add("playing");
+    clip.onerror = () => clip.classList.remove("playing");
+    let inScene = false;
+    let running = false;
+    function sync(visible = inScene) {
+      inScene = visible;
+      const play = visible && !document.hidden;
+      if (play === running) return;
+      running = play;
+      if (!play) {
+        clip.pause();
+        clip.classList.remove("playing");
+        return;
+      }
+      if (!clip.src) clip.src = poster.src.replace(/\.webp$/, ".mp4");
+      // Keep the poster visible when autoplay is unavailable.
+      void clip.play().catch(() => {
+        if (clip.paused) clip.classList.remove("playing");
+      });
+    }
+    document.addEventListener("visibilitychange", () => sync());
+    return { clip, sync };
+  });
   const destination = shots[0]!;
   const workTitle = el(".work-type");
   const chapters = all(".project");
@@ -231,6 +260,7 @@ export function createStory() {
     chapters.forEach((chapter, i) => {
       const shot = shots[i]!;
       const image = shot.querySelector("img")!;
+      const preview = previews[i]!;
       const copy = [...details[i]!.children] as HTMLElement[];
       const start = origins[i]!;
       const next = origins[i + 1] ?? box(el("#experience")).top;
@@ -239,7 +269,7 @@ export function createStory() {
       const exit = next;
       const stickyTop = Math.min(0, vh - height);
       chapter.style.setProperty("--hold", stickyTop + "px");
-      for (const item of [chapter, shot, image, ...copy]) reset.add(item);
+      for (const item of [chapter, shot, image, preview.clip, ...copy]) reset.add(item);
       track(start - vh, exit, (scroll) => {
         const enter = i === 0 ? 0 : 1 - ease((scroll + vh - start) / vh);
         const leave = ease((scroll + vh - exit) / vh);
@@ -259,6 +289,9 @@ export function createStory() {
         shot.style.scale = String(1 + enter * 0.23 - leave * 0.15);
         image.style.transform =
           "scale(" + (1 + enter * 0.2 + leave * 0.15 + release * 0.12) + ")";
+        preview.clip.style.transform = image.style.transform;
+        // Sticky chapters stay intersecting even when the next panel covers them.
+        preview.sync(scroll > start - vh * 0.8 && scroll < exit - vh * 0.2);
         copy.forEach((node, index) => {
           const stagger = index * 0.045;
           const arriving =
@@ -345,6 +378,7 @@ export function createStory() {
     enabled = value;
     document.documentElement.classList.toggle("story", value);
     if (!value) {
+      previews.forEach((preview) => preview.sync(false));
       for (const node of reset) {
         for (const prop of [
           "translate",
