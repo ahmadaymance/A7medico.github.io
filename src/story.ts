@@ -98,6 +98,7 @@ function createPreview(shot: HTMLElement) {
   // Move the existing preview into the top layer so pinned chapters cannot clip it.
   // Measure only at the endpoints. The animation never changes layout per frame.
   let flight: Animation | undefined;
+  let reveal: Animation | undefined;
   let closing = false;
   function movePreview(parent: HTMLElement, before: ChildNode | null = null) {
     // Preserve the video decoder where the browser supports atomic DOM moves.
@@ -110,25 +111,28 @@ function createPreview(shot: HTMLElement) {
   function transition(back: boolean) {
     if (back && flight?.playState === "running") {
       flight.reverse();
+      reveal?.reverse();
       return;
     }
     const from = shot.getBoundingClientRect();
     const to = panel.getBoundingClientRect();
     const scale = from.width / to.width;
     const inset = Math.max(0, to.height - from.height / scale);
+    // Slide the content down by the same amount the overflow window moves up.
+    // The image keeps its aspect ratio throughout, with no animated clip path.
     const small = {
-      transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${scale})`,
-      clipPath: `inset(0 0 ${inset}px round 12px)`,
+      transform: `translate3d(${from.x - to.x}px, ${from.y - to.y - inset * scale}px, 0) scale(${scale})`,
     };
-    const large = {
-      transform: "translate(0px, 0px) scale(1)",
-      clipPath: "inset(0 0 0px round 12px)",
-    };
+    const large = { transform: "translate3d(0, 0, 0) scale(1)" };
+    const offset = { transform: `translate3d(0, ${inset}px, 0)` };
     flight?.cancel();
-    flight = panel.animate(back ? [large, small] : [small, large], {
+    reveal?.cancel();
+    const timing = {
       duration: back ? 280 : 380,
       easing: "cubic-bezier(.22,.78,.22,1)",
-    });
+    };
+    flight = panel.animate(back ? [large, small] : [small, large], timing);
+    reveal = scroller.animate(back ? [large, offset] : [offset, large], timing);
   }
   function setZoom(expanded: boolean) {
     const previous = scroller.scrollTop / page.offsetWidth;
@@ -153,6 +157,7 @@ function createPreview(shot: HTMLElement) {
       dialog.remove();
       dialog.classList.remove("closing");
       flight = undefined;
+      reveal = undefined;
       closing = false;
       updateProgress();
       playback();
@@ -252,6 +257,7 @@ export function createStory() {
   const sheets = all(".sheet");
   const home = el(".hero-scene");
   const contactLink = el("footer .display");
+  const invitation = all(".contact-invite > *");
   // Pinned elements report the current stick position in offsetTop. Measure
   // their descendants against the wrapper so resizing mid-scroll is stable.
   function naturalBox(node: HTMLElement) {
@@ -338,6 +344,7 @@ export function createStory() {
     }
     reset.add(statement);
     reset.add(contactLink);
+    invitation.forEach((item) => reset.add(item));
     reset.add(ticker);
     reset.add(credits);
     reset.add(destination);
@@ -359,6 +366,11 @@ export function createStory() {
     track(foot.top - vh, pageHeight, (scroll) => {
       const finish = ease((scroll + vh - foot.top) / Math.min(vh, last));
       const remaining = 1 - finish;
+      invitation.forEach((item, index) => {
+        const reveal = ease((finish - index * 0.1) / 0.76);
+        item.style.translate = `0 ${(1 - reveal) * 48}px`;
+        item.style.opacity = String(reveal);
+      });
       contactLink.style.translate =
         rtl * (-25 * remaining) + "vw " + remaining * 7 + "svh";
       contactLink.style.scale = String(1 - 0.27 * remaining);
