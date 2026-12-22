@@ -41,7 +41,9 @@ function createPreview(shot: HTMLElement) {
   clip.onplaying = () => clip.classList.add("playing");
   clip.onerror = () => clip.classList.remove("playing");
   scroller.append(page);
-  viewport.append(scroller);
+  const hint = document.createElement("span");
+  hint.className = "tour-hint";
+  viewport.append(scroller, hint);
   poster.after(viewport);
 
   // SubnetLab uses separate workspaces instead of a long landing page.
@@ -89,6 +91,7 @@ function createPreview(shot: HTMLElement) {
   function updateProgress() {
     const range = scroller.scrollHeight - scroller.clientHeight;
     const progress = clamp(scroller.scrollTop / Math.max(1, range));
+    viewport.classList.toggle("scrolled", scroller.scrollTop > 2);
     shot.style.setProperty("--read", String(progress));
     atHero = scroller.scrollTop < scroller.clientHeight;
     sync(inScene);
