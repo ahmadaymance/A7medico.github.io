@@ -102,14 +102,12 @@ document.addEventListener("keydown", (event) => {
 
 // Keep the language and motion settings independent.
 const motion = get("#motion");
-const preference = matchMedia("(prefers-reduced-motion:reduce)");
 const mouse = matchMedia("(hover:hover) and (pointer:fine)");
 const cursor = get("#cursor");
 const lang = get("#lang");
 const motionKey = "portfolio-motion";
-const savedMotion = localStorage.getItem(motionKey);
 let arabic = false;
-let paused = savedMotion === "pause" || (savedMotion !== "play" && preference.matches);
+let paused = localStorage.getItem(motionKey) === "pause";
 const copy = [...document.querySelectorAll<HTMLElement>("[data-ar]")].map(
   (el) => ({ el, english: el.innerHTML }),
 );
@@ -295,7 +293,7 @@ function setPaused(stop: boolean) {
   } else if (!smooth) {
     smooth = new Lenis({
       autoRaf: true,
-      // Only instantiate Lenis when motion is allowed by the visitor.
+      // Keep smooth scrolling in sync with the menu's motion control.
       respectReducedMotion: false,
       smoothWheel: mouse.matches,
       syncTouch: false,
@@ -327,11 +325,6 @@ motion.onclick = () => {
     toggleMenu(false);
     menu.focus({ preventScroll: true });
   }
-};
-preference.onchange = (event) => {
-  // A new system preference supersedes the previous site choice.
-  localStorage.removeItem(motionKey);
-  setPaused(event.matches);
 };
 setPaused(paused);
 if (localStorage.getItem("portfolio-lang") === "ar") language(true);
