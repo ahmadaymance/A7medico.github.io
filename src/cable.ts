@@ -3,21 +3,36 @@ export function createCable() {
   const socket = document.querySelector<HTMLElement>(".socket")!;
   const contact = socket.closest("footer")!;
   const transit = 540;
-  contact.style.setProperty("--transit", transit + "ms");
+  const spread = 920;
+  const duration = transit + spread;
   let pulseFrame = 0;
-  let pulse = 1;
+  let position = 0;
+  let pulse = 0;
+  // One playhead for both directions. Reversing mid-wave or mid-pulse
+  // continues from the last visible frame, even while the cable is moving.
+  function powerAt(time: number) {
+    position = time;
+    const previous = pulse;
+    pulse = Math.min(1, time / transit);
+    if (pulse !== previous) repaint();
+    const wave = Math.max(0, (time - transit) / spread);
+    contact.style.setProperty("--charge", String(ease(wave)));
+    const flash = Math.max(0, 1 - Math.abs(time - transit) / 180);
+    socket.style.filter = flash ? `brightness(${1 + flash}) drop-shadow(0 0 ${18 * flash}px #f7ffb0)` : "";
+    plug.style.filter = flash ? `brightness(${1 + flash}) drop-shadow(0 0 ${10 * flash}px var(--acid))` : "";
+  }
   function connect(active: boolean) {
     if (socket.classList.contains("connected") === active) return;
     socket.classList.toggle("connected", active);
-    contact.classList.toggle("powered", active);
     cancelAnimationFrame(pulseFrame);
-    pulse = active ? 0 : 1;
-    if (!active) return;
-    const startTime = performance.now();
+    let last = performance.now();
     function advance(now: number) {
-      pulse = Math.min(1, (now - startTime) / transit);
-      repaint();
-      if (pulse < 1) pulseFrame = requestAnimationFrame(advance);
+      const delta = Math.max(0, now - last);
+      last = now;
+      // Gather the light before scrolling carries the socket out of view.
+      const rate = active ? 1 : position > transit ? -2 : -1;
+      powerAt(Math.max(0, Math.min(duration, position + delta * rate)));
+      if (position !== (active ? duration : 0)) pulseFrame = requestAnimationFrame(advance);
     }
     pulseFrame = requestAnimationFrame(advance);
   }
@@ -65,7 +80,9 @@ export function createCable() {
       elapsed = 2;
       anchor.after(plug);
       plug.removeAttribute("style");
-      connect(false);
+      cancelAnimationFrame(pulseFrame);
+      socket.classList.remove("connected");
+      powerAt(0);
     }
   }
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -203,7 +220,7 @@ export function createCable() {
         ctx.strokeStyle = "#a5b817";
         ctx.stroke(core);
         ctx.globalCompositeOperation = "source-over";
-        if (pulse < 1) {
+        if (pulse > 0 && pulse < 1) {
           // The path runs from plug to ceiling. Move a luminous band in
           // reverse along that same path, including while the viewport moves.
           const band = Math.min(distance * .36, 105 / unit);
