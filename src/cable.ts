@@ -1,6 +1,26 @@
 // The cable uses a narrow viewport mirrored with the page in Arabic.
 export function createCable() {
   const socket = document.querySelector<HTMLElement>(".socket")!;
+  const contact = socket.closest("footer")!;
+  const transit = 540;
+  contact.style.setProperty("--transit", transit + "ms");
+  let pulseFrame = 0;
+  let pulse = 1;
+  function connect(active: boolean) {
+    if (socket.classList.contains("connected") === active) return;
+    socket.classList.toggle("connected", active);
+    contact.classList.toggle("powered", active);
+    cancelAnimationFrame(pulseFrame);
+    pulse = active ? 0 : 1;
+    if (!active) return;
+    const startTime = performance.now();
+    function advance(now: number) {
+      pulse = Math.min(1, (now - startTime) / transit);
+      repaint();
+      if (pulse < 1) pulseFrame = requestAnimationFrame(advance);
+    }
+    pulseFrame = requestAnimationFrame(advance);
+  }
   const surface = document.createElement("canvas");
   surface.className = "link-line";
   surface.setAttribute("aria-hidden", "true");
@@ -45,7 +65,7 @@ export function createCable() {
       elapsed = 2;
       anchor.after(plug);
       plug.removeAttribute("style");
-      socket.classList.remove("connected");
+      connect(false);
     }
   }
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -67,7 +87,13 @@ export function createCable() {
     const portWidth = socket.offsetWidth;
     const edge = w - Math.min(21, width * .018);
     const port = w - parseFloat(getComputedStyle(socket).insetInlineEnd) - socket.offsetWidth / 2;
-    const destination = footer + socket.offsetTop + socket.offsetHeight * .57;
+    const originX = socket.offsetLeft + portWidth / 2;
+    const originY = socket.offsetTop + socket.offsetHeight * .57;
+    const destination = footer + originY;
+    contact.style.setProperty("--source", `${originX}px ${originY}px`);
+    const radius = Math.hypot(Math.max(originX, width - originX),
+      Math.max(originY, contact.offsetHeight - originY));
+    contact.style.setProperty("--reach", Math.ceil(radius + 2) + "px");
     const size = Math.min(.94, width / 1270 + .08);
     const last = Math.max(1, page - height);
     const travel = Math.min(last, destination - height * .84);
@@ -177,10 +203,28 @@ export function createCable() {
         ctx.strokeStyle = "#a5b817";
         ctx.stroke(core);
         ctx.globalCompositeOperation = "source-over";
+        if (pulse < 1) {
+          // The path runs from plug to ceiling. Move a luminous band in
+          // reverse along that same path, including while the viewport moves.
+          const band = Math.min(distance * .36, 105 / unit);
+          const head = distance - pulse * (distance + band);
+          ctx.save();
+          ctx.setLineDash([band, distance + band]);
+          ctx.lineDashOffset = -head;
+          ctx.lineWidth = 42;
+          ctx.strokeStyle = "#edff65";
+          ctx.shadowColor = "#cfff00";
+          ctx.shadowBlur = 18 * ratio;
+          ctx.stroke(core);
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 16;
+          ctx.stroke(core);
+          ctx.restore();
+        }
       };
       repaint = draw;
+      connect(y >= lip + 170 * unit && docking > .98);
       draw();
-      socket.classList.toggle("connected", y >= lip + 170 * unit && docking > .98);
     };
     return render;
   }

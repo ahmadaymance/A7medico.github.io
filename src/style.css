@@ -2175,3 +2175,41 @@ body > .object img {
 @media (max-width: 740px) {
   .story h1 { scale: .86; }
 }
+
+/* Invert the lettering at the wavefront without duplicating the links. */
+.story #contact {
+  background: #08030a;
+  color: #edf938;
+}
+.story #contact .bottom { border-color: #d1fc1c66; }
+.story #contact .display { --ink: var(--acid); }
+.story #contact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  background: #d9ff26;
+  clip-path: circle(0 at var(--source));
+  transition: clip-path .42s ease-in-out;
+}
+.story #contact.powered::before {
+  clip-path: circle(var(--reach) at var(--source));
+  transition: clip-path .92s cubic-bezier(.35,0,.14,1) var(--transit);
+}
+.story #contact .socket { z-index: 3; }
+.story #contact.powered .socket {
+  animation: energize .64s var(--transit) ease-out;
+}
+@keyframes energize {
+  0% { filter: brightness(1); }
+  20% { filter: brightness(2.2) drop-shadow(0 0 20px #f7ffb0); }
+  100% { filter: brightness(1); }
+}
+.story body:has(#contact.powered) > .object {
+  animation: surge .32s .4s ease-out;
+}
+@keyframes surge {
+  45% { filter: brightness(2) drop-shadow(0 0 10px var(--acid)); }
+}
