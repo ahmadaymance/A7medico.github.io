@@ -46,7 +46,7 @@ if (document.readyState === "complete") advance();
 else addEventListener("load", advance, { once: true });
 
 const hero = get(".hero-scene");
-const object = get(".object");
+
 const canvas = get<HTMLCanvasElement>("canvas");
 const network = topology(canvas);
 const clock = get("time");
@@ -217,15 +217,12 @@ const nameParts = title.querySelectorAll<HTMLElement>("span,strong");
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 function paint() {
   const progress = paused ? 0 : clamp(scrollY / hero.offsetHeight);
-  const direction = arabic ? -1 : 1;
   const shift = 1 - (1 - progress) ** 2;
-  const float = 1 - clamp(progress * 4);
-  object.style.translate = paused ? "" :
-    `${x * 13 * direction * float}px ${(Math.sin(t * 1.25) * 7 + y * 10) * float}px`;
   nameParts.forEach((part, i) => {
     part.style.translate = (i ? 1 : -1) * shift * 38 + "vw 0";
   });
-  pitch.style.translate = "0 " + -shift * 65 + "px";
+  const clearance = innerWidth <= 740 ? 52 * Math.sin(Math.PI * clamp(scrollY / (innerWidth * 1.2))) : 0;
+  pitch.style.translate = `0 ${clearance - shift * 65}px`;
   network.render(t, x, y);
 }
 function loop(now: number) {

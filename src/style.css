@@ -2112,6 +2112,9 @@ body > .object {
   position: fixed;
   z-index: 8;
   transform-origin: 14.423% 79.808%;
-  mask-composite: intersect;
+}
+body > .object img {
+  animation: none;
+  clip-path: polygon(0 38%, 28% 31%, 40% 21%, 54% 28%, 36% 66%, 32% 92%, 0 92%);
 }
 [dir="rtl"] body > .object { transform-origin: 85.577% 79.808%; }
