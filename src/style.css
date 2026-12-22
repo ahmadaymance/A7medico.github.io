@@ -1968,6 +1968,7 @@ footer.block .display {
 }
 .link-line {
   position: fixed;
+  left: auto;
   top: 0;
   right: 0;
   width: 20vw;
@@ -2118,3 +2119,39 @@ body > .object img {
   clip-path: polygon(0 38%, 28% 31%, 40% 21%, 54% 28%, 36% 66%, 32% 92%, 0 92%);
 }
 [dir="rtl"] body > .object { transform-origin: 85.577% 79.808%; }
+
+.story:not(.past) header {
+  background: linear-gradient(var(--bg) 68%, transparent);
+}
+.packet-link {
+  color: var(--accent);
+  font-size: clamp(16px, 1.25vw, 22px);
+  width: min(100%, 360px);
+  transition: color .25s;
+}
+.packet-link:is(:hover, :focus-visible) { color: var(--fg); }
+.packet-link svg { display: block; width: 100%; height: auto; margin-top: 5px; }
+.packet-link svg > path:first-child { opacity: .28; }
+.packet-link g { fill: #151a16; }
+.packet-link .pulse {
+  stroke-dasharray: 16 300;
+  stroke-linecap: round;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.story .packet-link .pulse { animation: send-packet 2.6s ease-in-out infinite; }
+.packet-link:is(:hover, :focus-visible) .pulse { stroke-width: 5; }
+[dir="rtl"] .packet-link svg { transform: scaleX(-1); }
+@keyframes send-packet {
+  0% { stroke-dashoffset: 16; }
+  42%, 51% { stroke-dashoffset: -140; }
+  94%, 100% { stroke-dashoffset: -296; }
+}
+.story h1 {
+  transform-origin: left center;
+  scale: .925;
+}
+[dir="rtl"].story h1 { transform-origin: right center; }
+@media (max-width: 740px) {
+  .story h1 { scale: .86; }
+}
