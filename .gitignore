@@ -2,3 +2,6 @@ node_modules/
 dist/
 .vercel/
 .env*
+
+# Machine-local Codex hook uses the installed Graphify CLI path.
+.codex/hooks.json
