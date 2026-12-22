@@ -211,7 +211,6 @@ let x = 0,
   last = 0,
   frame = 0;
 let heroVisible = true;
-const narrow = matchMedia("(max-width: 740px)");
 const title = get("h1");
 const pitch = get(".pitch");
 const nameParts = title.querySelectorAll<HTMLElement>("span,strong");
@@ -220,21 +219,9 @@ function paint() {
   const progress = paused ? 0 : clamp(scrollY / hero.offsetHeight);
   const direction = arabic ? -1 : 1;
   const shift = 1 - (1 - progress) ** 2;
-  const travel = narrow.matches ? -125 : -hero.offsetHeight * 0.24;
-  const exit = clamp((progress - 0.53) / 0.47);
-  const dx = x * 13 + exit * exit * object.offsetWidth * 0.64 * direction;
-  const dy = Math.sin(t * 1.25) * 7 + y * 10 + progress * travel;
-  const angle = (x * 1.25 + Math.sin(t * 0.73) * 1.35 + shift * 37) * direction;
-  object.style.transform =
-    "translate3d(" +
-    dx +
-    "px," +
-    dy +
-    "px,0) rotate(" +
-    angle +
-    "deg) scale(" +
-    (1 - shift * 0.55) +
-    ")";
+  const float = 1 - clamp(progress * 4);
+  object.style.translate = paused ? "" :
+    `${x * 13 * direction * float}px ${(Math.sin(t * 1.25) * 7 + y * 10) * float}px`;
   nameParts.forEach((part, i) => {
     part.style.translate = (i ? 1 : -1) * shift * 38 + "vw 0";
   });
