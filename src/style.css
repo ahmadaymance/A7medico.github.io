@@ -2015,3 +2015,102 @@ footer.block .display {
   .socket { inset-inline-end: 3vw; top: 32svh; }
   footer.block .display { font-size: 13vw; }
 }
+
+/* Assemble the three strokes, then deliver the mark to the header. */
+.intro { display: none; }
+.opening .intro {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fg);
+  z-index: 40;
+  pointer-events: none;
+}
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+.intro svg {
+  position: relative;
+  fill: currentColor;
+  stroke: none;
+  width: clamp(116px, 16vw, 232px);
+  overflow: visible;
+}
+.intro path {
+  animation: assemble .49s var(--ease) both;
+}
+.intro path:nth-child(2) { animation-delay: .09s; }
+.intro path:nth-child(3) { animation-delay: .18s; }
+.intro circle {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: connect-dot .32s .4s both;
+}
+.opening .logo svg { opacity: 0; }
+.opening:not(.landing) :is(h1 > *, .object img, .pitch) {
+  animation-play-state: paused;
+}
+.opening #progress { z-index: 41; }
+.landing .intro::before { animation: uncover .49s var(--ease) both; }
+@keyframes assemble {
+  from { transform: translate(-11px,18px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes connect-dot {
+  0% { transform: scale(0); }
+  65% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+@keyframes uncover {
+  to { transform: translateY(-101%); }
+}
+
+/* A single two-pass ink wipe for the three closing chapter titles. */
+.chapter-type, footer.block .display {
+  position: relative;
+  width: fit-content;
+  --ink: #181a14;
+}
+#skills .chapter-type { --ink: var(--acid); }
+.story :is(.chapter-type, footer .display).revealing {
+  animation: uncover-type .78s cubic-bezier(.65,0,.23,1) backwards;
+}
+.story :is(.chapter-type, footer .display).revealing::after {
+  content: "";
+  position: absolute;
+  inset: .06em -.075em .035em;
+  background: var(--ink);
+  pointer-events: none;
+  transform-origin: right;
+  animation: lift-ink .53s .2s cubic-bezier(.65,0,.23,1) both;
+}
+[dir="rtl"].story :is(.chapter-type, footer .display).revealing {
+  animation-name: uncover-rtl;
+}
+[dir="rtl"].story :is(.chapter-type, footer .display).revealing::after {
+  transform-origin: left;
+}
+@keyframes uncover-type {
+  0% { clip-path: inset(-15% 101% -15% -3%); }
+  58%, 100% { clip-path: inset(-15% -3%); }
+}
+@keyframes uncover-rtl {
+  0% { clip-path: inset(-15% -3% -15% 101%); }
+  58%, 100% { clip-path: inset(-15% -3%); }
+}
+@keyframes lift-ink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening .intro { display: none; }
+  .opening .logo svg { opacity: 1; }
+  .opening:not(.landing) :is(h1 > *, .object img, .pitch) { animation-play-state: running; }
+  .story :is(.chapter-type, footer .display).revealing { animation: none; }
+  .story :is(.chapter-type, footer .display).revealing::after { content: none; }
+}

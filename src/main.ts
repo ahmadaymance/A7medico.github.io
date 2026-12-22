@@ -6,17 +6,45 @@ import { topology } from "./network";
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 const progressBar = get("#progress");
+const root = document.documentElement;
+const intro = get(".intro");
+const startTime = performance.now();
+const dismiss = () => {
+  root.classList.remove("opening", "landing");
+  intro.remove();
+};
+function landLogo() {
+  if (!root.classList.contains("opening") || root.classList.contains("landing")) return;
+  const mark = get(".intro svg");
+  const from = mark.getBoundingClientRect();
+  const to = get(".logo svg").getBoundingClientRect();
+  const dx = to.left + to.width / 2 - from.left - from.width / 2;
+  const dy = to.top + to.height / 2 - from.top - from.height / 2;
+  root.classList.add("landing");
+  mark.animate([
+    { transform: "none" },
+    { transform: `translate3d(${dx}px,${dy}px,0) scale(${to.width / from.width})` },
+  ], { duration: 520, easing: "cubic-bezier(.68,0,.18,1)", fill: "forwards" }).onfinish = dismiss;
+}
+if (root.classList.contains("opening")) {
+  setTimeout(landLogo, 1450);
+  for (const event of ["pointerdown", "keydown", "wheel", "scroll"]) {
+    addEventListener(event, dismiss, { once: true, passive: true });
+  }
+} else dismiss();
 let ready = 1;
 const advance = () => {
   progressBar.style.transform = "scaleX(" + ++ready / 4 + ")";
-  if (ready === 4) progressBar.classList.add("complete");
+  if (ready === 4) {
+    progressBar.classList.add("complete");
+    setTimeout(landLogo, Math.max(0, 760 - (performance.now() - startTime)));
+  }
 };
 document.fonts.ready.then(advance);
 get<HTMLImageElement>(".object img").decode().then(advance, advance);
 if (document.readyState === "complete") advance();
 else addEventListener("load", advance, { once: true });
 
-const root = document.documentElement;
 const hero = get(".hero-scene");
 const object = get(".object");
 const canvas = get<HTMLCanvasElement>("canvas");

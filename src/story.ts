@@ -293,6 +293,7 @@ export function createStory() {
   const sheets = all(".sheet");
   const home = el(".hero-scene");
   const contactLink = el("footer .display");
+  const titles = all(".chapter-type");
   const invitation = all(".contact-invite > *");
   const collection = el(".collection");
   const specimens = all(".specimen");
@@ -570,19 +571,24 @@ export function createStory() {
       });
     });
 
-    // The type arrives from alternating sides and separates again on exit.
-    for (const [i, line] of all(".chapter-type").entries()) {
+    // Trigger from layout positions: a wipe temporarily clips the visible bounds.
+    for (const title of [...titles, contactLink]) {
+      const rect = naturalBox(title);
+      track(rect.top - vh, rect.top + rect.height, (y) => {
+        title.classList.toggle("revealing", y > rect.top - vh && y < rect.top + rect.height);
+      });
+    }
+    // Leave the entrance to the text wipe, then drift apart on exit.
+    for (const [i, line] of titles.entries()) {
       const rect = naturalBox(line);
       const side = rtl * (i === 0 ? 1 : -1);
       reset.add(line);
       track(rect.top - vh, rect.top + rect.height, (scroll) => {
-        const p = clamp((scroll + vh - rect.top) / (vh + rect.height));
-        const inView = ease(p / 0.36);
         const out = ease(
           (scroll - rect.top + rect.height * 0.2) / (rect.height + vh * 0.12),
         );
-        line.style.translate = side * ((1 - inView) * 49 - out * 31) + "vw 0";
-        line.style.scale = String(0.75 + inView * 0.25 - out * 0.1);
+        line.style.translate = -side * out * 31 + "vw 0";
+        line.style.scale = String(1 - out * 0.1);
       });
     }
     for (const node of content) {

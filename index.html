@@ -49,11 +49,30 @@
       type="font/woff2"
       crossorigin
     />
+    <script>
+      // Decide before the first paint. A failed module must never cover the site.
+      try {
+        if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches
+            && localStorage.getItem("portfolio-motion") !== "pause"
+            && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+          document.documentElement.classList.add("opening");
+          setTimeout(() => document.documentElement.classList.remove("opening", "landing"), 2400);
+        }
+      } catch {}
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <div class="intro" aria-hidden="true">
+      <svg viewBox="0 0 62 38" fill="currentColor">
+        <path d="M0 36 21 2h12L12 36z"/>
+        <path d="M18 36 35 8l10 28H34l-2-8-4 8z"/>
+        <path d="M43 2h10l-3 25z"/>
+        <circle cx="55" cy="31" r="5" fill="var(--acid)"/>
+      </svg>
+    </div>
     <div id="progress" aria-hidden="true"></div>
     <header>
       <a class="logo" href="#home" aria-label="Ahmad Ayman Ismail — Home">
