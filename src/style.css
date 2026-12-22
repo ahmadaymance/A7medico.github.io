@@ -511,7 +511,20 @@ h2.label {
   opacity: 0;
   transition: opacity 0.25s, scale 0.75s var(--ease);
 }
-.tour > span {
+.tour-scroll {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  scrollbar-width: none;
+}
+@media (any-hover: hover) {
+  .story .tour.ready .tour-scroll {
+    pointer-events: auto;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+  }
+}
+.tour-scroll > span {
   display: block;
   position: relative;
 }
@@ -536,11 +549,12 @@ h2.label {
 .story .shot video.playing {
   opacity: 1;
 }
-.shot:is(:hover, :focus) > :is(img, .tour) {
+.shot:is(:hover, :focus) > img {
   scale: 1.045;
   filter: none;
 }
 .shot code {
+  pointer-events: none;
   opacity: clamp(0, 1 - var(--read, 0) * 14, 1);
   position: absolute;
   bottom: 4%;
@@ -1123,10 +1137,7 @@ main {
   position: relative;
 }
 .story .project + .chapter-anchor {
-  margin-block-start: 190svh;
-}
-.story #work-3 {
-  margin-block-start: 145svh;
+  margin-block-start: 32svh;
 }
 .project {
   --paper: #10110f;
@@ -1339,7 +1350,7 @@ main {
 .story #projects::after {
   content: "";
   display: block;
-  height: 430svh;
+  height: 132svh;
 }
 .chapter-type.display {
   font-size: 13vw;

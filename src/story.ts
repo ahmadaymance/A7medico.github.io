@@ -31,18 +31,22 @@ function createPreview(shot: HTMLElement) {
   const viewport = document.createElement("span");
   viewport.className = "tour";
   viewport.setAttribute("aria-hidden", "true");
+  const scroller = document.createElement("span");
+  scroller.className = "tour-scroll";
+  scroller.setAttribute("data-lenis-prevent-wheel", "");
+  scroller.tabIndex = -1;
   const page = document.createElement("span");
   const clip = document.createElement("video");
   clip.muted = clip.loop = clip.playsInline = true;
   clip.onplaying = () => clip.classList.add("playing");
   clip.onerror = () => clip.classList.remove("playing");
-  viewport.append(page);
+  scroller.append(page);
+  viewport.append(scroller);
   poster.after(viewport);
 
   // SubnetLab uses separate workspaces instead of a long landing page.
   const parts = base.endsWith("/subnetlab") ? ["-0", "-1", "-2", "-3"] : [""];
   let loaded = false;
-  let heroEnd = 1;
   function load() {
     loaded = true;
     const images = parts.map((part) => {
@@ -54,14 +58,7 @@ function createPreview(shot: HTMLElement) {
     });
     page.append(clip);
     Promise.all(images).then(
-      () => {
-        const screens = Array.from(page.querySelectorAll("img")).reduce(
-          (sum, img) => sum + (img.naturalHeight / img.naturalWidth) * (1280 / 820),
-          0,
-        );
-        heroEnd = 1 / Math.max(1, screens - 1);
-        viewport.classList.add("ready");
-      },
+      () => viewport.classList.add("ready"),
       () => viewport.classList.remove("ready"),
     );
   }
@@ -79,19 +76,25 @@ function createPreview(shot: HTMLElement) {
   }
   document.addEventListener("visibilitychange", playback);
 
-  function sync(visible: boolean, progress = 0, height = 0) {
-    if (visible) {
-      if (!loaded) load();
-      // Percentages measure the whole page. Add back one viewport at the end.
-      page.style.transform =
-        `translateY(calc(${-100 * progress}% + ${progress * height}px))`;
-      shot.style.setProperty("--read", String(progress));
-    }
-    const animate = visible && progress < heroEnd;
+  let inScene = false;
+  let atHero = true;
+  function sync(visible: boolean) {
+    inScene = visible;
+    if (visible && !loaded) load();
+    const animate = visible && atHero;
     if (animate === active) return;
     active = animate;
     playback();
   }
+  function updateProgress() {
+    const range = scroller.scrollHeight - scroller.clientHeight;
+    const progress = clamp(scroller.scrollTop / Math.max(1, range));
+    shot.style.setProperty("--read", String(progress));
+    atHero = scroller.scrollTop < scroller.clientHeight;
+    sync(inScene);
+  }
+  scroller.addEventListener("scroll", updateProgress);
+  new ResizeObserver(updateProgress).observe(page);
   return { viewport, sync };
 }
 
@@ -181,7 +184,6 @@ export function createStory() {
     const pinHeight = backdrop.offsetHeight;
     const end = stage.top + stage.height - pinHeight;
     const origins = anchors.map((node) => box(node).top);
-    const shotHeights = shots.map((shot) => shot.offsetHeight);
     const heights = chapters.map((node) => node.offsetHeight);
     const landing = box(destination);
     // Sticky offsetTop changes during a pin. Measure the first preview relative to its chapter.
@@ -336,13 +338,7 @@ export function createStory() {
           "scale(" + (1 + enter * 0.2 + leave * 0.15 + release * 0.12) + ")";
         preview.viewport.style.transform = image.style.transform;
         // Sticky chapters stay intersecting even when the next panel covers them.
-        const travel = Math.max(1, exit - vh - start - vh * 0.18);
-        const progress = clamp((scroll - start - vh * 0.1) / travel);
-        preview.sync(
-          scroll > start - vh * 0.8 && scroll < exit - vh * 0.2,
-          progress,
-          shotHeights[i]!,
-        );
+        preview.sync(scroll > start - vh * 0.8 && scroll < exit - vh * 0.2);
         copy.forEach((node, index) => {
           const stagger = index * 0.045;
           const arriving =
@@ -443,7 +439,6 @@ export function createStory() {
           "--pulse",
           "--hold",
           "--shade",
-          "--read",
           "border-radius",
         ])
           node.style.removeProperty(prop);
