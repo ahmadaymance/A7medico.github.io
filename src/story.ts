@@ -79,8 +79,31 @@ function createPreview(shot: HTMLElement) {
   document.addEventListener("visibilitychange", playback);
 
   let inScene = false;
+  const touchLayout = matchMedia("(hover: none)");
+  function leavePreview() {
+    viewport.classList.remove("exploring");
+    document.removeEventListener("pointerdown", onOutside, true);
+    document.removeEventListener("keydown", onKey);
+  }
+  function onOutside(event: PointerEvent) {
+    if (!shot.contains(event.target as Node)) leavePreview();
+  }
+  function onKey(event: KeyboardEvent) {
+    if (event.key === "Escape") leavePreview();
+  }
+  shot.addEventListener("click", (event) => {
+    // Keep keyboard activation and mouse clicks as ordinary demo links.
+    if (!inScene || !event.detail || event.metaKey || event.ctrlKey) return;
+    const pointer = (event as PointerEvent).pointerType;
+    if (pointer ? pointer !== "touch" : !touchLayout.matches) return;
+    event.preventDefault();
+    viewport.classList.add("exploring");
+    document.addEventListener("pointerdown", onOutside, true);
+    document.addEventListener("keydown", onKey);
+  });
   let atHero = true;
   function sync(visible: boolean) {
+    if (inScene && !visible) leavePreview();
     inScene = visible;
     if (visible && !loaded) load();
     const animate = visible && atHero;
