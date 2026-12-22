@@ -590,12 +590,12 @@ h2.label {
   to { opacity: 0; }
 }
 .preview-panel {
+  /* Keep both moving surfaces rectangular to avoid a cold GPU mask pass. */
   position: relative;
   will-change: transform;
   height: calc(100% - 52px);
   transform-origin: top left;
   isolation: isolate;
-  border-radius: 12px;
   overflow: hidden;
 }
 .preview-panel .tour {
@@ -603,7 +603,6 @@ h2.label {
 }
 .preview-panel .tour-scroll {
   will-change: transform;
-  border-radius: 12px;
   background: #10110f;
   pointer-events: auto;
   overflow: auto;
@@ -1889,4 +1888,173 @@ footer.block .display {
     font-size: 14px;
     padding-inline: 0;
   }
+}
+
+/* Project evidence and engineering archive */
+.benchmark-sheet {
+  display: grid;
+  align-content: space-between;
+  gap: 3svh;
+  padding: max(86px, 11svh) 4vw 6svh;
+  background: radial-gradient(ellipse at bottom, #163557, #080e16 75%);
+  color: #f4f3e9;
+  min-height: 100svh;
+}
+.story #benchmark.scene::after { height: 185svh; }
+.story #benchmark .benchmark-sheet { padding-bottom: 5svh; }
+.benchmark-sheet .label { color: var(--acid); }
+.score {
+  text-align: center;
+  line-height: .95;
+  transform-origin: center;
+}
+.score strong {
+  font: 760 min(29vw, 32svh)/.92 Inter, sans-serif;
+  letter-spacing: -.06em;
+  display: block;
+}
+.score strong span {
+  margin-left: .07em;
+  font: 500 .71em/1 Bodoni, Georgia, serif;
+  color: var(--acid);
+  letter-spacing: -.06em;
+}
+.score b { display: block; font: 600 14px Space, sans-serif; letter-spacing: .25em; margin-top: 2svh; }
+.evidence {
+  display: flex;
+  justify-content: center;
+  gap: 2vw;
+  direction: ltr;
+}
+.evidence figure {
+  width: min(27vw, 35svh);
+  flex: none;
+  rotate: -5deg;
+}
+.evidence figure:nth-child(2) { rotate: 0deg; z-index: 1; }
+.evidence figure:last-child { rotate: 5deg; }
+.evidence img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 1px solid #bbe9ff45;
+  border-radius: 9px;
+  box-shadow: 0 16px 45px #0006;
+}
+.evidence figure:nth-child(2) img { object-position: 50% 51%; }
+.evidence figure:last-child img { object-position: 50% 72%; }
+.evidence figcaption {
+  font: 500 clamp(10px, 1vw, 15px) Space, sans-serif;
+  margin-top: 9px;
+}
+.score-note, .score-note p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.score-note b {
+  font-size: clamp(38px, 5vw, 88px);
+  letter-spacing: -.07em;
+}
+.score-note a {
+  color: var(--acid);
+  padding-block: 12px;
+  border-bottom: 1px solid;
+}
+.milestones, .collection {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 1vw;
+}
+.milestones { margin-bottom: 4svh; }
+.story .milestones {
+  position: sticky;
+  top: 74px;
+  z-index: 2;
+  background: #f4f3e9;
+}
+.story #experience.scene .sheet { padding-bottom: 39svh; }
+.milestones a {
+  border-top: 1px solid #181a1466;
+  padding: 14px 4%;
+  display: flex;
+  flex-direction: column;
+  transition: background .3s, color .3s;
+}
+.milestones b {
+  font-size: clamp(21px,5vw,90px);
+  line-height: 1;
+  letter-spacing: -.07em;
+}
+.milestones span { margin-top: 8px; font-size: clamp(12px,1.2vw,20px); }
+.specimen:focus-visible { opacity: 1 !important; translate: none !important; }
+.milestones a:is(:hover,:focus-visible,[aria-current]) {
+  background: #141711;
+  color: var(--acid);
+}
+#experience .row {
+  position: relative;
+  padding-inline-start: clamp(24px,4vw,80px);
+  border-inline-start: 1px solid #181a1466;
+  scroll-margin-top: 26svh;
+}
+#experience .row > span::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * clamp(24px,4vw,80px) - 7px);
+  top: 4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #141711;
+}
+#experience .row > span { position: relative; }
+#experience .row.current > span::before { box-shadow: 0 0 0 6px var(--acid); }
+#experience .row.current h3 { color: #485607; }
+.collection {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  margin-block: 7svh 9svh;
+}
+.specimen {
+  position: relative;
+  background: radial-gradient(ellipse at 45% 28%, #233951, #0d1522 68%);
+  padding: clamp(13px,1.6vw,32px);
+  border: 1px solid #acc1db52;
+  border-radius: 20px 20px 5px 20px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color .35s, color .35s;
+}
+.specimen:nth-child(even) { top: 4svh; }
+.specimen svg { width: 100%; margin-block: 1.2rem; transition: transform .5s var(--ease); }
+.specimen .signal, .specimen small, .specimen > span { color: var(--acid); }
+.specimen h3 { font-size: clamp(22px, 2.35vw, 56px); letter-spacing: -.05em; }
+.specimen p { color: #d3d9e9; font-size: clamp(14px, 1.1vw, 21px); margin-block: 12px 28px; overflow-wrap: anywhere; }
+.specimen small, .specimen > span { font: 500 clamp(12px,1vw,18px) Space, sans-serif; }
+.specimen small { margin-top: auto; padding-top: 12px; border-top: 1px solid #acc1db52; }
+.specimen:is(:hover,:focus-visible) { border-color: var(--acid); color: #fff; }
+.specimen:is(:hover,:focus-visible) svg { transform: scale(1.09) rotate(-4deg); }
+.story .collection.visible .orbit-lines { animation: orbit 16s linear infinite; }
+.story .collection.visible .scan { animation: trace-signal 3s ease-in-out infinite alternate; }
+.story .collection.visible .signal { animation: signal-light 2s ease-in-out infinite alternate; }
+@keyframes trace-signal { to { transform: translateX(174px); } }
+@keyframes signal-light { from { opacity: .58; } to { opacity: 1; } }
+@media (max-width: 900px) {
+  .collection { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .specimen h3 { font-size: clamp(17px,4.5vw,30px); }
+  .specimen svg { margin-block: .65rem; }
+  .specimen:nth-child(even) { top: 22px; }
+  .specimen p { font-size: 13px; }
+}
+@media (max-width: 650px) {
+  .evidence { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .evidence figure { width: 100%; }
+  .evidence figure:nth-child(2) { grid-area: 1/1/2/3; width: min(66vw,34svh); justify-self: center; }
+  .score-note p { display: grid; gap: 0; }
+  .score-note { font-size: 13px; }
+  .milestones { gap: 4px; }
+  .milestones a { padding: 12px 6px; }
 }

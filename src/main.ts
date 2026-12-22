@@ -73,6 +73,16 @@ document.addEventListener("click", (event) => {
   // A wheel or touch gesture can interrupt the journey at any point.
   const approach = get(".sequence").getBoundingClientRect().top;
   const distance = section.getBoundingClientRect().top;
+  if (link.closest(".milestones")) {
+    // Pinned rows no longer report their original page position.
+    const origin = get("#experience").getBoundingClientRect().top + scrollY;
+    const clearance = get(".milestones").offsetHeight + 94;
+    smooth.scrollTo(origin + Math.max(0, section.offsetTop - clearance), {
+      duration: 0.8,
+      easing: (t) => 1 - (1 - t) ** 3,
+    });
+    return;
+  }
   if (link.hash === "#projects" && approach > 0 && distance > 0) {
     const split = approach / distance;
     const lead = Math.min(1.2, (approach / innerHeight) * 0.55);

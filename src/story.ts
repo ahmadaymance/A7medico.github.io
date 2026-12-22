@@ -286,6 +286,16 @@ export function createStory() {
   const home = el(".hero-scene");
   const contactLink = el("footer .display");
   const invitation = all(".contact-invite > *");
+  const benchmark = el("#benchmark");
+  const score = el(".score");
+  const evidence = all(".evidence figure");
+  const collection = el(".collection");
+  const specimens = all(".specimen");
+  const milestones = all(".milestones a");
+  const historyRows = all("#experience .row");
+  new IntersectionObserver(([entry]) => {
+    collection.classList.toggle("visible", !!entry?.isIntersecting);
+  }).observe(collection);
   // Pinned elements report the current stick position in offsetTop. Measure
   // their descendants against the wrapper so resizing mid-scroll is stable.
   function naturalBox(node: HTMLElement) {
@@ -462,7 +472,7 @@ export function createStory() {
       const preview = previews[i]!;
       const copy = [...details[i]!.children] as HTMLElement[];
       const start = origins[i]!;
-      const next = origins[i + 1] ?? box(el("#experience")).top;
+      const next = origins[i + 1] ?? box(benchmark).top;
       const side = i % 2 === 0 ? -rtl : rtl;
       const height = heights[i]!;
       const exit = next;
@@ -506,6 +516,47 @@ export function createStory() {
             "svh";
           node.style.opacity = String(1 - arriving * 0.9);
         });
+      });
+    });
+
+    // Let the score fill the frame before the supporting images settle around it.
+    const result = box(benchmark).top;
+    reset.add(score);
+    track(result - vh, result + vh * 0.28, (y) => {
+      const t = ease((y - result + vh) / (vh * 1.28));
+      score.style.scale = String(1 + (1 - t) * 1.45);
+      score.style.translate = `0 ${(1 - t) * 12}svh`;
+    });
+    evidence.forEach((figure, i) => {
+      reset.add(figure);
+      const side = i - 1;
+      const from = result - vh * (i === 1 ? 0.58 : 0.41);
+      track(from, result + vh * 0.45, (y) => {
+        const t = ease((y - from) / (result + vh * 0.45 - from));
+        figure.style.translate = `${side * (1 - t) * 23}vw ${(1 - t) * (side ? 23 : 13)}svh`;
+        figure.style.scale = String(0.74 + t * 0.26);
+        figure.style.opacity = String(Math.min(1, t * 2));
+      });
+    });
+    const dates = historyRows.map((row) => naturalBox(row).top);
+    const marker = Math.max(el(".milestones").offsetHeight + 115, vh * 0.41);
+    track(dates[0]! - vh, dates.at(-1)!, (y) => {
+      const current = Math.max(0, dates.filter((top) => top <= y + marker).length - 1);
+      milestones.forEach((link, i) => {
+        if (i === current) link.setAttribute("aria-current", "step");
+        else link.removeAttribute("aria-current");
+        historyRows[i]!.classList.toggle("current", i === current);
+      });
+    });
+    specimens.forEach((card, i) => {
+      const rect = naturalBox(card);
+      const from = rect.top - vh + (i % (vw > 900 ? 4 : 2)) * vh * 0.04;
+      reset.add(card);
+      track(from, from + vh * 0.39, (y) => {
+        const rest = 1 - ease((y - from) / (vh * 0.39));
+        card.style.translate = `0 ${rest * (i % 2 ? 17 : 10)}svh`;
+        card.style.rotate = `${rest * (i % 2 ? 5 : -5)}deg`;
+        card.style.opacity = String(1 - rest);
       });
     });
 
@@ -578,6 +629,8 @@ export function createStory() {
     enabled = value;
     document.documentElement.classList.toggle("story", value);
     if (!value) {
+      milestones.forEach((link) => link.removeAttribute("aria-current"));
+      historyRows.forEach((row) => row.classList.remove("current"));
       previews.forEach((preview) => preview.sync(false));
       for (const node of reset) {
         for (const prop of [
