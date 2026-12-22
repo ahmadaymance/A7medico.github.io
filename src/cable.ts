@@ -147,8 +147,8 @@ export function createCable() {
       // contacts disappear behind the rim before the latch seats.
       if (approach === 1 && lip - y < 110 * unit) {
         const theta = 32 * Math.PI / 180;
-        const cut = (u: number) => 100 * (415 + (u - 75) * Math.tan(theta)
-          + (lip - y) / unit / Math.cos(theta)) / 520;
+        const cut = (u: number) => clamp(100 * (415 + (u - 75) * Math.tan(theta)
+          + (lip - y) / unit / Math.cos(theta)) / 520);
         plug.style.clipPath = `polygon(0 0,100% 0,100% ${cut(rtl ? 0 : 520)}%,0 ${cut(rtl ? 520 : 0)}%)`;
       } else plug.style.clipPath = "";
       plug.style.transform = `translate3d(${direction * (x - startX)}px,${y - startY}px,0) rotate(${angle * direction}deg) scale(${unit * 520 / side})`;
