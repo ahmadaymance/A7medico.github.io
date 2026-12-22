@@ -49,6 +49,12 @@ function createPreview(shot: HTMLElement) {
   // SubnetLab uses separate workspaces instead of a long landing page.
   const parts = base.endsWith("/subnetlab") ? ["-0", "-1", "-2", "-3"] : [""];
   let loaded = false;
+  let pendingTap = false;
+  function cancelPendingTap() {
+    pendingTap = false;
+    shot.removeAttribute("aria-busy");
+    document.removeEventListener("pointerdown", cancelPendingTap, true);
+  }
   function load() {
     loaded = true;
     const images = parts.map((part) => {
@@ -60,8 +66,17 @@ function createPreview(shot: HTMLElement) {
     });
     page.append(clip);
     Promise.all(images).then(
-      () => viewport.classList.add("ready"),
-      () => viewport.classList.remove("ready"),
+      () => {
+        viewport.classList.add("ready");
+        if (pendingTap) {
+          cancelPendingTap();
+          if (inScene) openPreview();
+        }
+      },
+      () => {
+        cancelPendingTap();
+        loaded = false;
+      },
     );
   }
 
@@ -177,7 +192,17 @@ function createPreview(shot: HTMLElement) {
     const pointer = (event as PointerEvent).pointerType;
     if (pointer ? pointer !== "touch" : !touchLayout.matches) return;
     event.preventDefault();
-    if (!viewport.classList.contains("ready") || dialog.open) return;
+    if (!viewport.classList.contains("ready")) {
+      pendingTap = true;
+      shot.setAttribute("aria-busy", "true");
+      document.addEventListener("pointerdown", cancelPendingTap, true);
+      if (!loaded) load();
+      return;
+    }
+    openPreview();
+  });
+  function openPreview() {
+    if (dialog.open) return;
     const ar = document.documentElement.lang === "ar";
     close.setAttribute("aria-label", ar ? "إغلاق" : "Close preview");
     zoom.setAttribute("aria-label", ar ? "تغيير التكبير" : "Toggle zoom");
@@ -191,10 +216,13 @@ function createPreview(shot: HTMLElement) {
     scroller.scrollTop = offset * page.offsetWidth;
     transition(false);
     flight!.onfinish = playback;
-  });
+  }
   let atHero = true;
   function sync(visible: boolean) {
-    if (inScene && !visible) leavePreview();
+    if (inScene && !visible) {
+      cancelPendingTap();
+      leavePreview();
+    }
     inScene = visible;
     if (visible && !loaded) load();
     const animate = visible && atHero;
