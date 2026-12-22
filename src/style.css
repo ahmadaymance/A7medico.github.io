@@ -2024,7 +2024,7 @@ footer.block .display {
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--fg);
+  color: #10110f;
   z-index: 40;
   pointer-events: none;
 }
@@ -2032,7 +2032,7 @@ footer.block .display {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--bg);
+  background: var(--acid);
 }
 .intro svg {
   position: relative;
@@ -2047,7 +2047,7 @@ footer.block .display {
 .intro path:nth-child(2) { animation-delay: .09s; }
 .intro path:nth-child(3) { animation-delay: .18s; }
 .intro circle {
-  fill: var(--accent);
+  fill: currentColor;
   transform-box: fill-box;
   transform-origin: center;
   animation: connect-dot .32s .4s both;
@@ -2056,8 +2056,12 @@ footer.block .display {
 .opening:not(.landing) :is(h1 > *, .object img, .pitch) {
   animation-play-state: paused;
 }
-.opening #progress { z-index: 41; }
-.landing .intro::before { animation: uncover .49s var(--ease) both; }
+.opening #progress { z-index: 41; background: #10110f; }
+.landing .intro::before {
+  animation: merge-dot .84s cubic-bezier(.56,0,.2,1) both;
+}
+.landing .intro svg { transition: color .12s .68s; color: var(--fg); }
+.landing .intro circle { fill: var(--acid); transition: fill .12s .68s; }
 @keyframes assemble {
   from { transform: translate(-11px,18px); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -2067,8 +2071,9 @@ footer.block .display {
   65% { transform: scale(1.4); }
   100% { transform: scale(1); }
 }
-@keyframes uncover {
-  to { transform: translateY(-101%); }
+@keyframes merge-dot {
+  from { clip-path: circle(145vmax at var(--dot-x) var(--dot-y)); }
+  to { clip-path: circle(var(--dot-radius) at var(--dot-x) var(--dot-y)); }
 }
 
 /* A single two-pass ink wipe for the three closing chapter titles. */
@@ -2116,7 +2121,7 @@ body > .object {
 }
 body > .object img {
   animation: none;
-  clip-path: polygon(0 38%, 28% 31%, 40% 21%, 54% 28%, 36% 66%, 32% 92%, 0 92%);
+  clip-path: polygon(0 38%, 28% 31%, 40% 25%, 54% 32.5%, 36% 66%, 32% 92%, 0 92%);
 }
 [dir="rtl"] body > .object { transform-origin: 85.577% 79.808%; }
 

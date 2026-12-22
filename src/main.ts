@@ -20,11 +20,15 @@ function landLogo() {
   const to = get(".logo svg").getBoundingClientRect();
   const dx = to.left + to.width / 2 - from.left - from.width / 2;
   const dy = to.top + to.height / 2 - from.top - from.height / 2;
+  const dot = get(".logo circle").getBoundingClientRect();
+  intro.style.setProperty("--dot-x", dot.left + dot.width / 2 + "px");
+  intro.style.setProperty("--dot-y", dot.top + dot.height / 2 + "px");
+  intro.style.setProperty("--dot-radius", dot.width / 2 + "px");
   root.classList.add("landing");
   mark.animate([
     { transform: "none" },
     { transform: `translate3d(${dx}px,${dy}px,0) scale(${to.width / from.width})` },
-  ], { duration: 520, easing: "cubic-bezier(.68,0,.18,1)", fill: "forwards" }).onfinish = dismiss;
+  ], { duration: 850, easing: "cubic-bezier(.56,0,.2,1)", fill: "forwards" }).onfinish = dismiss;
 }
 if (root.classList.contains("opening")) {
   setTimeout(landLogo, 1450);

@@ -6,13 +6,23 @@ export function createCable() {
   surface.setAttribute("aria-hidden", "true");
   document.body.append(surface);
   const ctx = surface.getContext("2d")!;
-  // Use a fixed source: srcset reports density-adjusted natural dimensions.
-  const photo = new Image();
-  photo.src = "/cable-520.webp";
-  let repaint = () => {};
-  photo.addEventListener("load", () => repaint());
-  // Keep the original hero image outside the shrinking, clipped scene while in motion.
   const plug = document.querySelector<HTMLElement>(".object")!;
+  const photo = plug.querySelector("img")!;
+  // Straighten the short section directly above the boot. Use the same
+  // responsive photo for both halves so lighting and weave match at the seam.
+  const braid = document.createElement("canvas");
+  braid.width = 88;
+  braid.height = 64;
+  const sample = braid.getContext("2d")!;
+  let repaint = () => {};
+  function sampleBraid() {
+    sample.setTransform(2, 0, 0, 2, 44, 32);
+    sample.rotate(-34 * Math.PI / 180);
+    sample.drawImage(photo, -259, -127, 520, 520);
+    repaint();
+  }
+  photo.addEventListener("load", sampleBraid);
+  if (photo.complete && photo.naturalWidth) sampleBraid();
   const anchor = document.createComment("hero cable");
   plug.before(anchor);
   function enable(active: boolean) {
@@ -72,8 +82,8 @@ export function createCable() {
       // Work in the connector's native coordinates so the braid stays anchored
       // to its boot even while the camera and connector rotate.
       const radians = angle * Math.PI / 180;
-      const joint = x + unit * (166 * Math.cos(radians) + 269 * Math.sin(radians));
-      const neck = y + unit * (166 * Math.sin(radians) - 269 * Math.cos(radians));
+      const joint = x + unit * (164 * Math.cos(radians) + 253 * Math.sin(radians));
+      const neck = y + unit * (164 * Math.sin(radians) - 253 * Math.cos(radians));
       const draw = () => {
         if (!photo.naturalWidth) return;
         // The far end stays above the viewport. Open the U bend vertically,
@@ -87,10 +97,11 @@ export function createCable() {
         ctx.clearRect(0, 0, surface.width, Math.ceil(Math.max(previousBottom, bottom) * ratio));
         previousBottom = bottom;
         const factor = ratio * unit;
-        const texel = photo.naturalWidth / 520;
+        const core = new Path2D();
+        core.moveTo(0, 0);
         let x0 = 0, y0 = 0, distance = 0;
 
-        // Wrap the upright length of the photographed braid along the curve.
+        // Wrap the sampled braid along the curve.
         // Sample by travelled distance so the weave keeps its pitch on bends.
         function segment(x1: number, y1: number) {
           const length = Math.hypot(x1 - x0, y1 - y0);
@@ -99,14 +110,15 @@ export function createCable() {
           const overlap = 1 / factor + 3;
           ctx.setTransform(-dy * factor, dx * factor, -dx * factor, -dy * factor,
             (joint + unit * x0) * ratio, (neck + unit * y0) * ratio);
-          ctx.drawImage(photo, 400 * texel, (154 - distance % 20 - Math.min(length, 10)) * texel,
-            42 * texel, Math.min(length + overlap, 17) * texel,
-            -23, -length - overlap / 2, 46, length + overlap);
+          const strip = Math.min(length + overlap, 14);
+          ctx.drawImage(braid, 0, (32 - distance % 18 - strip) * 2, 88, strip * 2,
+            -24, -length - overlap / 2, 48, length + overlap);
           distance += length;
           x0 = x1;
           y0 = y1;
         }
         function bend(ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
+          core.bezierCurveTo(ax, ay, bx, by, cx, cy);
           const sx = x0, sy = y0;
           const steps = Math.ceil((Math.hypot(ax-sx, ay-sy) + Math.hypot(bx-ax, by-ay)
             + Math.hypot(cx-bx, cy-by)) / Math.max(4, 5 / unit));
@@ -127,6 +139,13 @@ export function createCable() {
         bend(px(85,.24), py(141,.24), px(10,.32), py(190,.32), px(60,.39), py(242,.39));
         bend(px(125,.48), py(310,.48), px(205,.56), py(215,.56), px(205,.65), py(80,.65));
         bend(px(205,.77), py(-35,.77), anchorX, top * .86, anchorX, top);
+        // Fill tiny gaps between texture strips on the outside of tight bends.
+        ctx.setTransform(factor, 0, 0, factor, joint * ratio, neck * ratio);
+        ctx.globalCompositeOperation = "destination-over";
+        ctx.lineWidth = 45;
+        ctx.strokeStyle = "#a5b817";
+        ctx.stroke(core);
+        ctx.globalCompositeOperation = "source-over";
       };
       repaint = draw;
       draw();
