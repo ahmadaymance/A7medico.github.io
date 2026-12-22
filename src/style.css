@@ -691,9 +691,11 @@ h2.label {
 .story .tour video.playing {
   opacity: 1;
 }
-.shot:is(:hover, :focus) > img {
-  scale: 1.045;
-  filter: none;
+@media (hover: hover) {
+  .shot:is(:hover, :focus-visible) > img {
+    scale: 1.045;
+    filter: none;
+  }
 }
 .shot code {
   pointer-events: none;
@@ -1710,8 +1712,9 @@ footer.block .display {
 }
 .contact-invite img {
   position: absolute;
-  width: 28%;
+  width: 25%;
   inset-inline-start: -4%;
+  mask-image: linear-gradient(to right, #000 70%, transparent);
   rotate: -12deg;
   pointer-events: none;
 }
@@ -1765,6 +1768,7 @@ footer.block .display {
   }
   .contact-invite div { grid-column: 1; }
   .contact-invite img {
+    mask-image: none;
     inset-inline: auto -12%;
     bottom: -12%;
     width: 48%;
