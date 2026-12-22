@@ -677,5 +677,5 @@ export function createStory() {
   [...chapters, ...sheets].forEach((panel) => observer.observe(panel));
   addEventListener("resize", layout);
   document.fonts.ready.then(layout);
-  return { draw, enable, refreshText };
+  return { draw, enable, refreshText, dropCable: cable.start };
 }

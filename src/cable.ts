@@ -25,9 +25,24 @@ export function createCable() {
   if (photo.complete && photo.naturalWidth) sampleBraid();
   const anchor = document.createComment("hero cable");
   plug.before(anchor);
+  let render: (scroll: number) => void = () => {};
+  let frame = 0;
+  let elapsed = 2;
+  function start(delay: number) {
+    if (scrollY > 0 || !document.documentElement.classList.contains("story")) return;
+    const release = performance.now() + delay;
+    function tick(now: number) {
+      elapsed = Math.max(0, (now - release) / 1000);
+      render(scrollY);
+      if (elapsed < 2) frame = requestAnimationFrame(tick);
+    }
+    tick(performance.now());
+  }
   function enable(active: boolean) {
     if (active) document.body.append(plug);
     else {
+      cancelAnimationFrame(frame);
+      elapsed = 2;
       anchor.after(plug);
       plug.removeAttribute("style");
       socket.classList.remove("connected");
@@ -52,7 +67,7 @@ export function createCable() {
     const portWidth = socket.offsetWidth;
     const edge = w - Math.min(21, width * .018);
     const port = w - parseFloat(getComputedStyle(socket).insetInlineEnd) - socket.offsetWidth / 2;
-    const destination = footer + socket.offsetTop + socket.offsetHeight * .32;
+    const destination = footer + socket.offsetTop + socket.offsetHeight * .57;
     const size = Math.min(.94, width / 1270 + .08);
     const last = Math.max(1, page - height);
     const travel = Math.min(last, destination - height * .84);
@@ -61,22 +76,38 @@ export function createCable() {
     const mobile = width <= 740;
     const pull = Math.min(height * .14, (height - startY) * .48, side * (mobile ? .11 : .22));
     let previousBottom = height;
-    return (scroll: number) => {
+    render = (scroll: number) => {
       const approach = ease((scroll - travel + height * .35) / (height * .35));
       const docking = ease((scroll - travel) / Math.max(1, Math.min(last - travel, height * .4)));
       const drop = clamp((scroll - height * .43) / Math.max(1, travel - height * .43));
       const tension = ease(scroll / (span * .60));
       const pan = ease((scroll - span * .36) / (span * .58));
       const rail = edge + (port - edge) * approach;
-      const x = startX + (rail - startX) * pan;
+      // A damped pendulum pivots about the strain relief. Scroll takes
+      // progressively more control, even if the visitor interrupts the drop.
+      const weight = (1 - ease(scroll / (span * .34))) * (1 - ease((elapsed - 1.55) / .45));
+      const swing = weight * 8 * Math.exp(-2.35 * elapsed) * Math.cos(9 * elapsed);
+      const lift = Math.min(height * .26, 230) * weight *
+        (1 - ease(elapsed / .58) - .03 * Math.sin(Math.PI * ease((elapsed - .5) / .48)));
       const scale = size + (portWidth / 43 - size) * approach;
-      const target = Math.min(height * (.38 + .28 * drop), destination - scroll - 60 * (1 - docking));
-      const depth = ease((target - destination + scroll + 16) / 16);
-      const pulled = startY + pull * tension;
-      const y = pulled + (target - pulled) * pan + depth * scale * 9;
-      plug.style.clipPath = depth ? `inset(0 0 ${depth * 15}% 0)` : "";
       const unit = side / 520 * (1 - pan) + .15 * scale * pan;
-      const angle = -32 * tension;
+      const angle = -32 * tension + swing;
+      const pivot = (angle + 33) * Math.PI / 180;
+      const rest = (33 - 32 * tension) * Math.PI / 180;
+      const x = startX + (rail - startX) * pan - 300 * unit * (Math.sin(pivot) - Math.sin(rest));
+      const lip = destination - scroll;
+      const target = Math.min(height * (.38 + .28 * drop), lip - 64 + docking * (64 + 178 * unit));
+      const pulled = startY + pull * tension - lift + 300 * unit * (Math.cos(pivot) - Math.cos(rest));
+      const y = pulled + (target - pulled) * pan;
+
+      // Map the horizontal socket rim into the rotated image plane. The
+      // contacts disappear behind the rim before the latch seats.
+      if (approach === 1 && lip - y < 110 * unit) {
+        const theta = 32 * Math.PI / 180;
+        const cut = (u: number) => 100 * (415 + (u - 75) * Math.tan(theta)
+          + (lip - y) / unit / Math.cos(theta)) / 520;
+        plug.style.clipPath = `polygon(0 0,100% 0,100% ${cut(rtl ? 0 : 520)}%,0 ${cut(rtl ? 520 : 0)}%)`;
+      } else plug.style.clipPath = "";
       plug.style.transform = `translate3d(${direction * (x - startX)}px,${y - startY}px,0) rotate(${angle * direction}deg) scale(${unit * 520 / side})`;
 
       // Work in the connector's native coordinates so the braid stays anchored
@@ -149,8 +180,9 @@ export function createCable() {
       };
       repaint = draw;
       draw();
-      socket.classList.toggle("connected", docking > .98 && y >= destination - scroll - 2);
+      socket.classList.toggle("connected", y >= lip + 170 * unit && docking > .98);
     };
+    return render;
   }
-  return { measure, enable };
+  return { measure, enable, start };
 }
