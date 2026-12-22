@@ -1,3 +1,4 @@
+import { createCable } from "./cable";
 // All scenes scrub in both directions against the same document scroll position.
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (n: number) => {
@@ -109,7 +110,6 @@ function createPreview(shot: HTMLElement) {
   document.addEventListener("visibilitychange", playback);
 
   let inScene = false;
-  const touchLayout = matchMedia("(hover: none)");
   // Move the existing preview into the top layer so pinned chapters cannot clip it.
   // Measure only at the endpoints. The animation never changes layout per frame.
   let flight: Animation | undefined;
@@ -166,6 +166,8 @@ function createPreview(shot: HTMLElement) {
     transition(true);
     flight!.onfinish = () => {
       const offset = scroller.scrollTop / page.offsetWidth;
+      scroller.tabIndex = -1;
+      viewport.setAttribute("aria-hidden", "true");
       movePreview(shot, poster.nextSibling);
       scroller.scrollTop = offset * page.offsetWidth;
       dialog.close();
@@ -182,15 +184,15 @@ function createPreview(shot: HTMLElement) {
   dialog.onclick = (event) => {
     if (event.target === dialog) leavePreview();
   };
+  dialog.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey && !scroller.contains(event.target as Node)) event.preventDefault();
+  }, { passive: false });
   dialog.oncancel = (event) => {
     event.preventDefault();
     leavePreview();
   };
   shot.addEventListener("click", (event) => {
-    // Keep keyboard activation and mouse clicks as ordinary demo links.
-    if (!inScene || !event.detail || event.metaKey || event.ctrlKey) return;
-    const pointer = (event as PointerEvent).pointerType;
-    if (pointer ? pointer !== "touch" : !touchLayout.matches) return;
+    if (!inScene || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (!viewport.classList.contains("ready")) {
       pendingTap = true;
@@ -213,7 +215,12 @@ function createPreview(shot: HTMLElement) {
     document.body.append(dialog);
     dialog.showModal();
     movePreview(panel);
+    viewport.removeAttribute("aria-hidden");
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+    scroller.setAttribute("aria-label", ar ? "معاينة المشروع" : "Project walkthrough");
     scroller.scrollTop = offset * page.offsetWidth;
+    scroller.focus({ preventScroll: true });
     transition(false);
     flight!.onfinish = playback;
   }
@@ -280,17 +287,30 @@ export function createStory() {
       }
     });
   });
+  const cable = createCable();
   const credits = el("#contact");
   const ticker = el(".ticker div");
   const sheets = all(".sheet");
   const home = el(".hero-scene");
   const contactLink = el("footer .display");
   const invitation = all(".contact-invite > *");
-  const benchmark = el("#benchmark");
-  const score = el(".score");
-  const evidence = all(".evidence figure");
   const collection = el(".collection");
   const specimens = all(".specimen");
+  const diagrams = all(".instrument svg");
+  let featured = 0;
+  let hovered = -1;
+  function showDiagram() {
+    const index = hovered < 0 ? featured : hovered;
+    diagrams.forEach((diagram, i) => {
+      diagram.classList.toggle("chosen", i === index);
+      specimens[i]!.classList.toggle("chosen", i === index);
+    });
+  }
+  specimens.forEach((skill, i) => {
+    skill.onpointerenter = skill.onfocus = () => { hovered = i; showDiagram(); };
+    skill.onpointerleave = skill.onblur = () => { hovered = -1; showDiagram(); };
+  });
+  showDiagram();
   const milestones = all(".milestones a");
   const historyRows = all("#experience .row");
   new IntersectionObserver(([entry]) => {
@@ -358,6 +378,9 @@ export function createStory() {
         previous = y;
       });
     }
+
+    const drawCable = cable.measure(vw, vh, foot.top, pageHeight);
+    track(0, pageHeight, drawCable);
 
     // The same depth curve as the project stack, with a separate entrance for
     // the text so reading and navigation never depend on an elapsed timer.
@@ -472,7 +495,7 @@ export function createStory() {
       const preview = previews[i]!;
       const copy = [...details[i]!.children] as HTMLElement[];
       const start = origins[i]!;
-      const next = origins[i + 1] ?? box(benchmark).top;
+      const next = origins[i + 1] ?? box(el("#experience")).top;
       const side = i % 2 === 0 ? -rtl : rtl;
       const height = heights[i]!;
       const exit = next;
@@ -519,25 +542,6 @@ export function createStory() {
       });
     });
 
-    // Let the score fill the frame before the supporting images settle around it.
-    const result = box(benchmark).top;
-    reset.add(score);
-    track(result - vh, result + vh * 0.28, (y) => {
-      const t = ease((y - result + vh) / (vh * 1.28));
-      score.style.scale = String(1 + (1 - t) * 1.45);
-      score.style.translate = `0 ${(1 - t) * 12}svh`;
-    });
-    evidence.forEach((figure, i) => {
-      reset.add(figure);
-      const side = i - 1;
-      const from = result - vh * (i === 1 ? 0.58 : 0.41);
-      track(from, result + vh * 0.45, (y) => {
-        const t = ease((y - from) / (result + vh * 0.45 - from));
-        figure.style.translate = `${side * (1 - t) * 23}vw ${(1 - t) * (side ? 23 : 13)}svh`;
-        figure.style.scale = String(0.74 + t * 0.26);
-        figure.style.opacity = String(Math.min(1, t * 2));
-      });
-    });
     const dates = historyRows.map((row) => naturalBox(row).top);
     const marker = Math.max(el(".milestones").offsetHeight + 115, vh * 0.41);
     track(dates[0]! - vh, dates.at(-1)!, (y) => {
@@ -548,15 +552,21 @@ export function createStory() {
         historyRows[i]!.classList.toggle("current", i === current);
       });
     });
-    specimens.forEach((card, i) => {
-      const rect = naturalBox(card);
-      const from = rect.top - vh + (i % (vw > 900 ? 4 : 2)) * vh * 0.04;
-      reset.add(card);
-      track(from, from + vh * 0.39, (y) => {
-        const rest = 1 - ease((y - from) / (vh * 0.39));
-        card.style.translate = `0 ${rest * (i % 2 ? 17 : 10)}svh`;
-        card.style.rotate = `${rest * (i % 2 ? 5 : -5)}deg`;
-        card.style.opacity = String(1 - rest);
+    const positions = specimens.map((link) => naturalBox(link).top);
+    track(positions[0]! - vh, positions.at(-1)!, (y) => {
+      const next = Math.max(0, positions.filter((top) => top <= y + vh * 0.56).length - 1);
+      if (next !== featured) {
+        featured = next;
+        showDiagram();
+      }
+    });
+    specimens.forEach((link, i) => {
+      const from = positions[i]! - vh;
+      reset.add(link);
+      track(from, from + vh * 0.24, (y) => {
+        const rest = 1 - ease((y - from) / (vh * 0.24));
+        link.style.translate = `${rtl * rest * 7}vw 0`;
+        link.style.opacity = String(1 - rest);
       });
     });
 
