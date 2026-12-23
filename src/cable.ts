@@ -19,7 +19,7 @@ export function createCable() {
     contact.style.setProperty("--charge", String(ease(wave)));
     const flash = Math.max(0, 1 - Math.abs(time - transit) / 180);
     socket.style.filter = flash ? `brightness(${1 + flash}) drop-shadow(0 0 ${18 * flash}px #f7ffb0)` : "";
-    plug.style.filter = flash ? `brightness(${1 + flash}) drop-shadow(0 0 ${10 * flash}px var(--acid))` : "";
+    plug.style.filter = flash ? `brightness(${1 + flash})` : "";
   }
   function connect(active: boolean) {
     if (socket.classList.contains("connected") === active) return;
@@ -32,7 +32,8 @@ export function createCable() {
       // Gather the light before scrolling carries the socket out of view.
       const rate = active ? 1 : position > transit ? -2 : -1;
       powerAt(Math.max(0, Math.min(duration, position + delta * rate)));
-      if (position !== (active ? duration : 0)) pulseFrame = requestAnimationFrame(advance);
+      if (socket.classList.contains("connected") === active &&
+        position !== (active ? duration : 0)) pulseFrame = requestAnimationFrame(advance);
     }
     pulseFrame = requestAnimationFrame(advance);
   }
@@ -138,7 +139,8 @@ export function createCable() {
       const rest = (33 - 32 * tension) * Math.PI / 180;
       const x = startX + (rail - startX) * pan - 300 * unit * (Math.sin(pivot) - Math.sin(rest));
       const lip = destination - scroll;
-      const target = Math.min(height * (.38 + .28 * drop), lip - 64 + docking * (64 + 178 * unit));
+      const seatedDepth = 196 * unit;
+      const target = Math.min(height * (.38 + .28 * drop), lip - 64 + docking * (64 + seatedDepth));
       const pulled = startY + pull * tension - lift + 300 * unit * (Math.cos(pivot) - Math.cos(rest));
       const y = pulled + (target - pulled) * pan;
 
@@ -222,11 +224,12 @@ export function createCable() {
         ctx.stroke(core);
         ctx.globalCompositeOperation = "source-over";
         if (pulse > 0 && pulse < 1) {
-          // The path runs from plug to ceiling. Move a luminous band in
-          // reverse along that same path, including while the viewport moves.
+          // The path runs from plug to ceiling. Clip the highlight to the
+          // braid pixels already drawn in this frame.
           const band = Math.min(distance * .36, 105 / unit);
           const head = distance - pulse * (distance + band);
           ctx.save();
+          ctx.globalCompositeOperation = "source-atop";
           ctx.setLineDash([band, distance + band]);
           ctx.lineDashOffset = -head;
           ctx.lineWidth = 42;
@@ -240,8 +243,11 @@ export function createCable() {
           ctx.restore();
         }
       };
-      repaint = draw;
-      connect(y >= lip + 170 * unit && docking > .98);
+      repaint = () => {
+        if (scrollY === scroll) draw();
+        else render(scrollY);
+      };
+      connect(y >= lip + seatedDepth - 8 * unit && docking > .98);
       draw();
     };
     return render;
