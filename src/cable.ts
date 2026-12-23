@@ -118,7 +118,6 @@ export function createCable() {
     const span = Math.min(height, side * 1.65);
     const mobile = width <= 740;
     const pull = Math.min(height * .14, (height - startY) * .48, side * (mobile ? .11 : .22));
-    let previousBottom = height;
     render = (scroll: number) => {
       const approach = ease((scroll - travel + height * .35) / (height * .35));
       const docking = ease((scroll - travel) / Math.max(1, Math.min(last - travel, height * .4)));
@@ -147,8 +146,10 @@ export function createCable() {
       // contacts disappear behind the rim before the latch seats.
       if (approach === 1 && lip - y < 110 * unit) {
         const theta = 32 * Math.PI / 180;
-        const cut = (u: number) => clamp(100 * (415 + (u - 75) * Math.tan(theta)
-          + (lip - y) / unit / Math.cos(theta)) / 520);
+        // Percentages outside the box keep the cut aligned with the socket
+        // rim across the visible part of the rotated photo.
+        const cut = (u: number) => 100 * (415 + (u - 75) * Math.tan(theta)
+          + (lip - y) / unit / Math.cos(theta)) / 520;
         plug.style.clipPath = `polygon(0 0,100% 0,100% ${cut(rtl ? 0 : 520)}%,0 ${cut(rtl ? 520 : 0)}%)`;
       } else plug.style.clipPath = "";
       plug.style.transform = `translate3d(${direction * (x - startX)}px,${y - startY}px,0) rotate(${angle * direction}deg) scale(${unit * 520 / side})`;
@@ -166,10 +167,10 @@ export function createCable() {
         const top = (-45 - neck) / unit;
         const reach = Math.min((w - joint) / unit - 25, (edge - joint) / unit);
         const anchorX = 205 * slack + reach * tension;
-        const bottom = Math.min(height, neck + unit * (330 * slack + 28));
         ctx.resetTransform();
-        ctx.clearRect(0, 0, surface.width, Math.ceil(Math.max(previousBottom, bottom) * ratio));
-        previousBottom = bottom;
+        // The pulse's shadow extends beyond the braid and can remain behind
+        // when the connector moves upward unless the whole canvas is cleared.
+        ctx.clearRect(0, 0, surface.width, surface.height);
         const factor = ratio * unit;
         const core = new Path2D();
         core.moveTo(0, 0);
