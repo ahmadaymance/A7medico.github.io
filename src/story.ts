@@ -40,7 +40,10 @@ function createPreview(shot: HTMLAnchorElement) {
   frame.title = name;
   frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
   frame.tabIndex = -1;
-  frame.addEventListener("load", () => viewport.classList.add("loaded"));
+  frame.addEventListener("load", () => {
+    viewport.classList.add("loaded");
+    panel.removeAttribute("aria-busy");
+  });
   const hint = document.createElement("span");
   hint.className = "tour-hint";
   viewport.append(hint);
@@ -63,10 +66,12 @@ function createPreview(shot: HTMLAnchorElement) {
   dialog.append(toolbar);
   const panel = document.createElement("div");
   panel.className = "preview-panel";
-  panel.style.backgroundImage = `url("${poster.src}")`;
+  panel.style.setProperty("--preview-poster", `url("${poster.src}")`);
+  const loading = document.createElement("span");
+  loading.className = "preview-loading";
+  panel.append(loading);
   dialog.append(panel);
 
-  let inScene = false;
   let flight: Animation | undefined;
   let closing = false;
   function load() {
@@ -84,14 +89,24 @@ function createPreview(shot: HTMLAnchorElement) {
     viewport.style.setProperty("--frame-scale", String(scale));
   }
   new ResizeObserver(fitTile).observe(shot);
+  const warmup = new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting || !document.documentElement.classList.contains("story")) return;
+    warmup.disconnect();
+    void poster.decode().catch(() => {});
+    load();
+  }, { rootMargin: "320px 0px" });
+  warmup.observe(shot);
   fitTile();
 
   function movePreview(parent: HTMLElement, before: ChildNode | null = null) {
     // Atomic moves keep the live page and preserve its scroll position.
     if ("moveBefore" in parent && typeof parent.moveBefore === "function") {
       parent.moveBefore(viewport, before);
+    } else {
+      // Older mobile browsers reload an iframe when its parent changes.
+      viewport.classList.remove("loaded");
+      parent.insertBefore(viewport, before);
     }
-    else parent.insertBefore(viewport, before);
   }
   function transition(back: boolean) {
     const from = shot.getBoundingClientRect();
@@ -119,7 +134,7 @@ function createPreview(shot: HTMLAnchorElement) {
     transition(true).onfinish = () => {
       frame.tabIndex = -1;
       viewport.setAttribute("aria-hidden", "true");
-      movePreview(shot, poster.nextSibling);
+      if (viewport.parentElement !== shot) movePreview(shot, poster.nextSibling);
       dialog.close();
       dialog.remove();
       dialog.classList.remove("closing");
@@ -138,25 +153,30 @@ function createPreview(shot: HTMLAnchorElement) {
   };
 
   shot.addEventListener("click", (event) => {
-    if (!inScene || dialog.open || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (dialog.open) return;
     const ar = document.documentElement.lang === "ar";
     close.setAttribute("aria-label", ar ? "إغلاق" : "Close preview");
     external.textContent = ar ? "فتح الموقع ↗" : "Open site ↗";
+    loading.textContent = ar ? "جارٍ تحميل الموقع" : "Loading live site";
+    panel.setAttribute("aria-busy", "true");
     document.body.append(dialog);
     dialog.showModal();
-    movePreview(panel);
-    load();
-    viewport.removeAttribute("aria-hidden");
-    viewport.inert = false;
-    frame.tabIndex = 0;
     close.focus({ preventScroll: true });
-    transition(false);
+    // Animate the already decoded poster. Resize and enable the live page
+    // after the transition so its initial layout can't stall the first tap.
+    transition(false).onfinish = () => {
+      movePreview(panel);
+      load();
+      if (viewport.classList.contains("loaded")) panel.removeAttribute("aria-busy");
+      viewport.removeAttribute("aria-hidden");
+      viewport.inert = false;
+      frame.tabIndex = 0;
+    };
   });
   function sync(visible: boolean) {
-    inScene = visible;
     if (visible) load();
-    else leavePreview();
   }
   return { viewport, sync };
 }
