@@ -511,12 +511,17 @@ h2.label {
   opacity: 0;
   transition: opacity 0.25s, scale 0.75s var(--ease);
 }
-.tour-scroll {
+.tour iframe {
   display: block;
-  height: 100%;
-  overflow: hidden;
-  scrollbar-width: none;
+  width: var(--frame-width, 100%);
+  height: var(--frame-height, 100%);
+  border: 0;
+  transform: scale(var(--frame-scale, 1));
+  transform-origin: left top;
+  opacity: 0;
+  transition: opacity .2s;
 }
+.tour.loaded iframe { opacity: 1; }
 .tour-hint {
   position: absolute;
   top: 12%;
@@ -550,6 +555,7 @@ h2.label {
   color: #fff;
   border: 0;
 }
+html:has(.preview-dialog[open]) { overflow: hidden; }
 .preview-dialog::backdrop {
   background: #070805eb;
   animation: preview-fade 300ms both;
@@ -601,21 +607,20 @@ h2.label {
 .preview-panel .tour {
   transform: none !important;
 }
-.preview-panel .tour-scroll {
-  will-change: transform;
-  background: #10110f;
-  pointer-events: auto;
-  overflow: auto;
-  overscroll-behavior: contain;
-  direction: ltr;
+.preview-panel {
+  background: #10110f center top / 100% auto no-repeat;
 }
-.preview-panel.zoomed .tour-scroll > span {
-  width: 200%;
-}
-.preview-panel img {
-  display: block;
+.preview-panel .tour iframe {
   width: 100%;
+  height: 100%;
+  transform: none;
+  pointer-events: auto;
 }
+.preview-dialog a {
+  padding: 11px 8px;
+  white-space: nowrap;
+}
+.preview-dialog a:hover { color: var(--acid); }
 .preview-panel .tour-hint {
   display: none;
 }
@@ -627,10 +632,10 @@ h2.label {
     padding: 5px 10px;
   }
   .tour-hint::after {
-    content: "Tap to explore";
+    content: "Tap for live site";
   }
   :lang(ar) > .tour-hint::after {
-    content: "اضغط للاستكشاف";
+    content: "اضغط لعرض الموقع";
   }
 }
 @media (hover: hover) {
@@ -643,10 +648,10 @@ h2.label {
     background: radial-gradient(ellipse 1.5px 2.5px, var(--acid) 80%, transparent) 50% 3px / 4px 5px no-repeat;
   }
   .tour-hint::after {
-    content: "Click to explore";
+    content: "Click for live site";
   }
   :lang(ar) > .tour-hint::after {
-    content: "انقر للاستكشاف";
+    content: "انقر لعرض الموقع";
   }
   .story .shot:is(:hover, :focus-visible) .tour.ready .tour-hint {
     opacity: 1;
@@ -660,31 +665,7 @@ h2.label {
   0%, 100% { background-position: 50% 3px; }
   55%, 70% { background-position: 50% 9px; }
 }
-.tour-scroll > span {
-  display: block;
-  position: relative;
-}
-.tour::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: var(--acid);
-  transform: scaleX(var(--read, 0));
-  transform-origin: left;
-}
-.tour video {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  aspect-ratio: 1280 / 820;
-  opacity: 0;
-  transition: opacity 0.32s, scale 0.75s var(--ease);
-}
-.story .tour.ready,
-.story .tour video.playing {
-  opacity: 1;
-}
+.story .tour.ready { opacity: 1; }
 @media (hover: hover) {
   .shot:is(:hover, :focus-visible) > img {
     scale: 1.045;
