@@ -230,8 +230,8 @@ export function createStory() {
       const texts = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
       const rows: { left: number; right: number; middle: number; height: number }[] = [];
       while (texts.nextNode()) {
-        // Tight tracking leaves the last letter outside its box, and the box of the serif
-        // is much taller than its letters. The block sits low to reach the descenders.
+        // Tight tracking leaves the last letter outside its box, and the box is
+        // taller than its letters. The block sits low to reach the descenders.
         const size = parseFloat(getComputedStyle(texts.currentNode.parentElement!).fontSize);
         range.selectNodeContents(texts.currentNode);
         for (const rect of range.getClientRects()) {

@@ -5,12 +5,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: Bodoni;
-  src: url(/bodoni.woff2);
-  font-weight: 400 900;
-  font-display: swap;
-}
-@font-face {
   font-family: Space;
   src: url(/space.woff2);
   font-weight: 300 700;
@@ -83,7 +77,9 @@
   --hero: max(100svh, 560px);
   --n: min(26vw, (var(--hero) - 228px - 4.7vw) / 1.65);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --display: Bodoni, Georgia, serif;
+  --arabic: "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+  --display: Space, var(--arabic);
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   color-scheme: dark;
   scroll-behavior: smooth;
   scroll-padding-top: 72px;
@@ -203,17 +199,30 @@ svg {
   stroke-width: 1.5;
 }
 
-/* Type. Headings pair the two faces of the name in the hero. */
+/* Type. Lowercase belongs to display text only: names of people, products and
+   qualifications keep their capitals. */
 h2 {
-  font: 400 clamp(46px, min(10.5vw, 19svh), 190px)/0.98 var(--display);
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 13;
-  letter-spacing: -0.035em;
+  font: 700 clamp(40px, 6vw, 96px)/1 var(--display);
+  letter-spacing: -0.04em;
 }
 h2 b {
   display: block;
-  font: 740 0.94em/0.98 Inter, Arial, sans-serif;
-  letter-spacing: -0.06em;
+}
+h1,
+h2,
+.when b,
+.specimen h3,
+#nav > a {
+  text-transform: lowercase;
+}
+.location,
+.encapsulation-read,
+.face,
+.metrics dt,
+.case .tools,
+.when span,
+.syslog {
+  font: 400 13px/1.5 var(--mono);
 }
 /* A solid block covers each line of a heading, then draws back to uncover it. */
 h2:has(.wipe) {
@@ -231,10 +240,8 @@ h2:has(.wipe) {
   background: var(--ink);
 }
 h3 {
-  font-size: clamp(28px, 3vw, 56px);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font: 700 clamp(24px, 2.4vw, 40px)/1.12 var(--display);
+  letter-spacing: -0.04em;
 }
 .link,
 .specimen small,
@@ -342,7 +349,6 @@ html:not(.menu-open):is(.paused, :has(.socket.connected)) header[data-on="live"]
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 15px;
 }
 time {
   font-variant-numeric: tabular-nums;
@@ -419,10 +425,8 @@ header[data-on="live"] #menu:hover {
 #nav > a {
   display: block;
   padding-block: clamp(6px, 1svh, 12px);
-  font-size: clamp(34px, min(5vw, 8svh), 84px);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  font: 700 clamp(34px, min(5vw, 8svh), 84px)/1.15 var(--display);
+  letter-spacing: -0.04em;
   transition: color 0.15s;
 }
 #nav > a::after {
@@ -523,8 +527,10 @@ h1 {
   gap: calc(var(--n) * 0.05);
   direction: ltr;
   font-size: var(--n);
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 0.75;
-  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -541,20 +547,11 @@ h1 > * {
 h1 span {
   justify-self: start;
   margin-inline-start: -0.03em;
-  font-family: var(--display);
-  font-weight: 500;
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 13;
-  letter-spacing: -0.075em;
 }
 h1 strong {
   position: relative;
   z-index: 6;
   justify-self: end;
-  /* Bold capitals run narrower: this brings both names to one width. */
-  font-size: 1.12em;
-  font-weight: 780;
-  letter-spacing: -0.045em;
   margin-right: 0.01em;
   animation-delay: .43s;
 }
@@ -721,10 +718,8 @@ h1 strong {
   padding-inline: var(--gap) calc(var(--gap) + 5vw);
 }
 .statement {
-  font-size: clamp(34px, min(4.9vw, 9svh), 100px);
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 1.04;
+  font: 700 clamp(34px, min(4.6vw, 8.6svh), 96px)/1.04 var(--display);
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 .shells {
@@ -732,10 +727,7 @@ h1 strong {
 }
 .statement em {
   color: var(--live);
-  font: 400 1.08em/0.9 var(--display);
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 13;
-  letter-spacing: -0.035em;
+  font-style: normal;
 }
 .statement .w {
   transition: opacity 0.35s;
@@ -771,9 +763,7 @@ h1 strong {
 }
 .encapsulation-read {
   bottom: 0;
-  font-size: 15px;
   inset-inline: 0;
-  line-height: 24px;
   margin: 0;
   position: absolute;
   text-align: center;
@@ -821,8 +811,7 @@ h1 strong {
   margin-inline-end: 5vw;
 }
 .brief h2 {
-  font: 500 clamp(22px, 2vw, 34px)/1.2 Inter, Arial, sans-serif;
-  letter-spacing: -0.03em;
+  font-size: clamp(24px, 2.4vw, 40px);
 }
 .stops {
   list-style: none;
@@ -969,8 +958,6 @@ h1 strong {
   display: flex;
   align-items: baseline;
   gap: 6px 20px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
   white-space: nowrap;
 }
 .face div {
@@ -979,7 +966,7 @@ h1 strong {
   gap: 7px;
 }
 .face small {
-  font-size: 15px;
+  font-size: inherit;
 }
 .face small::before {
   content: "";
@@ -992,13 +979,11 @@ h1 strong {
 .ethernet { --key: var(--light); }
 .ethernet .fresh { --key: var(--second-top); }
 .face span {
-  font-size: 15px;
   color: var(--muted);
 }
 .face b {
-  font-size: clamp(17px, 1.4vw, 24px);
-  font-weight: 560;
-  letter-spacing: -0.025em;
+  font-size: clamp(15px, 1.2vw, 20px);
+  font-weight: 600;
 }
 /* What the router rewrites: the old value leaves as the new one lands. */
 .cell:has(.fresh) .face {
@@ -1126,8 +1111,6 @@ h1 strong {
 }
 .project .case h3 {
   font-size: clamp(48px, 7vw, 96px);
-  font-weight: 700;
-  letter-spacing: -0.055em;
   line-height: 1;
 }
 .case .kind,
@@ -1139,7 +1122,6 @@ h1 strong {
 }
 .case .tools {
   margin-block: 20px;
-  font-size: 15px;
 }
 .case p {
   max-width: 44ch;
@@ -1164,15 +1146,12 @@ h1 strong {
   flex-direction: column-reverse;
 }
 .metrics dd {
-  font: 400 clamp(40px, 3.8vw, 72px)/1 var(--display);
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 13;
-  letter-spacing: -0.03em;
+  font: 700 clamp(32px, 3vw, 56px)/1 var(--display);
+  letter-spacing: -0.04em;
 }
 .metrics dt {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 15px;
 }
 /* Stacked, the gallery is several screens tall: hold one screen of lines behind it. */
 #projects:not(.across) .traces {
@@ -1434,10 +1413,8 @@ footer.block {
 }
 .when b {
   display: block;
-  font: 400 clamp(112px, 19vw, 360px)/0.82 var(--display);
-  font-optical-sizing: none;
-  font-variation-settings: "opsz" 13;
-  letter-spacing: -0.03em;
+  font: 700 clamp(64px, 9vw, 144px)/1 var(--display);
+  letter-spacing: -0.04em;
   color: color-mix(in srgb, var(--fg) 56%, var(--bg));
   transition: color 0.3s;
 }
@@ -1672,9 +1649,7 @@ footer.block {
   .fan .specimen h3 {
     white-space: nowrap;
     font-size: var(--n);
-    font-weight: 740;
     line-height: var(--lh);
-    letter-spacing: -0.05em;
     scale: calc(var(--k) + (1 - var(--k)) * var(--a));
     transform-origin: 0 0;
     transition: color 0.3s;
@@ -1887,7 +1862,6 @@ footer h2 {
   direction: ltr;
   text-align: end;
   text-wrap: balance;
-  font: 400 13px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
   opacity: 0;
 }
 /* Logical insets follow the element's own direction, which stays left to right. */
@@ -2071,7 +2045,7 @@ body > .object img {
 /* Arabic: a system face drawn for the script, no tracking, one set of digits. */
 html:lang(ar) body,
 #lang:lang(ar) {
-  font-family: Inter, "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+  font-family: Inter, var(--arabic);
 }
 [dir="rtl"] :is(p, h2, h3, a, button, .display, .when b) {
   letter-spacing: 0;
@@ -2081,7 +2055,11 @@ html:lang(ar) body,
 }
 /* The project names stay in Latin letters. */
 [dir="rtl"] .case h3 {
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
+}
+/* Fixed-width Arabic is hard to read. */
+[dir="rtl"] :is(.encapsulation-read, :is(.location, .face, .metrics, .when) [data-ar]:not(b)) {
+  font-family: Inter, var(--arabic);
 }
 [dir="rtl"] :is(h2, h3, .statement, .when b) {
   line-height: 1.35;
@@ -2092,14 +2070,6 @@ html:lang(ar) body,
 }
 [dir="rtl"] .pitch .role {
   line-height: 1.25;
-}
-[dir="rtl"] h2 {
-  font-family: inherit;
-  font-weight: 500;
-  font-size: clamp(40px, 7.5vw, 136px);
-}
-[dir="rtl"] .brief h2 {
-  font-size: clamp(22px, 2vw, 34px);
 }
 [dir="rtl"] :is(.stops h3, .when b) {
   line-height: 1;
@@ -2191,9 +2161,6 @@ html:lang(ar) body,
   .buttons .action {
     padding-inline: min(16px, 3.6vw);
   }
-  h2 {
-    font-size: 12.6vw;
-  }
   .about-scene,
   [dir="rtl"] .about-scene {
     grid-template-columns: none;
@@ -2217,8 +2184,7 @@ html:lang(ar) body,
     height: auto;
     clip-path: none;
     margin-block-end: 6px;
-    font: 700 30px/1.1 Inter, Arial, sans-serif;
-    letter-spacing: -0.05em;
+    font-size: 30px;
     opacity: calc(1 - 3 * max(var(--d), -1 * var(--d)));
   }
   .stops p {
@@ -2236,11 +2202,8 @@ html:lang(ar) body,
   .face {
     gap: 4px 14px;
   }
-  .face :is(small, span) {
-    font-size: 14px;
-  }
   .face b {
-    font-size: min(16px, 4vw);
+    font-size: min(14px, 3.6vw);
   }
   .block {
     padding-bottom: 64px;
@@ -2249,9 +2212,6 @@ html:lang(ar) body,
     grid-template-columns: 1fr;
     gap: 20px;
     margin-inline-end: 24px;
-  }
-  .when b {
-    font-size: 34vw;
   }
   .when span {
     margin-top: 8px;
