@@ -1,3 +1,4 @@
+import { createCampus } from "./campus";
 import { createCable } from "./cable";
 import { mountEncapsulation } from "./encapsulation";
 // All scenes scrub in both directions against the same document scroll position.
@@ -267,6 +268,10 @@ export function createStory() {
     }
   }
   const trip = el("#packet");
+  const campus = createCampus(el(".campus"));
+  // Scroll shares: a wait at each stop, the router's longest, and one share per crossing.
+  const waits = [0.5, 0.6, 2, 0.6, 0.7];
+  const shares = waits.reduce((sum, wait) => sum + wait, 4);
   const shells = el(".shells");
   let figure: ReturnType<typeof mountEncapsulation> | undefined;
   const layers = {
@@ -426,11 +431,16 @@ export function createStory() {
     const tripTop = box(trip).top;
     const tripRun = trip.offsetHeight - vh;
     reset.add(trip);
+    campus.layout();
     track(tripTop - vh, tripTop + tripRun, (scroll) => {
-      const at = clamp((scroll - tripTop) / tripRun) * 4.7;
-      const stop = Math.min(4, Math.floor(at));
-      const p = stop === 4 ? 4 : stop + ease((at - stop - 0.45) / 0.55);
+      let left = clamp((scroll - tripTop) / tripRun) * shares;
+      let stop = 0;
+      while (stop < 4 && left >= waits[stop]! + 1) left -= waits[stop++]! + 1;
+      const p = stop === 4 ? 4 : stop + ease(left - waits[stop]!);
+      const work = stop < 2 ? 0 : stop > 2 ? 1 : clamp(left / waits[2]!);
       trip.style.setProperty("--p", p.toFixed(4));
+      trip.style.setProperty("--q", ease((work - 0.42) / 0.16).toFixed(4));
+      campus.render(p, work);
     });
     track(foot.top - vh, pageHeight, (scroll) => {
       credits.style.borderRadius = curve(1 - ease((scroll + vh - foot.top) / Math.min(vh, last)));
@@ -475,6 +485,7 @@ export function createStory() {
           "translate",
           "transform",
           "--p",
+          "--q",
           "scale",
           "--hold",
           "--shade",
