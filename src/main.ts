@@ -1,7 +1,6 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { createStory } from "./story";
-import { createReveal } from "./reveal";
 import { createGround } from "./ground";
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -54,8 +53,6 @@ if (document.readyState === "complete") advance();
 else addEventListener("load", advance, { once: true });
 
 const hero = get(".hero-scene");
-
-const reveal = createReveal(hero);
 const clock = get("time");
 let arabic = false;
 const updateClock = () => {
@@ -204,7 +201,6 @@ function language(ar: boolean) {
   for (const text of spokenCopy) text.el.setAttribute(text.name, ar ? text.arabic : text.english);
   updateClock();
   story.layout();
-  reveal.resize();
   motionLabel();
   scrollScene();
 }
@@ -213,42 +209,7 @@ lang.onclick = () => {
   localStorage.setItem("portfolio-lang", root.lang);
 };
 
-let t = 0,
-  last = 0,
-  frame = 0;
-let heroVisible = true;
-const title = get("h1");
-const nameParts = title.querySelectorAll<HTMLElement>("span,strong");
-const clamp = (n: number) => Math.max(0, Math.min(1, n));
-function paint() {
-  const progress = paused ? 0 : clamp(scrollY / hero.offsetHeight);
-  const shift = 1 - (1 - progress) ** 2;
-  nameParts.forEach((part, i) => {
-    // Away from the introduction, which sits on the other side in Arabic.
-    part.style.translate = (i ? 1 : -1) * (arabic ? -1 : 1) * shift * 38 + "vw 0";
-  });
-}
-function loop(now: number) {
-  frame = 0;
-  if (!heroVisible || paused || document.hidden) return;
-  const step = Math.min((now - last) / 1000, 0.04);
-  t += step;
-  last = now;
-  reveal.render(t, step);
-  frame = requestAnimationFrame(loop);
-}
-function start() {
-  if (!paused && !frame && heroVisible) frame = requestAnimationFrame(loop);
-}
-new IntersectionObserver(([entry]) => {
-  heroVisible = !!entry?.isIntersecting;
-  start();
-}).observe(hero);
-document.addEventListener("visibilitychange", start);
-new ResizeObserver(() => {
-  reveal.resize();
-  scrollScene();
-}).observe(hero);
+new ResizeObserver(scrollScene).observe(hero);
 // The header takes the ground of whichever section is passing beneath it.
 const header = get("header");
 const grounds = [...document.querySelectorAll<HTMLElement>("[data-ground]")];
@@ -260,7 +221,6 @@ function scrollScene() {
   story.draw();
   // After draw, which decides the ground of the gallery at this position.
   header.dataset.on = below?.dataset.ground ?? "";
-  paint();
 }
 addEventListener(
   "scroll",
@@ -308,10 +268,6 @@ function setPaused(stop: boolean) {
       stopInertiaOnNavigate: true,
     });
   }
-  if (stop) {
-    reveal.clear();
-    t = 0;
-  }
   if (current) {
     // A section taller than the window is read by the time its lower edge arrives.
     const travel = previousSize - innerHeight;
@@ -327,7 +283,6 @@ function setPaused(stop: boolean) {
   }
   motionLabel();
   scrollScene();
-  start();
 }
 motion.onclick = () => {
   setPaused(!paused);

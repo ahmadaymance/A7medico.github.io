@@ -72,10 +72,15 @@
   --rule: #f1f2ea24;
   --gap: 3vw;
   --small-height: 100svh;
-  /* The name fills the first screen, less room for the introduction beneath it.
-     On the root because the cable is moved out of the hero while it travels. */
+  /* The hero gives the name and the cable a column each. --side is the square photo of the
+     plug, whose rope hangs 85.3% across it, centred under the 44px menu button; "ahmad" is 3.05
+     times as wide as --n and both lines are 1.52 times as tall. On the root because the
+     cable is moved out of the hero while it travels. */
   --hero: max(100svh, 560px);
-  --n: min(26vw, (var(--hero) - 228px - 4.7vw) / 1.65);
+  --head: 96px;
+  --side: min(27vw, 44svh);
+  --free: calc(100vw - 2 * var(--gap) - 0.853 * var(--side) - 46px);
+  --n: min(var(--free) / 3.05, (var(--hero) - var(--head) - 272px) / 1.52);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --arabic: "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
   --display: Space, var(--arabic);
@@ -216,6 +221,7 @@ h2,
   text-transform: lowercase;
 }
 .location,
+.proof,
 .encapsulation-read,
 .face,
 .metrics dt,
@@ -503,57 +509,29 @@ header[data-on="live"] #menu:hover {
   }
 }
 
-/* Hero. The cable passes in front of the first name and behind the second, so nothing
-   between the page and the letters may form its own stacking context. */
+/* Hero. Nothing between the page and the letters may form its own stacking context: the
+   words sit above the travelling cable, so no movement of it can cover them. */
 .hero-scene {
   display: flex;
   flex-direction: column;
   min-height: var(--hero);
-  padding: 84px var(--gap);
+  padding: var(--head) var(--gap) 84px;
 }
-canvas.reveal {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 6;
-}
-.hero-scene :is(.pitch, .base) {
-  z-index: 7;
+.hero-scene :is(h1, .pitch, .base) {
+  z-index: 8;
 }
 h1 {
-  display: grid;
-  gap: calc(var(--n) * 0.05);
-  direction: ltr;
-  font-size: var(--n);
-  font-family: var(--display);
-  font-weight: 700;
+  position: relative;
+  font: 700 var(--n)/0.78 var(--display);
   letter-spacing: -0.04em;
-  line-height: 0.75;
   white-space: nowrap;
   pointer-events: none;
 }
-[dir="rtl"] h1 span {
-  justify-self: end;
-  margin-right: 0.04em;
-}
-[dir="rtl"] h1 strong {
-  justify-self: start;
-}
 h1 > * {
-  animation: rise 1s .54s cubic-bezier(.32,0,.14,1) both;
-}
-h1 span {
-  justify-self: start;
-  margin-inline-start: -0.03em;
-}
-h1 strong {
-  position: relative;
-  z-index: 6;
-  justify-self: end;
-  margin-right: 0.01em;
-  animation-delay: .43s;
+  display: block;
+  font-weight: inherit;
+  margin-inline-start: -0.025em;
+  animation: rise 1s .43s cubic-bezier(.32,0,.14,1) both;
 }
 @keyframes rise {
   from {
@@ -566,11 +544,10 @@ h1 strong {
   }
 }
 .object {
-  --side: min(27vw, 44svh);
   position: absolute;
   z-index: 5;
-  /* The hanging cable is 85% across the photo. Put it over the end of the first name. */
-  left: calc(var(--gap) + 3.33 * var(--n) - 0.85 * var(--side));
+  /* From the edge, not 100vw, which would count a visible scrollbar. */
+  inset-inline-end: calc(var(--gap) + 22px - 0.147 * var(--side));
   top: calc(var(--hero) - 80px - 0.87 * var(--side));
   width: var(--side);
   pointer-events: none;
@@ -578,12 +555,7 @@ h1 strong {
 }
 /* At rest the photo is whole, so its cut ends have to meet the edge of the window. */
 :root:not(.story) .object {
-  left: auto;
-  right: 0;
-}
-[dir="rtl"]:not(.story) .object {
-  left: 0;
-  right: auto;
+  inset-inline-end: 0;
 }
 .object img {
   width: 100%;
@@ -597,42 +569,27 @@ h1 strong {
     transform: translate(23%, 18%) rotate(-24deg);
   }
 }
-[dir="rtl"] .object {
-  left: auto;
-  right: calc(var(--gap) + 3.05 * var(--n) - 0.85 * var(--side));
-}
 [dir="rtl"] .object img {
   scale: -1 1;
 }
-/* Two columns: the words, then the buttons level with their last line. */
 .pitch {
   position: relative;
   display: grid;
-  grid-template-columns: auto auto;
-  align-items: end;
-  justify-content: start;
-  column-gap: 2.5vw;
+  gap: 8px;
+  max-width: var(--free);
   margin-top: auto;
   animation: rise .92s .54s var(--ease) both;
 }
-.pitch p {
-  font-size: clamp(16px, 1.25vw, 24px);
-  line-height: 1.5;
-  color: var(--muted);
-  max-width: 19em;
+.pitch .line {
+  font: 700 clamp(24px, min(2.4vw, 4.6svh), 44px)/1.12 var(--display);
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
-.pitch .role {
-  grid-column: 1 / -1;
-  max-width: none;
-  color: var(--fg);
-  font-size: clamp(32px, 3.2vw, 60px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
+.pitch .proof {
+  color: var(--muted);
 }
 .pitch .buttons {
-  flex-wrap: nowrap;
+  margin-top: 12px;
 }
 .base {
   position: absolute;
@@ -1901,7 +1858,7 @@ footer h2 {
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  z-index: 8;
+  z-index: 7;
   display: none;
 }
 .story .link-line { display: block; }
@@ -1958,7 +1915,7 @@ footer h2 {
 }
 body > .object {
   position: fixed;
-  z-index: 8;
+  z-index: 7;
   transform-origin: 14.423% 79.808%;
 }
 body > .object img {
@@ -2058,18 +2015,11 @@ html:lang(ar) body,
   letter-spacing: -0.04em;
 }
 /* Fixed-width Arabic is hard to read. */
-[dir="rtl"] :is(.encapsulation-read, :is(.location, .face, .metrics, .when) [data-ar]:not(b)) {
+[dir="rtl"] :is(.proof, .encapsulation-read, :is(.location, .face, .metrics, .when) [data-ar]:not(b)) {
   font-family: Inter, var(--arabic);
 }
 [dir="rtl"] :is(h2, h3, .statement, .when b) {
   line-height: 1.35;
-}
-[dir="rtl"] .pitch p:not(.role) {
-  max-width: 15em;
-  line-height: 1.5;
-}
-[dir="rtl"] .pitch .role {
-  line-height: 1.25;
 }
 [dir="rtl"] :is(.stops h3, .when b) {
   line-height: 1;
@@ -2091,57 +2041,43 @@ html:lang(ar) body,
 }
 
 /* Small screens */
-/* Wide, short windows set the names on a diagonal: the words sit in the step it leaves. */
-@media (min-width: 1000px) and (min-aspect-ratio: 181/100) {
+/* Upright windows hang the cable down the end margin and curl it up beneath the name. */
+@media (max-width: 740px) and (min-height: 501px), (max-aspect-ratio: 1/1) {
   :root {
-    --n: min(19.4vw, (var(--hero) - 215px) / 1.67);
+    --free: calc(100vw - 2 * var(--gap));
+    --n: 23.4vw;
+    --side: min(87vw, (var(--hero) - var(--head) - 1.52 * var(--n) - 308px) / 0.78);
   }
-  .pitch {
-    position: absolute;
-    bottom: 84px;
-    inset-inline-start: var(--gap);
-    display: block;
-    width: 25vw;
-  }
-  .pitch .role {
-    margin-bottom: 8px;
-    font-size: 2.6vw;
-  }
-  .pitch .buttons {
-    flex-wrap: wrap;
-    margin-top: 20px;
+  .object {
+    top: calc(var(--head) + 8px + 1.52 * var(--n) - 0.09 * var(--side));
   }
 }
-/* Upright windows have the height to hang the cable between the name and the words. */
-@media (max-width: 740px), (max-aspect-ratio: 1/1) {
-  .object {
-    --side: min(92vw, (var(--hero) - var(--n) - 370px) / 0.87);
-    top: calc(84px + var(--n));
-    left: calc(50vw - var(--side) / 2);
+/* A phone on its side: name, words and cable stand next to each other. */
+@media (max-height: 500px) and (min-aspect-ratio: 3/2) {
+  :root {
+    --hero: max(100svh, 340px);
+    --head: 84px;
+    --n: min(10vw, (var(--hero) - var(--head) - 84px) / 1.52);
   }
-  [dir="rtl"] .object {
-    right: calc(50vw - var(--side) / 2);
+  .hero-scene {
+    flex-direction: row;
+    align-items: end;
+    gap: 32px;
   }
   .pitch {
-    display: block;
-    max-width: none;
-  }
-  .pitch p {
-    max-width: 34ch;
-    font-size: clamp(17px, 2.6vw, 20px);
-  }
-  .pitch .role {
-    max-width: none;
-    margin-bottom: 8px;
-    font-size: min(9.4vw, 60px);
+    max-width: calc(var(--free) - 3.05 * var(--n) - 32px);
   }
   .pitch .buttons {
-    margin-top: 20px;
+    gap: 8px;
+  }
+  .pitch .action {
+    padding-inline: 12px;
   }
 }
 @media (max-width: 740px) {
   :root {
     --gap: 5vw;
+    --head: 80px;
   }
   body {
     font-size: 16px;
@@ -2160,6 +2096,9 @@ html:lang(ar) body,
   }
   .buttons .action {
     padding-inline: min(16px, 3.6vw);
+  }
+  .pitch .buttons {
+    gap: 8px;
   }
   .about-scene,
   [dir="rtl"] .about-scene {
