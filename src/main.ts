@@ -176,7 +176,9 @@ const motion = get("#motion");
 const mouse = matchMedia("(hover:hover) and (pointer:fine)");
 const lang = get("#lang");
 const motionKey = "portfolio-motion";
-let paused = localStorage.getItem(motionKey) === "pause";
+// Someone whose system asks for less motion starts still, until they press play here.
+const motionChoice = localStorage.getItem(motionKey);
+let paused = motionChoice ? motionChoice === "pause" : calm.matches;
 const copy = [...document.querySelectorAll<HTMLElement>("[data-ar]")].map(
   (el) => ({ el, english: el.innerHTML }),
 );
