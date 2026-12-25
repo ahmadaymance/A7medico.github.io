@@ -1,7 +1,6 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { createStory } from "./story";
-import { topology } from "./network";
 import { createReveal } from "./reveal";
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -55,17 +54,15 @@ else addEventListener("load", advance, { once: true });
 
 const hero = get(".hero-scene");
 
-const canvas = get<HTMLCanvasElement>("canvas");
-const network = topology(canvas);
 const reveal = createReveal(hero);
 const clock = get("time");
-const time = new Intl.DateTimeFormat("en-US", {
-  timeZone: "Asia/Riyadh",
-  hour: "numeric",
-  minute: "2-digit",
-});
+let arabic = false;
 const updateClock = () => {
-  clock.textContent = time.format(new Date());
+  clock.textContent = new Date().toLocaleTimeString(arabic ? "ar-SA-u-nu-latn" : "en-US", {
+    timeZone: "Asia/Riyadh",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 };
 updateClock();
 setInterval(updateClock, 15000);
@@ -110,16 +107,6 @@ document.addEventListener("click", (event) => {
   // A wheel or touch gesture can interrupt the journey at any point.
   const approach = get(".sequence").getBoundingClientRect().top;
   const distance = section.getBoundingClientRect().top;
-  if (link.closest(".milestones")) {
-    // Pinned rows no longer report their original page position.
-    const origin = get("#experience").getBoundingClientRect().top + scrollY;
-    const clearance = get(".milestones").offsetHeight + 94;
-    smooth.scrollTo(origin + Math.max(0, section.offsetTop - clearance), {
-      duration: 0.8,
-      easing: (t) => 1 - (1 - t) ** 3,
-    });
-    return;
-  }
   if (link.hash === "#projects" && approach > 0 && distance > 0) {
     const split = approach / distance;
     const lead = Math.min(1.2, (approach / innerHeight) * 0.55);
@@ -150,10 +137,8 @@ document.addEventListener("keydown", (event) => {
 // Keep the language and motion settings independent.
 const motion = get("#motion");
 const mouse = matchMedia("(hover:hover) and (pointer:fine)");
-const cursor = get("#cursor");
 const lang = get("#lang");
 const motionKey = "portfolio-motion";
-let arabic = false;
 let paused = localStorage.getItem(motionKey) === "pause";
 const copy = [...document.querySelectorAll<HTMLElement>("[data-ar]")].map(
   (el) => ({ el, english: el.innerHTML }),
@@ -172,15 +157,15 @@ function language(ar: boolean) {
   arabic = ar;
   root.lang = ar ? "ar" : "en";
   root.dir = ar ? "rtl" : "ltr";
-  lang.setAttribute("aria-label", ar ? "EN — English" : "AR — العربية");
-  lang.textContent = ar ? "EN" : "AR";
+  lang.lang = ar ? "en" : "ar";
+  lang.textContent = ar ? "English" : "العربية";
   for (const { el, english } of copy) {
     if (ar) el.textContent = el.dataset.ar!;
     else el.innerHTML = english;
   }
-  story.refreshText();
+  updateClock();
+  story.layout();
   reveal.resize();
-  canvas.style.transform = ar ? "scaleX(-1)" : "none";
   motionLabel();
   paint();
 }
@@ -189,35 +174,7 @@ lang.onclick = () => {
   localStorage.setItem("portfolio-lang", root.lang);
 };
 
-const metricNodes = document.querySelectorAll<HTMLElement>("[data-number]");
-const terminal = get("code");
-const log = terminal.textContent!;
-
-let counterStart = 0;
-function count(now: number) {
-  const f = paused ? 1 : Math.min((now - counterStart) / 1250, 1);
-  metricNodes.forEach((el) => {
-    el.textContent = (Number(el.dataset.number) * (1 - (1 - f) ** 3)).toFixed(
-      1,
-    );
-  });
-  terminal.textContent = log.slice(0, Math.ceil(log.length * f));
-  if (f < 1) requestAnimationFrame(count);
-}
-const metricsObserver = new IntersectionObserver((entries) => {
-  if (entries.some((entry) => entry.isIntersecting)) {
-    metricsObserver.disconnect();
-    counterStart = performance.now();
-    requestAnimationFrame(count);
-  }
-});
-metricsObserver.observe(get(".metrics"));
-
-let x = 0,
-  y = 0,
-  targetX = 0,
-  targetY = 0,
-  t = 0,
+let t = 0,
   last = 0,
   frame = 0;
 let heroVisible = true;
@@ -233,7 +190,6 @@ function paint() {
   });
   const clearance = innerWidth <= 740 ? 52 * Math.sin(Math.PI * clamp(scrollY / (innerWidth * 1.2))) : 0;
   pitch.style.translate = `0 ${clearance - shift * 65}px`;
-  network.render(t, x, y);
 }
 function loop(now: number) {
   frame = 0;
@@ -241,9 +197,6 @@ function loop(now: number) {
   const step = Math.min((now - last) / 1000, 0.04);
   t += step;
   last = now;
-  x += (targetX - x) * 0.07;
-  y += (targetY - y) * 0.07;
-  paint();
   reveal.render(t, step);
   frame = requestAnimationFrame(loop);
 }
@@ -256,16 +209,15 @@ new IntersectionObserver(([entry]) => {
 }).observe(hero);
 document.addEventListener("visibilitychange", start);
 new ResizeObserver(() => {
-  network.resize();
   reveal.resize();
   paint();
-}).observe(canvas);
-matchMedia("(prefers-color-scheme:light)").onchange = paint;
+}).observe(hero);
 let scrolling = false;
 function scrollScene() {
   scrolling = false;
   root.classList.toggle("past", scrollY > 36);
   story.draw();
+  paint();
 }
 addEventListener(
   "scroll",
@@ -278,38 +230,6 @@ addEventListener(
   { passive: true },
 );
 
-document.addEventListener("pointermove", (e) => {
-  if (paused || !mouse.matches) return;
-  targetX = (e.clientX / innerWidth) * 2 - 1;
-  targetY = (e.clientY / innerHeight) * 2 - 1;
-  cursor.style.transform =
-    "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
-  cursor.style.opacity = (e.target as Element).closest("a,button")
-    ? "0"
-    : ".65";
-});
-document.documentElement.onpointerleave = () => {
-  cursor.style.opacity = "0";
-};
-const targets = document.querySelectorAll<HTMLElement>(".action,.shot");
-targets.forEach((el) => {
-  el.onpointermove = (e) => {
-    if (paused || !mouse.matches) return;
-    const box = el.getBoundingClientRect();
-    const a = (e.clientX - box.left) / box.width - 0.5;
-    const b = (e.clientY - box.top) / box.height - 0.5;
-    el.style.transform = el.classList.contains("shot")
-      ? "perspective(1200px) rotateX(" +
-        -b * 9 +
-        "deg) rotateY(" +
-        a * 10 +
-        "deg)"
-      : "translate(" + a * 14 + "px," + b * 14 + "px)";
-  };
-  el.onpointerleave = () => {
-    el.style.transform = "";
-  };
-});
 function setPaused(stop: boolean) {
   // Changing motion mode changes sticky track heights. Preserve the reading position.
   const landmarks = [
@@ -337,12 +257,8 @@ function setPaused(stop: boolean) {
     });
   }
   if (stop) {
-    targets.forEach((el) => {
-      el.style.transform = "";
-    });
-    cursor.style.opacity = "0";
     reveal.clear();
-    x = y = t = 0;
+    t = 0;
   }
   if (current) {
     const delta = current.getBoundingClientRect().top - previousTop;
@@ -350,7 +266,6 @@ function setPaused(stop: boolean) {
       window.scrollBy({ top: delta, behavior: "instant" });
   }
   motionLabel();
-  paint();
   scrollScene();
   start();
 }

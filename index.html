@@ -3,19 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>
-      Ahmad Ayman Ismail — Computer Engineer | Network &amp; Security |
-      Full-Stack Development
-    </title>
+    <title>Ahmad Ayman Ismail, computer engineer in Riyadh</title>
     <meta
       name="description"
-      content="Computer engineer in Riyadh focused on networking and network security. Explore Ahmad Ayman Ismail’s internship, IoTGuard, software projects and CV."
+      content="Computer engineer in Riyadh working on networks, network security and full-stack software. Three live projects, a network engineering internship and a CV."
     />
     <link rel="canonical" href="https://ahmad-portofolio-five.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta
       property="og:title"
-      content="Ahmad Ayman Ismail — Computer Engineer"
+      content="Ahmad Ayman Ismail, computer engineer"
     />
     <meta
       property="og:description"
@@ -64,46 +61,31 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-ar="انتقل إلى المحتوى">Skip to content</a>
     <div class="intro" aria-hidden="true">
       <svg viewBox="0 0 62 38" fill="currentColor">
         <path d="M0 36 21 2h12L12 36z"/>
         <path d="M18 36 35 8l10 28H34l-2-8-4 8z"/>
         <path d="M43 2h10l-3 25z"/>
-        <circle cx="55" cy="31" r="5" fill="var(--acid)"/>
+        <circle cx="55" cy="31" r="5" fill="var(--live)"/>
       </svg>
     </div>
     <div id="progress" aria-hidden="true"></div>
     <header>
-      <a class="logo" href="#home" aria-label="Ahmad Ayman Ismail — Home">
+      <a class="logo" href="#home" aria-label="Ahmad Ayman Ismail, home">
         <svg viewBox="0 0 62 38" aria-hidden="true">
           <path
             fill="currentColor"
             d="M0 36 21 2h12L12 36zm18 0 17-28 10 28H34l-2-8-4 8zM43 2h10l-3 25z"
           />
-          <circle cx="55" cy="31" r="5" fill="var(--acid)" />
+          <circle cx="55" cy="31" r="5" fill="var(--live)" />
         </svg>
       </a>
-      <div class="location">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <ellipse cx="12" cy="12" rx="4.6" ry="10" />
-          <path d="M2 12h20M4 6h16M4 18h16" /></svg
-        ><span data-ar="الرياض، السعودية">Riyadh, KSA</span
-        ><time id="clock"></time>
-      </div>
+      <div class="location"><span data-ar="الرياض">Riyadh</span> <time id="clock"></time></div>
       <div class="controls">
-        <button id="lang" aria-label="AR — العربية">AR</button>
-        <a class="action" href="#contact"
-          ><span data-ar="تواصل معي">Let's talk</span
-          ><span aria-hidden="true">↗</span></a
-        >
-        <button
-          id="menu"
-          aria-label="Menu"
-          aria-expanded="false"
-          aria-controls="nav"
-        >
+        <button id="lang" lang="ar">العربية</button>
+        <a class="action outline" href="#contact" data-ar="التواصل">Contact</a>
+        <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">
           <i></i><i></i>
         </button>
       </div>
@@ -120,14 +102,11 @@
         <a href="#work-2"><img src="/subnetlab.webp" loading="lazy" width="1280" height="820" alt="" /><span>SubnetLab</span></a>
         <a href="#work-3"><img src="/aureum.webp" loading="lazy" width="1280" height="820" alt="" /><span>Aureum</span></a>
       </div>
-      <button id="motion" aria-pressed="false">
-        <i></i><span data-ar="إيقاف الحركة">Pause motion</span>
-      </button>
+      <button id="motion" aria-pressed="false"><i></i><span>Pause motion</span></button>
     </nav>
     <main id="main">
       <div class="scene" id="home">
         <section class="sheet hero-scene">
-          <canvas aria-hidden="true"></canvas>
           <h1 aria-label="Ahmad Ayman Ismail">
             <span>Ahmad</span> <strong>Ismail</strong>
           </h1>
@@ -135,11 +114,7 @@
           <div class="object">
             <img
               src="/cable.webp"
-              srcset="
-                /cable-520.webp  520w,
-                /cable-820.webp  820w,
-                /cable.webp     1254w
-              "
+              srcset="/cable-520.webp 520w, /cable-820.webp 820w, /cable.webp 1254w"
               sizes="(max-width: 740px) min(88vw,46svh), min(48vw,76svh)"
               width="1254"
               height="1254"
@@ -148,284 +123,139 @@
             />
           </div>
           <div class="pitch">
-            <div class="status label">
-              <i></i><span data-ar="متاح للعمل">Open to work</span>
-            </div>
-            <p>
-              <strong data-ar="مهندس حاسوب">Computer Engineer</strong
-              ><span class="separator"> | </span
-              ><span data-ar="الشبكات والأمن">Network &amp; Security</span>
-              <em>|</em>
-              <span data-ar="تطوير البرمجيات المتكامل"
-                >Full-Stack Development</span
-              >
+            <p class="role" data-ar="مهندس حاسوب">Computer engineer</p>
+            <p data-ar="أعمل على الشبكات وحمايتها، وأطوّر برمجيات متكاملة.">
+              I work on networks and their security, and I build <span class="together">full-stack</span> software.
             </p>
             <div class="buttons">
-              <a class="action" href="#projects"
-                ><span data-ar="عرض المشاريع">View projects</span
-                ><span aria-hidden="true">↓</span></a
-              >
+              <a class="action" href="#projects" data-ar="عرض المشاريع">View projects</a>
               <a class="action outline" download href="AHMAD_ISMAIL_CV.pdf"
-                ><span data-ar="السيرة الذاتية">Download CV</span
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" /></svg
-              ></a>
+                ><span data-ar="تحميل السيرة الذاتية">Download CV</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 20h16" /></svg></a
+              >
             </div>
           </div>
-          <div class="base label">
-            <div>
-              <a href="https://github.com/ahmadaymance?tab=repositories"
-                >GitHub ↗</a
-              ><a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/"
-                >LinkedIn ↗</a
-              >
-            </div>
-            <a href="#about" class="scroll"
-              ><span data-ar="مرّر للاستكشاف">Scroll to explore</span> ↓</a
-            >
+          <div class="base">
+            <p class="status"><i></i><span data-ar="متاح للعمل">Open to work</span></p>
+            <a href="https://github.com/ahmadaymance?tab=repositories">GitHub</a>
+            <a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/">LinkedIn</a>
           </div>
         </section>
       </div>
       <div class="scene" id="about">
-        <div class="sheet about-scene">
-          <div class="ticker" aria-hidden="true">
-            <div>
-              <span
-                >Networking ✳ Network Security ✳ Full-Stack Development ✳
-                Machine Learning ✳ IT Support ✳ Cloud ✳ </span
-              ><span
-                >Networking ✳ Network Security ✳ Full-Stack Development ✳
-                Machine Learning ✳ IT Support ✳ Cloud ✳
-              </span>
-            </div>
-          </div>
-          <section class="block">
-            <h2 class="label" data-ar="٠١ / عني">01 / About</h2>
-            <p
-              class="statement reveal"
-              data-ar="أنا أحمد أيمن إسماعيل، مهندس حاسوب في الرياض. أهتم بكيفية انتقال البيانات عبر الشبكات وكيفية حمايتها."
-            >
-              I’m <b>Ahmad Ayman Ismail</b>, a computer engineer in Riyadh. I’m
-              interested in how data travels through a <b>network</b> and how to
-              keep it <b>secure.</b>
-            </p>
-            <div class="facts reveal">
-              <p
-                data-ar="أردني مقيم في الرياض، السعودية."
-              >
-                Jordanian, based in Riyadh, Saudi Arabia.
-              </p>
-              <a class="packet-link" href="#work-2">
-                <span data-ar="تتبّع حزمة في مختبر الشبكات">Trace a packet in SubnetLab</span> ↗
-                <svg viewBox="0 0 320 42" aria-hidden="true">
-                  <path d="M12 21H308"/>
-                  <path class="pulse" d="M12 21H308"/>
-                  <g transform="translate(1 10)"><rect width="22" height="15" rx="2"/><path d="M11 15v5m-6 0h12"/></g>
-                  <g transform="translate(149 11)"><circle cx="11" cy="10" r="11"/><path d="M4 7h13l-4-4m5 10H5l4 4"/></g>
-                  <g transform="translate(297 10)"><rect width="22" height="20" rx="2"/><path d="M0 10h22M4 5h5m-5 10h5"/></g>
-                </svg>
-              </a>
-            </div>
-          </section>
-        </div>
+        <section class="sheet about-scene">
+          <h2 class="sr" data-ar="عني">About</h2>
+          <p
+            class="statement"
+            data-ar="أنا أحمد أيمن إسماعيل، مهندس حاسوب أردني مقيم في الرياض. أهتم بكيفية انتقال البيانات عبر الشبكات وكيفية حمايتها."
+          >
+            I’m Ahmad Ayman Ismail, a Jordanian computer engineer in Riyadh. I’m
+            interested in how data travels through a network and how to keep it
+            secure.
+          </p>
+          <a class="packet-link" href="#work-2">
+            <span data-ar="تتبّع حزمة من PC1 إلى PC3 في SubnetLab">Trace a packet from PC1 to PC3 in SubnetLab</span>
+            <ol class="route" dir="ltr">
+              <li><b>PC1</b><span>192.168.10.11</span></li><li><b>SW1</b></li><li><b>R1</b><span>192.168.10.1</span></li><li><b>SW2</b></li><li><b>PC3</b><span>192.168.20.11</span></li>
+            </ol>
+          </a>
+        </section>
       </div>
       <div class="sequence" aria-hidden="true">
         <div class="pin">
-          <span class="display">Net<b>work</b></span>
+          <span class="display">Network</span>
           <div class="frames">
-            <img
-              src="/aureum.webp"
-              loading="lazy"
-              width="1280"
-              height="820"
-              alt=""
-            />
-            <img
-              src="/subnetlab.webp"
-              loading="lazy"
-              width="1280"
-              height="820"
-              alt=""
-            />
-            <img
-              src="/iotguard.webp"
-              loading="lazy"
-              width="1280"
-              height="820"
-              alt=""
-            />
+            <img src="/aureum.webp" decoding="async" fetchpriority="low" width="1280" height="820" alt="" />
+            <img src="/subnetlab.webp" decoding="async" fetchpriority="low" width="1280" height="820" alt="" />
+            <img src="/iotguard.webp" decoding="async" fetchpriority="low" width="1280" height="820" alt="" />
           </div>
-          <span class="display"><b>To</b> code</span>
+          <span class="display">to code</span>
         </div>
       </div>
       <section id="projects" aria-labelledby="work-title">
-        <h2 class="sr" id="work-title" data-ar="مشاريع مختارة">
-          Selected work
-        </h2>
         <div id="work-1" class="chapter-anchor"></div>
         <article class="project" aria-labelledby="project-1">
-          <div class="chapter-bar label">
-            <span data-ar="٠٢ / المشاريع">02 / Projects</span>
+          <div class="chapter-bar">
+            <h2 class="work-type" id="work-title" data-ar="ثلاثة مشاريع تعمل الآن">Three projects, all live</h2>
             <div class="chapter-links">
-              <span aria-current="step">01</span>
-              <a href="#work-2" aria-label="02 — SubnetLab">02</a>
-              <a href="#work-3" aria-label="03 — Aureum">03</a>
+              <a href="#work-1" aria-current="true">IoTGuard</a>
+              <a href="#work-2">SubnetLab</a>
+              <a href="#work-3">Aureum</a>
             </div>
           </div>
-          <p class="display work-type" data-ar="مشاريع مختارة">
-            <b>Selected</b> work
-          </p>
           <div class="project-body">
-            <a
-              class="shot"
-              href="https://iotguard-five.vercel.app/#features"
-              aria-haspopup="dialog" aria-label="Preview IoTGuard"
-            >
-              <img
-                loading="lazy"
-                width="1280"
-                height="820"
-                src="/iotguard.webp"
-                alt="IoTGuard edge security homepage with a blue traffic visualization"
-              />
-              <code aria-hidden="true"
-                >IoTGuard / Suricata → detection → SHAP</code
-              >
+            <a class="shot" href="https://iotguard-five.vercel.app/#features" aria-haspopup="dialog" aria-label="Preview IoTGuard">
+              <img loading="lazy" width="1280" height="820" src="/iotguard.webp" alt="IoTGuard edge security homepage with a blue traffic visualization" />
             </a>
             <div class="case">
-              <span class="label" data-ar="أمن الشبكات">Network security</span>
               <h3 id="project-1">IoTGuard</h3>
-              <p
-                data-ar="كيف يمكن لجهاز صغير كشف حركة المرور المشبوهة وتفسير التنبيه؟ جمعت بين Suricata ونماذج الكشف على Raspberry Pi واستخدمت SHAP لتفسير النتائج."
-              >
-                How can a small device flag suspicious traffic and explain the
-                alert? I paired Suricata with LightGBM and IsolationForest on
-                Raspberry Pi, then used SHAP to show which features influenced
-                each prediction.
+              <p class="kind" data-ar="أمن الشبكات، مشروع التخرج">Network security, senior project</p>
+              <p data-ar="نظام كشف تسلل يعمل على Raspberry Pi. يراقب Suricata حركة المرور، ويقيّمها LightGBM وIsolationForest، ويوضح SHAP العوامل التي أطلقت كل تنبيه.">
+                An intrusion detector that runs on a Raspberry Pi. Suricata watches the traffic, LightGBM and IsolationForest score it, and SHAP shows which features raised each alert.
               </p>
-              <div class="metrics" dir="ltr">
-                <div>
-                  <strong data-number="96.1">96.1</strong>%<small
-                    >ROC-AUC</small
-                  >
-                </div>
-                <div>
-                  <strong data-number="2.1">2.1</strong>M+<small
-                    >Network flows</small
-                  >
-                </div>
-              </div>
-              <p class="tools" dir="ltr">
-                Suricata · LightGBM · IsolationForest · SHAP · Raspberry Pi
-              </p>
+              <dl class="metrics" dir="ltr">
+                <div><dt>ROC-AUC</dt><dd>96.1%</dd></div>
+                <div><dt data-ar="تدفق شبكي">Network flows</dt><dd>2.1M+</dd></div>
+              </dl>
+              <p class="tools" dir="ltr">Suricata, LightGBM, IsolationForest, SHAP, Raspberry Pi</p>
               <div class="buttons">
-                <a
-                  class="action"
-                  href="https://iotguard-five.vercel.app/#features"
-                  ><span data-ar="الموقع">Live demo</span> ↗</a
-                ><a href="https://github.com/ahmadaymance/iotguard"
-                  ><span data-ar="المصدر">View code</span> ↗</a
-                >
+                <a class="action" href="https://iotguard-five.vercel.app/#features" data-ar="افتح الموقع">Open live site</a>
+                <a class="link" href="https://github.com/ahmadaymance/iotguard" data-ar="الشيفرة المصدرية">Source code</a>
               </div>
             </div>
           </div>
         </article>
         <div id="work-2" class="chapter-anchor"></div>
         <article class="project" aria-labelledby="project-2">
-          <div class="chapter-bar label">
-            <span data-ar="٠٢ / المشاريع">02 / Projects</span>
+          <div class="chapter-bar">
+            <span data-ar="المشاريع">Projects</span>
             <div class="chapter-links">
-              <a href="#work-1" aria-label="01 — IoTGuard">01</a>
-              <span aria-current="step">02</span>
-              <a href="#work-3" aria-label="03 — Aureum">03</a>
+              <a href="#work-1">IoTGuard</a>
+              <a href="#work-2" aria-current="true">SubnetLab</a>
+              <a href="#work-3">Aureum</a>
             </div>
           </div>
           <div class="project-body">
-            <a
-              class="shot"
-              href="https://unipathportal.vercel.app/#"
-              aria-haspopup="dialog" aria-label="Preview SubnetLab"
-            >
-              <img
-                loading="lazy"
-                width="1280"
-                height="820"
-                src="/subnetlab.webp"
-                alt="SubnetLab campus topology with a router, two switches and four PCs"
-              />
+            <a class="shot" href="https://unipathportal.vercel.app/#" aria-haspopup="dialog" aria-label="Preview SubnetLab">
+              <img loading="lazy" width="1280" height="820" src="/subnetlab.webp" alt="SubnetLab campus topology with a router, two switches and four PCs" />
             </a>
             <div class="case">
-              <span class="label" data-ar="محاكاة الشبكات"
-                >Network simulation</span
-              >
               <h3 id="project-2">SubnetLab</h3>
-              <p
-                data-ar="صمّمت مختبراً في المتصفح للتدرّب على إعداد الشبكات دون أجهزة فعلية. يمكنك ربط الأجهزة وتعديل عناوينها واختبار الاتصال ومراجعة جدول التوجيه."
-              >
-                I built a browser lab for practising network configuration
-                without physical equipment. Connect devices, change their IP
-                addresses and test connectivity against the routing table.
+              <p class="kind" data-ar="محاكاة الشبكات">Network simulation</p>
+              <p data-ar="مختبر شبكات لا يحتاج إلى أجهزة، بل إلى متصفح فقط. صِل الموجّهات والمحوّلات والحواسيب، واضبط عناوينها، واكتب أوامر شبيهة بأوامر Cisco، وشاهد حركة الحزم.">
+                A network lab that needs no equipment, only a browser. Connect routers, switches and PCs, set their addresses, type Cisco-style commands and watch the packets move.
               </p>
-
-              <p class="tools" dir="ltr">IPv4 · Subnetting · Routing</p>
+              <p class="tools" dir="ltr">IPv4, subnetting, VLANs, routing</p>
               <div class="buttons">
-                <a class="action" href="https://unipathportal.vercel.app/#"
-                  ><span data-ar="الموقع">Live demo</span> ↗</a
-                ><a href="https://github.com/ahmadaymance/SubnetLab"
-                  ><span data-ar="المصدر">View code</span> ↗</a
-                >
+                <a class="action" href="https://unipathportal.vercel.app/#" data-ar="افتح الموقع">Open live site</a>
+                <a class="link" href="https://github.com/ahmadaymance/SubnetLab" data-ar="الشيفرة المصدرية">Source code</a>
               </div>
             </div>
           </div>
         </article>
         <div id="work-3" class="chapter-anchor"></div>
         <article class="project" aria-labelledby="project-3">
-          <div class="chapter-bar label">
-            <span data-ar="٠٢ / المشاريع">02 / Projects</span>
+          <div class="chapter-bar">
+            <span data-ar="المشاريع">Projects</span>
             <div class="chapter-links">
-              <a href="#work-1" aria-label="01 — IoTGuard">01</a>
-              <a href="#work-2" aria-label="02 — SubnetLab">02</a>
-              <span aria-current="step">03</span>
+              <a href="#work-1">IoTGuard</a>
+              <a href="#work-2">SubnetLab</a>
+              <a href="#work-3" aria-current="true">Aureum</a>
             </div>
           </div>
           <div class="project-body">
-            <a
-              class="shot"
-              href="https://aureum-liart.vercel.app/#journal"
-              aria-haspopup="dialog" aria-label="Preview Aureum"
-            >
-              <img
-                loading="lazy"
-                width="1280"
-                height="820"
-                src="/aureum.webp"
-                alt="Aureum private art advisory with a gold and blue abstract painting"
-              />
+            <a class="shot" href="https://aureum-liart.vercel.app/#journal" aria-haspopup="dialog" aria-label="Preview Aureum">
+              <img loading="lazy" width="1280" height="820" src="/aureum.webp" alt="Aureum private art advisory with a gold and blue abstract painting" />
             </a>
             <div class="case">
-              <span class="label" data-ar="تطوير متكامل"
-                >Full-stack development</span
-              >
               <h3 id="project-3">Aureum</h3>
-              <p
-                data-ar="صمّمت تطبيقاً متكاملاً للفن يتيح للزائر تصفّح المجموعة والانتقال إلى غرفة عرض مخصّصة للأعمال."
-              >
-                An art catalogue needs to show both the collection and the
-                details of each work. I built a full-stack showcase with a
-                browsable collection and a dedicated viewing room.
+              <p class="kind" data-ar="تطوير متكامل">Full-stack development</p>
+              <p data-ar="كتالوج فني له خادم خاص. يتصفّح الزائر المجموعة، ويفتح كل عمل لقراءة تفاصيله، ويدخل غرفة عرض خاصة برمز مرور.">
+                An art catalogue with its own server. Visitors browse the collection, open a work to read its details, and enter a private viewing room with a passcode.
               </p>
-
-              <p class="tools" data-ar="تصفّح المجموعة · غرفة العرض">
-                Collection browser · Viewing room
-              </p>
+              <p class="tools" dir="ltr">Node.js, Express, REST API</p>
               <div class="buttons">
-                <a
-                  class="action"
-                  href="https://aureum-liart.vercel.app/#journal"
-                  ><span data-ar="الموقع">Live demo</span> ↗</a
-                ><a href="https://github.com/ahmadaymance/aureum"
-                  ><span data-ar="المصدر">View code</span> ↗</a
-                >
+                <a class="action" href="https://aureum-liart.vercel.app/#journal" data-ar="افتح الموقع">Open live site</a>
+                <a class="link" href="https://github.com/ahmadaymance/aureum" data-ar="الشيفرة المصدرية">Source code</a>
               </div>
             </div>
           </div>
@@ -433,24 +263,14 @@
       </section>
       <div class="scene" id="experience">
         <section class="sheet block">
-          <h2 class="label" data-ar="٠٣ / الخبرة والتعليم">
-            03 / Experience &amp; education
-          </h2>
-          <p class="chapter-type display" data-ar="مسيرتي"><b>My</b> journey</p>
-          <nav class="milestones" aria-label="Engineering milestones">
-            <a href="#internship"><b>2024</b> <span data-ar="التدريب العملي">Internship</span></a>
-            <a href="#degree"><b>2026</b> <span data-ar="التخرج">Graduation</span></a>
-            <a href="#training"><b>CCNA</b> <span data-ar="الدراسة">Studies</span></a>
-          </nav>
-          <div id="internship" class="row reveal">
-            <span data-ar="يناير – فبراير ٢٠٢٤">Jan – Feb 2024</span>
+          <h2 data-ar="الخبرة والتعليم">Experience and education</h2>
+          <div id="internship" class="row">
+            <p class="when"><b>2024</b><span data-ar="تدريب، يناير إلى فبراير">Internship, January to February</span></p>
             <div>
-              <h3 data-ar="متدرب هندسة شبكات">Network Engineering Intern</h3>
-              <b data-ar="شركة ابتكار للتقنية، الرياض"
-                >Ebttikar Technology Company, Riyadh</b
-              >
+              <h3 data-ar="متدرب هندسة شبكات">Network engineering intern</h3>
+              <p class="place" data-ar="شركة ابتكار للتقنية، الرياض">Ebttikar Technology Company, Riyadh</p>
               <p
-                data-ar="تعرّفت على البنية التحتية لمراكز البيانات وحلّلت حركة الشبكة باستخدام Wireshark وتدرّبت على Cisco IOS وقوائم التحكم بالوصول وSSH."
+                data-ar="تعرّفت على البنية التحتية لمراكز البيانات، وحلّلت حركة الشبكة باستخدام Wireshark، وتدرّبت على إعداد قوائم التحكم بالوصول وSSH في Cisco IOS."
               >
                 I worked with data-centre infrastructure, inspected traffic in
                 Wireshark and practised configuring access control lists and SSH
@@ -458,21 +278,20 @@
               </p>
             </div>
           </div>
-          <div id="degree" class="row reveal">
-            <span data-ar="تخرّجت في يناير ٢٠٢٦">Graduated Jan 2026</span>
+          <div id="degree" class="row">
+            <p class="when"><b>2026</b><span data-ar="شهادة جامعية، تخرّجت في يناير">Degree, graduated in January</span></p>
             <div>
-              <h3 data-ar="بكالوريوس هندسة الحاسوب">
-                BSc Computer Engineering
-              </h3>
-              <b data-ar="جامعة تيد">TED University</b>
+              <h3 data-ar="بكالوريوس هندسة الحاسوب">BSc Computer Engineering</h3>
+              <p class="place" data-ar="جامعة تيد، أنقرة">TED University, Ankara</p>
+              <p><a class="link" href="#work-1" data-ar="مشروع التخرج: IoTGuard">Senior project: IoTGuard</a></p>
             </div>
           </div>
-          <div id="training" class="row reveal">
-            <span data-ar="التدريب">Training</span>
+          <div id="training" class="row">
+            <p class="when"><b data-ar="التالي">Next</b><span data-ar="شهادة مهنية">Certification</span></p>
             <div>
-              <h3 data-ar="دراسة CCNA">CCNA studies</h3>
-              <p data-ar="أكملت الدراسة بالكامل ولم أتقدّم للامتحان بعد.">
-                Completed the full course of study. Exam pending.
+              <h3 data-ar="امتحان CCNA">CCNA exam</h3>
+              <p data-ar="أكملت الدراسة بالكامل، ولم أتقدّم للامتحان بعد.">
+                I’ve completed the full course of study. The exam is still to come.
               </p>
             </div>
           </div>
@@ -480,90 +299,70 @@
       </div>
       <div class="scene" id="skills">
         <section class="sheet block">
-          <h2 class="label" data-ar="٠٤ / المهارات">04 / Skills</h2>
-          <p class="chapter-type display" data-ar="مهاراتي">Skill <b>set</b></p>
+          <h2 data-ar="مهاراتي في أربعة أزواج">Skills, pair by pair</h2>
           <div class="collection">
-            <div class="instrument" aria-hidden="true"><svg viewBox="0 0 320 240" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M34 135 160 70l126 65M34 135l125 69 127-69" stroke-dasharray="4 6"/>
-<g class="signal"><path d="M65 142 160 91l95 51M160 90v90"/></g>
-<g id="switch"><path d="m103 67 57-30 57 30v20l-57 30-57-30Z" fill="#15252c"/><path d="m103 67 57 30 57-30M160 97v20"/><path class="signal" d="m113 80 36 19M173 99l32-17" stroke-width="6" stroke-dasharray="3 3"/></g>
-<use href="#switch" transform="translate(-43 93) scale(.65)"/><use href="#switch" transform="translate(155 93) scale(.65)"/><use href="#switch" transform="translate(56 140) scale(.65)"/></svg>
-<svg viewBox="0 0 320 240" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><g transform="translate(160 120)"><g class="orbit-lines"><circle r="101" stroke-dasharray="1 6" stroke-width="4"/><circle r="92" stroke-dasharray="70 22 24 18"/><path class="signal" d="M0-92a92 92 0 0 1 92 92" stroke-width="4"/></g>
-<path d="M0-71Q25-51 62-48C62 22 38 54 0 76Q-62 44-62-48Q-22-54 0-71Z" fill="#122430"/><path class="signal" d="M0-57 49-39Q45 34 0 60Q-45 34-49-39Z"/><path d="m-23-2 17 18 32-37" stroke-width="7"/></g></svg>
-<svg viewBox="0 0 320 240" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><g transform="translate(160 120)"><path d="M-108 0 0-56 108 0 0 56Z" transform="translate(0 46)" fill="#182638"/><path d="M-108 0 0-56 108 0 0 56Z" fill="#24374c"/><g class="signal"><path d="M-108 0 0-56 108 0 0 56Z" transform="translate(0 -46)" fill="#172624"/><path d="m-23-58-27 12 27 13m46-25 27 12-27 13M14-68l-28 44" stroke-width="5"/></g></g></svg>
-<svg viewBox="0 0 320 240" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><g transform="translate(160 120)"><rect x="-114" y="-78" width="228" height="156" rx="12" fill="#101924"/><path d="M-114-50h228M-92-64h4m10 0h4m10 0h4"/><path d="M-90-26H90M-90 0H90M-90 26H90M-90 52H90" stroke-dasharray="2 5"/><path class="signal" stroke-width="3" d="M-93 18h24l9-29 15 52 13-69 14 46H3l14-20 12 31 15-63 14 52h35"/><path class="scan" d="M-87-39V64" stroke-width="3"/></g></svg></div>
+            <div class="pairs" aria-hidden="true">
+              <div>
+                <img src="/pairs.webp" srcset="/pairs-1200.webp 1200w, /pairs.webp 2400w" sizes="(max-width: 899px) 680px, 1300px" width="2400" height="1200" loading="lazy" alt="" />
+                <svg viewBox="0 0 1200 600">
+                <path pathLength="1" d="M625 284C642 281 698 274 729 264C760 255 787 241 813 226C840 212 863 197 888 180C913 164 937 144 964 128C991 113 1019 97 1052 88C1085 79 1144 77 1162 75" />
+                <path pathLength="1" d="M625 283C642 282 698 280 729 277C760 274 787 272 813 268C840 263 863 256 888 251C913 245 937 239 964 236C991 232 1019 231 1052 229C1085 227 1144 226 1162 225" />
+                <path pathLength="1" d="M625 317C642 318 698 322 729 325C760 328 787 330 813 333C840 337 863 341 888 346C913 351 937 359 964 363C991 368 1019 371 1052 373C1085 375 1144 375 1162 375" />
+                <path pathLength="1" d="M625 316C642 319 698 323 729 332C760 341 787 356 813 372C840 387 863 409 888 426C913 443 937 460 964 474C991 488 1019 500 1052 509C1085 517 1144 522 1162 525" />
+                </svg>
+              </div>
+            </div>
             <div class="skill-index">
-            <a class="specimen" href="https://unipathportal.vercel.app/">
-
-              <h3 data-ar="الشبكات">Networking</h3>
-              <p
-                data-ar="البنية التحتية لمراكز البيانات · Cisco IOS · تحليل الحزم"
-              >
-                Data-centre infrastructure · Cisco IOS · Packet analysis
-              </p>
-              <small><span data-ar="تتبّع حزمة في مختبر الشبكات">Trace a packet in SubnetLab</span> ↗</small>
-            </a>
-            <a class="specimen" href="https://iotguard-five.vercel.app/#simulator">
-
-              <h3 data-ar="الأمن">Security</h3>
-              <p data-ar="قوائم التحكم بالوصول · SSH · كشف التسلل · Suricata">
-                ACLs · SSH · Intrusion detection · Suricata
-              </p>
-              <small><span data-ar="جرّب محاكي أمن الشبكات">Try the IoTGuard simulator</span> ↗</small>
-            </a>
-            <a class="specimen" href="https://aureum-liart.vercel.app/">
-
-              <h3 data-ar="البرمجيات">Software</h3>
-              <p
-                data-ar="Next.js · TypeScript · Tailwind CSS · LightGBM · IsolationForest"
-              >
-                Next.js · TypeScript · Tailwind CSS · LightGBM · IsolationForest
-              </p>
-              <small><span data-ar="استكشف أوريوم">Explore Aureum</span> ↗</small>
-            </a>
-            <a class="specimen" href="https://iotguard-five.vercel.app/#architecture">
-
-              <h3 data-ar="الأدوات">Tools</h3>
-              <p data-ar="Wireshark · SHAP · Raspberry Pi">
-                Wireshark · SHAP · Raspberry Pi
-              </p>
-              <small><span data-ar="استكشف بنية النظام">See the IoTGuard architecture</span> ↗</small>
-            </a>
-                      </div>
+              <a class="specimen pair-1" href="https://unipathportal.vercel.app/">
+                <h3 data-ar="الشبكات">Networking</h3>
+                <p data-ar="البنية التحتية لمراكز البيانات، Cisco IOS، تحليل الحزم">Data-centre infrastructure, Cisco IOS, packet analysis</p>
+                <small data-ar="ابنِ شبكة في SubnetLab">Build a network in SubnetLab</small>
+              </a>
+              <a class="specimen pair-2" href="https://iotguard-five.vercel.app/#simulator">
+                <h3 data-ar="الأمن">Security</h3>
+                <p data-ar="قوائم التحكم بالوصول، SSH، كشف التسلل، Suricata">ACLs, SSH, intrusion detection, Suricata</p>
+                <small data-ar="جرّب محاكي IoTGuard">Try the IoTGuard simulator</small>
+              </a>
+              <a class="specimen pair-3" href="https://aureum-liart.vercel.app/">
+                <h3 data-ar="البرمجيات">Software</h3>
+                <p data-ar="Next.js، TypeScript، Tailwind CSS، LightGBM، IsolationForest">Next.js, TypeScript, Tailwind CSS, LightGBM, IsolationForest</p>
+                <small data-ar="تصفّح Aureum">Browse Aureum</small>
+              </a>
+              <a class="specimen pair-4" href="https://iotguard-five.vercel.app/#architecture">
+                <h3 data-ar="الأدوات">Tools</h3>
+                <p data-ar="Wireshark، SHAP، Raspberry Pi">Wireshark, SHAP, Raspberry Pi</p>
+                <small data-ar="شاهد بنية IoTGuard">See how IoTGuard fits together</small>
+              </a>
+            </div>
           </div>
-          <p data-ar="تشمل اهتماماتي أيضاً الدعم التقني والحوسبة السحابية.">
+          <p class="also" data-ar="تشمل اهتماماتي أيضاً الدعم التقني والحوسبة السحابية.">
             I’m also interested in IT support and cloud infrastructure.
           </p>
         </section>
       </div>
       <footer id="contact" class="block">
         <div class="socket" aria-hidden="true"><i></i></div>
-        <h2 class="label" data-ar="٠٥ / التواصل">05 / Contact</h2>
-        <a
-          class="display reveal"
-          href="mailto:ahmedaymance@gmail.com"
-          data-ar="تواصل معي ↗"
-          ><b>Let’s</b> talk ↗</a
-        >
-        <div class="contact-invite">
-          <p data-ar="أقيم حالياً في الرياض، ومستعد للانتقال مع توفير كفالة عمل.">Based in Riyadh. Willing to relocate with sponsorship.</p>
-          <a href="AHMAD_ISMAIL_CV.pdf" download><span data-ar="تحميل السيرة الذاتية">Download CV</span> ↓</a>
+        <code class="syslog" aria-hidden="true">%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up</code>
+        <div class="invite">
+          <h2 data-ar="لنبق على اتصال">Link up</h2>
+          <a class="mail" href="mailto:ahmedaymance@gmail.com"><bdi>ahmedaymance@gmail.com</bdi></a>
         </div>
-        <div class="availability">
-          <h3 data-ar="الوظائف">Roles</h3>
-          <p data-ar="هندسة الشبكات، وأمن الشبكات، ومراكز العمليات الأمنية، والدعم التقني، وتطوير البرمجيات المتكامل.">
-            Network engineering, network security, SOC, IT support and full-stack software development.
+        <div class="terms">
+          <p data-ar="أقيم حالياً في الرياض، ومستعد للانتقال مع توفير كفالة عمل.">
+            Based in Riyadh. Willing to relocate with sponsorship.
+          </p>
+          <p data-ar="أبحث عن عمل في هندسة الشبكات، أو أمن الشبكات، أو مراكز العمليات الأمنية، أو الدعم التقني، أو تطوير البرمجيات المتكامل.">
+            Looking for roles in network engineering, network security, SOC, IT
+            support and <span class="together">full-stack</span> development.
           </p>
         </div>
         <div class="bottom">
-          <a href="mailto:ahmedaymance@gmail.com">ahmedaymance@gmail.com</a
-          ><a href="https://github.com/ahmadaymance?tab=repositories"
-            >GitHub ↗</a
-          ><a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/"
-            >LinkedIn ↗</a
-          ><a href="#home" data-ar="للأعلى ↑">Back to top ↑</a>
+          <a href="AHMAD_ISMAIL_CV.pdf" download><span data-ar="تحميل السيرة الذاتية">Download CV</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 20h16" /></svg></a>
+          <a href="https://github.com/ahmadaymance?tab=repositories">GitHub</a>
+          <a href="https://www.linkedin.com/in/ahmad-ismail-39b373201/">LinkedIn</a>
+          <a href="#home" data-ar="العودة إلى الأعلى">Back to top</a>
         </div>
       </footer>
     </main>
-    <div id="cursor" aria-hidden="true"></div>
   </body>
 </html>

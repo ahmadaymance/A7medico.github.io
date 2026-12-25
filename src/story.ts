@@ -122,7 +122,7 @@ function createPreview(shot: HTMLAnchorElement) {
     flight?.cancel();
     flight = panel.animate(back ? [large, small] : [small, large], {
       duration: back ? 280 : 380,
-      easing: "cubic-bezier(.22,.78,.22,1)",
+      easing: "cubic-bezier(.22,1,.36,1)",
     });
     return flight;
   }
@@ -158,7 +158,7 @@ function createPreview(shot: HTMLAnchorElement) {
     if (dialog.open) return;
     const ar = document.documentElement.lang === "ar";
     close.setAttribute("aria-label", ar ? "إغلاق" : "Close preview");
-    external.textContent = ar ? "فتح الموقع ↗" : "Open site ↗";
+    external.textContent = ar ? "افتح الموقع" : "Open live site";
     loading.textContent = ar ? "جارٍ تحميل الموقع" : "Loading live site";
     panel.setAttribute("aria-busy", "true");
     document.body.append(dialog);
@@ -183,7 +183,6 @@ function createPreview(shot: HTMLAnchorElement) {
 }
 
 export function createStory() {
-  const statement = el(".statement");
   const gallery = el(".sequence");
   const backdrop = el(".pin");
   const words = all(".pin .display");
@@ -194,7 +193,6 @@ export function createStory() {
   const workTitle = el(".work-type");
   const chapters = all(".project");
   const anchors = all(".chapter-anchor");
-  const details = all(".case");
   // Tab or Shift+Tab may return to a link covered by the next sticky chapter.
   chapters.forEach((chapter, i) => {
     chapter.addEventListener("focusin", (event) => {
@@ -220,34 +218,32 @@ export function createStory() {
   });
   const cable = createCable();
   const credits = el("#contact");
-  const ticker = el(".ticker div");
   const sheets = all(".sheet");
   const home = el(".hero-scene");
-  const contactLink = el("footer .display");
-  const titles = all(".chapter-type");
-  const invitation = all(".contact-invite > *");
-  const collection = el(".collection");
+  const route = el(".route");
+  const hops = all(".route li");
+  const packet = document.createElement("i");
+  packet.className = "packet";
+  route.append(packet);
   const specimens = all(".specimen");
-  const diagrams = all(".instrument svg");
-  let featured = 0;
-  let hovered = -1;
-  function showDiagram() {
-    const index = hovered < 0 ? featured : hovered;
-    diagrams.forEach((diagram, i) => {
-      diagram.classList.toggle("chosen", i === index);
-      specimens[i]!.classList.toggle("chosen", i === index);
-    });
+  const wires = document.querySelectorAll<SVGPathElement>(".pairs path");
+  let featured = -1;
+  // Light travels from the jacket to the skill being read, along its own pair.
+  function send(index: number) {
+    if (!enabled) return;
+    wires[index]!.animate(
+      [
+        { strokeDashoffset: 0.12, opacity: 1 },
+        { strokeDashoffset: -0.9, opacity: 1, offset: 0.92 },
+        { strokeDashoffset: -1, opacity: 0 },
+      ],
+      { duration: 700, easing: "cubic-bezier(.4,0,.4,1)" },
+    );
   }
   specimens.forEach((skill, i) => {
-    skill.onpointerenter = skill.onfocus = () => { hovered = i; showDiagram(); };
-    skill.onpointerleave = skill.onblur = () => { hovered = -1; showDiagram(); };
+    skill.onpointerenter = skill.onfocus = () => send(i);
   });
-  showDiagram();
-  const milestones = all(".milestones a");
   const historyRows = all("#experience .row");
-  new IntersectionObserver(([entry]) => {
-    collection.classList.toggle("visible", !!entry?.isIntersecting);
-  }).observe(collection);
   // Pinned elements report the current stick position in offsetTop. Measure
   // their descendants against the wrapper so resizing mid-scroll is stable.
   function naturalBox(node: HTMLElement) {
@@ -256,30 +252,9 @@ export function createStory() {
     if (sheet) rect.top += box(sheet.parentElement!).top - box(sheet).top;
     return rect;
   }
-  const content = all(
-    ".facts p, .row, .block h2, #skills .sheet > p:not(.chapter-type), .bottom",
-  );
-  let tokens: HTMLElement[] = [];
   let enabled = false;
   let scenes: ((scroll: number) => void)[] = [];
   const reset = new Set<HTMLElement>();
-
-  function split() {
-    // Keep inline emphasis, original whitespace and Arabic word shaping.
-    const walker = document.createTreeWalker(statement, NodeFilter.SHOW_TEXT);
-    const runs: Text[] = [];
-    while (walker.nextNode()) runs.push(walker.currentNode as Text);
-    for (const run of runs) {
-      const parts = run.data.split(/(\s+)/u).map((part) => {
-        if (!part.trim()) return part;
-        const span = document.createElement("span");
-        span.textContent = part;
-        return span;
-      });
-      run.replaceWith(...parts);
-    }
-    tokens = all(".statement span");
-  }
 
   function layout() {
     if (!enabled) return;
@@ -287,8 +262,6 @@ export function createStory() {
     const vh = window.innerHeight;
     const vw = document.documentElement.clientWidth;
     const rtl = document.dir === "rtl" ? -1 : 1;
-    const height = home.offsetHeight;
-    const start = naturalBox(statement);
     const stage = box(gallery);
     const pinHeight = backdrop.offsetHeight;
     const end = stage.top + stage.height - pinHeight;
@@ -335,40 +308,23 @@ export function createStory() {
         sheet.style.setProperty("--shade", String(0.52 * leave));
       });
     }
-    reset.add(statement);
-    reset.add(contactLink);
-    invitation.forEach((item) => reset.add(item));
-    reset.add(ticker);
     reset.add(credits);
     reset.add(destination);
     reset.add(workTitle);
-    track(0, start.top + start.height, (scroll) => {
-      const passage = clamp((scroll + vh - height) / (vh + 90));
-      ticker.style.translate = `${-passage * 22}vw 0`;
-      const approach = 1 - ease((scroll + vh - start.top) / (vh * 0.7));
-      statement.style.translate = rtl * approach * 19 + "vw 0";
-      statement.style.scale = String(1 - 0.13 * approach);
-      const read = clamp(
-        (scroll + vh * 0.91 - start.top) / (start.height + vh * 0.33),
-      );
-      tokens.forEach((token, i) => {
-        const f = ease((read * (tokens.length + 5) - i) / 6);
-        token.style.opacity = String(0.56 + 0.44 * f);
-      });
+    // The packet crosses SubnetLab's campus network as the page moves.
+    const path = naturalBox(route);
+    const upright = hops[0]!.offsetTop !== hops.at(-1)!.offsetTop;
+    const stops = hops.map((hop) => upright ? hop.offsetTop : hop.offsetLeft);
+    reset.add(route);
+    track(path.top - vh, path.top + vh, (scroll) => {
+      const f = ease((scroll - path.top + vh * 0.85) / (vh * 0.75));
+      const at = f * stops.at(-1)!;
+      route.style.setProperty("--at", at + "px");
+      hops.forEach((hop, i) => hop.classList.toggle("passed", at >= stops[i]! - 1));
     });
     track(foot.top - vh, pageHeight, (scroll) => {
-      const finish = ease((scroll + vh - foot.top) / Math.min(vh, last));
-      const remaining = 1 - finish;
-      invitation.forEach((item, index) => {
-        const reveal = ease((finish - index * 0.1) / 0.76);
-        item.style.translate = `0 ${(1 - reveal) * 48}px`;
-        item.style.opacity = String(reveal);
-      });
-      contactLink.style.translate =
-        rtl * (-25 * remaining) + "vw " + remaining * 7 + "svh";
-      contactLink.style.scale = String(1 - 0.27 * remaining);
-      contactLink.style.rotate = -6 * rtl * remaining + "deg";
-      credits.style.clipPath = `inset(0 ${(1 - finish) * 7}% 0 round ${(1 - finish) * 6}vw)`;
+      const remaining = 1 - ease((scroll + vh - foot.top) / Math.min(vh, last));
+      credits.style.clipPath = `inset(0 ${remaining * 7}% 0 round ${remaining * 6}vw)`;
     });
 
     // Hand the front preview to the live project link at exactly the same size and position.
@@ -381,7 +337,7 @@ export function createStory() {
       );
       const dock = ease(handoff / 0.89);
       workTitle.style.translate =
-        rtl * -32 * (1 - ease(handoff / 0.93)) + "vw 0";
+        rtl * -12 * (1 - ease(handoff / 0.93)) + "vw 0";
       const pinnedY = Math.min(end, Math.max(stage.top, scroll));
       const travel = arrival * fan;
       gallery.style.setProperty("--edge", String((1 - arrival) * 12) + "%");
@@ -406,7 +362,7 @@ export function createStory() {
           side * away * vw * 0.84;
         const ty = (1 - enter) * vh * 0.7 + dy * dock - away * vh * 0.24;
         const angle =
-          (1 - enter) * side * 32 + (2 - i) * side * 7 + side * away * 32;
+          (1 - enter) * side * 14 + (2 - i) * side * 5 + side * away * 14;
         const scale =
           0.38 +
           enter * 0.62 +
@@ -423,9 +379,7 @@ export function createStory() {
     // its last line has cleared the fold, then let the next one cover it.
     chapters.forEach((chapter, i) => {
       const shot = shots[i]!;
-      const image = shot.querySelector("img")!;
       const preview = previews[i]!;
-      const copy = [...details[i]!.children] as HTMLElement[];
       const start = origins[i]!;
       const next = origins[i + 1] ?? box(el("#experience")).top;
       const side = i % 2 === 0 ? -rtl : rtl;
@@ -433,132 +387,35 @@ export function createStory() {
       const exit = next;
       const stickyTop = Math.min(0, vh - height);
       chapter.style.setProperty("--hold", stickyTop + "px");
-      for (const item of [chapter, shot, image, preview.viewport, ...copy])
-        reset.add(item);
+      reset.add(chapter);
+      reset.add(shot);
       track(start - vh, exit, (scroll) => {
         const enter = i === 0 ? 0 : 1 - ease((scroll + vh - start) / vh);
         const leave = ease((scroll + vh - exit) / vh);
-        const release = i === chapters.length - 1 ? leave : 0;
         const depth = enter + leave;
         chapter.style.scale = String(1 - leave * 0.145);
         chapter.style.translate = "0 " + -leave * 7 + "svh";
         chapter.style.borderRadius = depth * 4 + "vw";
         chapter.style.setProperty("--shade", String(0.52 * leave));
-        shot.style.translate =
-          side * (enter * 32 - leave * 12 - release * 8) +
-          "vw " +
-          (enter * 8 - release * 7) +
-          "svh";
-        shot.style.rotate =
-          side * (enter * 13 - leave * 7 - release * 4) + "deg";
-        shot.style.scale = String(1 + enter * 0.23 - leave * 0.15);
-        image.style.transform =
-          "scale(" + (1 + enter * 0.2 + leave * 0.15 + release * 0.12) + ")";
-        preview.viewport.style.transform = image.style.transform;
+        shot.style.translate = side * enter * 9 + "vw 0";
         // Sticky chapters stay intersecting even when the next panel covers them.
         preview.sync(scroll > start - vh * 0.8 && scroll < exit - vh * 0.2);
-        copy.forEach((node, index) => {
-          const stagger = index * 0.045;
-          const arriving =
-            i === 0
-              ? 0
-              : 1 - ease(((scroll + vh - start) / vh - stagger) / 0.76);
-          const departing = leave + release * 0.45;
-          node.style.translate =
-            -side * (arriving * 22 + departing * 8) +
-            "vw " +
-            (arriving * 11 - departing * 5) +
-            "svh";
-          node.style.opacity = String(1 - arriving * 0.9);
-        });
       });
     });
 
     const dates = historyRows.map((row) => naturalBox(row).top);
-    const marker = Math.max(el(".milestones").offsetHeight + 115, vh * 0.41);
     track(dates[0]! - vh, dates.at(-1)!, (y) => {
-      const current = Math.max(0, dates.filter((top) => top <= y + marker).length - 1);
-      milestones.forEach((link, i) => {
-        if (i === current) link.setAttribute("aria-current", "step");
-        else link.removeAttribute("aria-current");
-        historyRows[i]!.classList.toggle("current", i === current);
-      });
+      const current = Math.max(0, dates.filter((top) => top <= y + vh * 0.5).length - 1);
+      historyRows.forEach((row, i) => row.classList.toggle("current", i === current));
     });
     const positions = specimens.map((link) => naturalBox(link).top);
     track(positions[0]! - vh, positions.at(-1)!, (y) => {
-      const next = Math.max(0, positions.filter((top) => top <= y + vh * 0.56).length - 1);
+      const next = positions.filter((top) => top <= y + vh * 0.56).length - 1;
       if (next !== featured) {
         featured = next;
-        showDiagram();
+        if (next >= 0) send(next);
       }
     });
-    specimens.forEach((link, i) => {
-      const from = positions[i]! - vh;
-      reset.add(link);
-      track(from, from + vh * 0.24, (y) => {
-        const rest = 1 - ease((y - from) / (vh * 0.24));
-        link.style.translate = `${rtl * rest * 7}vw 0`;
-        link.style.opacity = String(1 - rest);
-      });
-    });
-
-    // Trigger from layout positions: a wipe temporarily clips the visible bounds.
-    for (const title of [...titles, contactLink]) {
-      const rect = naturalBox(title);
-      track(rect.top - vh, rect.top + rect.height, (y) => {
-        title.classList.toggle("revealing", y > rect.top - vh && y < rect.top + rect.height);
-      });
-    }
-    // Leave the entrance to the text wipe, then drift apart on exit.
-    for (const [i, line] of titles.entries()) {
-      const rect = naturalBox(line);
-      const side = rtl * (i === 0 ? 1 : -1);
-      reset.add(line);
-      track(rect.top - vh, rect.top + rect.height, (scroll) => {
-        const out = ease(
-          (scroll - rect.top + rect.height * 0.2) / (rect.height + vh * 0.12),
-        );
-        line.style.translate = -side * out * 31 + "vw 0";
-        line.style.scale = String(1 - out * 0.1);
-      });
-    }
-    for (const node of content) {
-      const rect = naturalBox(node);
-      const heading = node.classList.contains("display");
-      const row = node.classList.contains("row");
-      if (row) {
-        track(
-          rect.top - vh * 0.65,
-          rect.top + rect.height - vh * 0.65,
-          (scroll) => {
-            const signal = clamp((scroll + vh * 0.65 - rect.top) / rect.height);
-            node.style.setProperty("--packet", signal * 100 + "%");
-            node.style.setProperty(
-              "--pulse",
-              String(Math.min(1, signal * 12, (1 - signal) * 12)),
-            );
-          },
-        );
-      }
-      const children = row ? ([...node.children] as HTMLElement[]) : [node];
-      const side = rtl;
-      children.forEach((child) => reset.add(child));
-      reset.add(node);
-      const available = Math.max(1, pageHeight - rect.top);
-      const duration = Math.min(vh * 0.29, available * 0.78);
-      track(rect.top - vh, rect.top - vh + duration, (scroll) => {
-        const distance = scroll + vh - rect.top;
-        const f = clamp(distance / duration);
-        if (row) node.style.setProperty("--stroke", String(ease(f)));
-        children.forEach((child, i) => {
-          const remaining =
-            1 - ease(f * (1 + (children.length - 1) * 0.24) - i * 0.24);
-          const dx = heading ? -side * 18 : row ? rtl * (i ? 6 : -6) : side * 3;
-          child.style.translate = `${dx * remaining}vw ${remaining * (heading ? 30 : 48)}px`;
-          child.style.opacity = String(1 - remaining * 0.9);
-        });
-      });
-    }
     draw();
   }
   function draw() {
@@ -566,18 +423,11 @@ export function createStory() {
     const scroll = window.scrollY;
     scenes.forEach((scene) => scene(scroll));
   }
-  function refreshText() {
-    tokens.forEach((token) => token.replaceWith(token.textContent!));
-    statement.normalize();
-    if (enabled) split();
-    layout();
-  }
   function enable(value: boolean) {
     enabled = value;
     cable.enable(value);
     document.documentElement.classList.toggle("story", value);
     if (!value) {
-      milestones.forEach((link) => link.removeAttribute("aria-current"));
       historyRows.forEach((row) => row.classList.remove("current"));
       previews.forEach((preview) => preview.sync(false));
       for (const node of reset) {
@@ -588,9 +438,7 @@ export function createStory() {
           "rotate",
           "scale",
           "clip-path",
-          "--stroke",
-          "--packet",
-          "--pulse",
+          "--at",
           "--hold",
           "--shade",
           "border-radius",
@@ -599,14 +447,14 @@ export function createStory() {
       }
       reset.clear();
       scenes = [];
+      hops.forEach((hop) => hop.classList.add("passed"));
     }
-    refreshText();
+    layout();
   }
   const observer = new ResizeObserver(layout);
   observer.observe(el("main"));
-  observer.observe(statement);
   [...chapters, ...sheets].forEach((panel) => observer.observe(panel));
   addEventListener("resize", layout);
   document.fonts.ready.then(layout);
-  return { draw, enable, refreshText, dropCable: cable.start };
+  return { draw, enable, layout, dropCable: cable.start };
 }
