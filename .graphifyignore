@@ -1,0 +1,10 @@
+# Config and assets add nodes to every answer and are quicker to open directly.
+*.json
+.github/
+eslint.config.js
+public/
+assets/
+dist/
+*.png
+# Imported by nothing.
+src/network.ts
