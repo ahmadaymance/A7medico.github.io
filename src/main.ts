@@ -2,6 +2,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { createStory } from "./story";
 import { topology } from "./network";
+import { createReveal } from "./reveal";
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -56,6 +57,7 @@ const hero = get(".hero-scene");
 
 const canvas = get<HTMLCanvasElement>("canvas");
 const network = topology(canvas);
+const reveal = createReveal(hero);
 const clock = get("time");
 const time = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Riyadh",
@@ -177,6 +179,7 @@ function language(ar: boolean) {
     else el.innerHTML = english;
   }
   story.refreshText();
+  reveal.resize();
   canvas.style.transform = ar ? "scaleX(-1)" : "none";
   motionLabel();
   paint();
@@ -235,11 +238,13 @@ function paint() {
 function loop(now: number) {
   frame = 0;
   if (!heroVisible || paused || document.hidden) return;
-  t += Math.min((now - last) / 1000, 0.04);
+  const step = Math.min((now - last) / 1000, 0.04);
+  t += step;
   last = now;
   x += (targetX - x) * 0.07;
   y += (targetY - y) * 0.07;
   paint();
+  reveal.render(t, step);
   frame = requestAnimationFrame(loop);
 }
 function start() {
@@ -252,6 +257,7 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener("visibilitychange", start);
 new ResizeObserver(() => {
   network.resize();
+  reveal.resize();
   paint();
 }).observe(canvas);
 matchMedia("(prefers-color-scheme:light)").onchange = paint;
@@ -335,6 +341,7 @@ function setPaused(stop: boolean) {
       el.style.transform = "";
     });
     cursor.style.opacity = "0";
+    reveal.clear();
     x = y = t = 0;
   }
   if (current) {

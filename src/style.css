@@ -221,7 +221,7 @@ time {
   background: var(--bg);
   animation: open 0.6s var(--ease);
 }
-#nav a {
+#nav > a {
   display: block;
   border-top: 1px solid var(--rule);
   font-size: clamp(36px, min(8vw, 11vh), 150px);
@@ -231,8 +231,9 @@ time {
     padding 0.4s,
     color 0.25s;
 }
-#nav a:hover {
+#nav > a:is(:hover, :focus-visible) {
   padding-inline-start: 4vw;
+  color: var(--accent);
 }
 .menu-open {
   overflow: hidden;
@@ -1707,17 +1708,15 @@ footer.block .display {
   padding-block: 12px;
   font-weight: 650;
 }
-.availability {
-  margin-block-start: -2vh;
-}
-.availability summary {
-  cursor: pointer;
-  padding-block: 10px;
-  width: fit-content;
+.availability h3 {
+  font: inherit;
+  font-weight: 650;
+  letter-spacing: inherit;
 }
 .availability p {
-  max-width: 70ch;
-  color: inherit;
+  max-width: 48ch;
+  font-size: clamp(17px, 1.35vw, 25px);
+  text-wrap: balance;
 }
 [dir="rtl"] footer.block .display {
   font-size: 10vw;
@@ -1732,7 +1731,7 @@ footer.block .display {
     Arial,
     sans-serif;
 }
-#nav a {
+#nav > a {
   font-size: clamp(34px, min(8vw, 9.7svh), 150px);
 }
 .base .scroll {
@@ -1847,6 +1846,11 @@ footer.block .display {
   background: #f4f3e9;
 }
 .story #experience.scene .sheet { padding-bottom: 39svh; }
+@media (min-width: 741px) {
+  .story #experience.scene .sheet { padding-bottom: 12svh; }
+  #experience .row { min-height: 29svh; align-content: start; }
+  #experience .row h3 { font-size: clamp(36px, 4.6vw, 98px); }
+}
 .milestones a {
   border-top: 1px solid #181a1466;
   padding: 14px 4%;
@@ -2189,3 +2193,51 @@ body > .object img {
   clip-path: circle(calc(var(--reach) * var(--charge, 0)) at var(--source));
 }
 .story #contact .socket { z-index: 3; }
+
+/* The liquid layer covers the name but stays under the introduction. */
+canvas.reveal { z-index: 1; }
+.hero-scene :is(.pitch, .base) { z-index: 2; }
+
+/* Projects are one step away from the open menu. */
+.nav-work { display: none; }
+@media (min-width: 900px) {
+  #nav > a { margin-inline-end: 34vw; }
+  #nav #motion { width: calc(100% - 34vw); }
+  .nav-work {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 12px;
+    position: absolute;
+    inset-block: 100px 30px;
+    inset-inline-end: var(--gap);
+    width: 29vw;
+  }
+  .nav-work a {
+    position: relative;
+    overflow: hidden;
+    min-height: 120px;
+    border-radius: 8px;
+    direction: ltr;
+  }
+  .nav-work img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: scale .6s var(--ease);
+  }
+  .nav-work span {
+    position: absolute;
+    inset: auto auto 0 0;
+    padding: 8px 16px;
+    border-start-end-radius: 8px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 17px;
+    transition: background .25s, color .25s;
+  }
+  .nav-work a:is(:hover, :focus-visible) img { scale: 1.05; }
+  .nav-work a:is(:hover, :focus-visible) span { background: var(--acid); color: #10110f; }
+}

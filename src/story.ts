@@ -152,7 +152,7 @@ function createPreview(shot: HTMLAnchorElement) {
     leavePreview();
   };
 
-  shot.addEventListener("click", (event) => {
+  function openPreview(event: MouseEvent) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (dialog.open) return;
@@ -174,7 +174,8 @@ function createPreview(shot: HTMLAnchorElement) {
       viewport.inert = false;
       frame.tabIndex = 0;
     };
-  });
+  }
+  shot.addEventListener("click", openPreview);
   function sync(visible: boolean) {
     if (visible) load();
   }
