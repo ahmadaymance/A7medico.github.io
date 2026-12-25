@@ -21,9 +21,11 @@
 @property --bg { syntax: "<color>"; inherits: true; initial-value: #10110f; }
 @property --fg { syntax: "<color>"; inherits: true; initial-value: #f1f2ea; }
 @property --muted { syntax: "<color>"; inherits: true; initial-value: #a9aca0; }
+/* Registered as a length so story.ts can read it in pixels. */
+@property --small-height { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
-/* The page is graded from night to day: moss, olive, sage, paper, then ink before the
-   lime. Every ground leans towards the green of the cable. Lime means live: it belongs
+/* The page is graded from night to day: moss, olive, sage, paper, then the four colours
+   of the twisted pairs before the lime. Every ground leans towards the green of the cable. Lime means live: it belongs
    to the cable and to whatever the cable is feeding. */
 :root {
   --live: #d1fc1c;
@@ -53,11 +55,34 @@
   --olive: #2f3620;
   --sage: #b9c294;
   --paper: #ebede4;
+  /* The footer before its light arrives. Difference with --flip then gives --live and
+     --ink, so these four change together. */
+  --unlit: #08030a;
+  --unlit-text: #edf938;
+  --flip: #d9ff26;
+  --pair-1: #0f2038;
+  --pair-2: #3a1c0d;
+  --pair-3: #0e2b1a;
+  --pair-4: #2c2318;
+  /* Inks of the moving traces, read by ground.ts, so always hex. The lines stay faint
+     enough for quiet text to keep 4.5:1 where it crosses them. */
+  --plate-on-dark: #f1f2ea08;
+  --plate-on-light: #15171208;
+  --trace-on-dark: #f1f2ea1a;
+  --trace-on-olive: #f1f2ea0a;
+  --trace-on-sage: #15171211;
+  --trace-on-paper: #15171220;
+  --pulse-on-sage: #435600;
+  --pulse-on-paper: #5f7a00;
+  --plate: var(--plate-on-dark);
+  --trace: var(--trace-on-dark);
+  --pulse: var(--live);
   --bg: var(--ink);
   --fg: #f1f2ea;
   --muted: #a9aca0;
   --rule: #f1f2ea24;
   --gap: 3vw;
+  --small-height: 100svh;
   /* The name fills the first screen, less room for the introduction beneath it.
      On the root because the cable is moved out of the hero while it travels. */
   --hero: max(100svh, 560px);
@@ -75,14 +100,29 @@
 :is([data-ground="olive"], html:not(.menu-open) header[data-on="olive"]) {
   --bg: var(--olive);
 }
-:is([data-ground="ink"], html:not(.menu-open) header[data-on="ink"]) {
-  --bg: var(--ink);
+:is([data-ground="pair-1"], html:not(.menu-open) header[data-on="pair-1"]) {
+  --bg: var(--pair-1);
 }
-:is([data-ground="moss"], [data-ground="olive"], [data-ground="ink"]),
-html:not(.menu-open) header:is([data-on="moss"], [data-on="olive"], [data-on="ink"]) {
+:is([data-ground="pair-2"], html:not(.menu-open) header[data-on="pair-2"]) {
+  --bg: var(--pair-2);
+}
+:is([data-ground="pair-3"], html:not(.menu-open) header[data-on="pair-3"]) {
+  --bg: var(--pair-3);
+}
+:is([data-ground="pair-4"], html:not(.menu-open) header[data-on="pair-4"]) {
+  --bg: var(--pair-4);
+}
+[data-ground]:not([data-ground="paper"], [data-ground="sage"], [data-ground="live"]),
+html:not(.menu-open) header[data-on]:not([data-on=""], [data-on="paper"], [data-on="sage"], [data-on="live"]) {
   --fg: var(--light);
   --muted: var(--soft-on-dark);
   --rule: var(--rule-on-dark);
+  --plate: var(--plate-on-dark);
+  --trace: var(--trace-on-dark);
+  --pulse: var(--live);
+}
+[data-ground="olive"] {
+  --trace: var(--trace-on-olive);
 }
 :is([data-ground="paper"], html:not(.menu-open) header[data-on="paper"]) {
   --bg: var(--paper);
@@ -97,6 +137,13 @@ html:not(.menu-open) header:is([data-on="moss"], [data-on="olive"], [data-on="in
 html:not(.menu-open) header:is([data-on="paper"], [data-on="sage"]) {
   --fg: var(--dark);
   --rule: var(--rule-on-light);
+  --plate: var(--plate-on-light);
+  --trace: var(--trace-on-paper);
+  --pulse: var(--pulse-on-paper);
+}
+[data-ground="sage"] {
+  --trace: var(--trace-on-sage);
+  --pulse: var(--pulse-on-sage);
 }
 @media (prefers-color-scheme: light) {
   :root {
@@ -105,6 +152,9 @@ html:not(.menu-open) header:is([data-on="paper"], [data-on="sage"]) {
     --fg: var(--dark);
     --muted: var(--soft-on-paper);
     --rule: var(--rule-on-light);
+    --plate: var(--plate-on-light);
+    --trace: var(--trace-on-paper);
+    --pulse: var(--pulse-on-paper);
   }
 }
 * {
@@ -644,10 +694,38 @@ h1 strong {
   mask-composite: intersect;
   pointer-events: none;
 }
+.traces canvas {
+  display: none;
+}
+/* ground.ts draws them instead: a window of moving traces that each section uncovers. */
+@media screen {
+  .traces.live {
+    background: none;
+    mask: none;
+    opacity: 1;
+  }
+  .traces.live canvas {
+    display: block;
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100lvh;
+  }
+  .across .traces.live {
+    inset-inline: 0;
+    translate: none;
+  }
+  /* Fainter still in the hero, where the name and the cable are the subject. */
+  .hero-scene .traces.live {
+    opacity: 0.5;
+  }
+}
+.hero-scene .traces {
+  opacity: 0.045;
+}
 
 /* About */
 .about-scene {
-  isolation: isolate;
   display: grid;
   grid-template-columns: 56fr 42fr;
   align-items: center;
@@ -1136,6 +1214,7 @@ h1 strong {
 }
 .across .traces {
   inset-inline: 0 -60vw;
+  translate: var(--slide, 0px);
 }
 .across .track {
   position: relative;
@@ -1318,6 +1397,13 @@ footer.block {
   background-color: var(--bg);
   color: var(--fg);
 }
+.sheet:not(.hero-scene) {
+  isolation: isolate;
+}
+/* The traces lie under everything here, so the ground is left to the page itself. */
+.sheet.hero-scene {
+  background: none;
+}
 /* A covered section holds still while the next one slides over it. */
 .story .cover {
   margin-block-end: -100svh;
@@ -1332,7 +1418,6 @@ footer.block {
   min-height: 100svh;
 }
 .story .cover > .sheet {
-  isolation: isolate;
   position: sticky;
   top: var(--hold, 0px);
 }
@@ -1414,12 +1499,30 @@ footer.block {
 [dir="rtl"] .pairs > div {
   transform: scaleX(-1);
 }
-.pairs img,
-.pairs svg {
+/* The pairs turn about the point where they leave the foil, which stays on top. */
+.pair {
   position: absolute;
   inset: 0;
+  transform-origin: 55.42% 50%;
+}
+.pair:nth-child(odd) {
+  z-index: 1;
+}
+.pairs svg {
   width: 100%;
-  height: 100%;
+}
+.pairs img {
+  position: absolute;
+  left: 53.333%;
+  top: 6.667%;
+  width: 44.167%;
+  height: auto;
+}
+.pairs .jacket {
+  z-index: 2;
+  left: 0;
+  top: 33.333%;
+  width: 57.5%;
 }
 .pairs path {
   stroke: var(--live);
@@ -1476,21 +1579,202 @@ footer.block {
   [dir="rtl"] .specimen {
     padding-inline: 0 32px;
   }
-  /* Off the picture, a short length of the pair marks its row. */
-  .specimen h3::before {
-    content: "";
-    display: inline-block;
-    width: 28px;
-    height: 8px;
-    margin-inline-end: 12px;
-    vertical-align: 0.2em;
-    border-radius: 2px;
-    background: repeating-linear-gradient(115deg, var(--pair) 0 7px, #f1f1ec 7px 11px);
+}
+/* Every skill in full on a page that scrolls normally: short windows, reduced motion, print. */
+.story #skills {
+  margin-block-end: 0;
+}
+.story #skills::after,
+.story #skills > .sheet::before {
+  content: none;
+}
+.story #skills > .sheet {
+  transition: background-color 0.6s var(--ease);
+  position: relative;
+  top: 0;
+  translate: none !important;
+}
+.story #skills:not(.fan) > .sheet {
+  border-radius: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #skills .wipe {
+    display: none;
   }
-  .pair-1 { --pair: #2f6fe0; }
-  .pair-2 { --pair: #f0701a; }
-  .pair-3 { --pair: #189a49; }
-  .pair-4 { --pair: #8a5432; }
+}
+/* With room to move, the section holds still and the skills take turns.
+   --a runs from 0, waiting, to 1, being read. --k is the size of a waiting name. */
+@media screen {
+  .story #skills.fan {
+    margin-block-end: -100svh;
+  }
+  .story #skills.fan::after,
+  .story #skills.fan > .sheet::before {
+    content: "";
+  }
+  .story #skills.fan::after {
+    height: 282svh;
+  }
+  .story #skills.fan > .sheet {
+    position: sticky;
+    height: 100svh;
+    padding-block: 0;
+  }
+  .fan {
+    --title: min(11.4vw, 88px);
+    --n: min(15.4vw, 104px);
+    --k: 0.44;
+    --lh: 1;
+    --list: max(43svh, 320px);
+    --foot: 60px;
+  }
+  #skills.fan h2 {
+    position: absolute;
+    top: 76px;
+    font-size: var(--title);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .fan h2 b {
+    display: inline;
+  }
+  .fan .collection {
+    display: block;
+    margin: 0;
+  }
+  .fan .pairs {
+    container-type: size;
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(84px + var(--title) * 1.1);
+    bottom: calc(var(--list) + var(--foot) + 12px);
+    width: calc(95vw - 12px);
+    height: auto;
+    margin: 0;
+    overflow: visible;
+  }
+  .fan .pairs > div {
+    /* Tall enough for the space, never so small that the cut end of the cable shows. */
+    --w: max(103.3cqw, min(255cqh, 168vw));
+    top: calc(50cqh - var(--w) / 4);
+    inset-inline-end: calc(var(--w) * -0.0317);
+    width: var(--w);
+    height: auto;
+  }
+  .fan .pair {
+    rotate: var(--r);
+    /* Dimmed, not faded: a see-through pair would show the one behind it. */
+    filter: brightness(calc(0.34 + 0.66 * var(--a)));
+    will-change: rotate, filter;
+  }
+  .fan .skill-index {
+    position: absolute;
+    inset-inline: var(--gap) calc(5vw + 24px);
+    bottom: var(--foot);
+    height: var(--list);
+  }
+  .fan .specimen,
+  [dir="rtl"] .fan .specimen {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    translate: 0 var(--y);
+  }
+  .fan .specimen h3 {
+    font-size: var(--n);
+    font-weight: 740;
+    line-height: var(--lh);
+    letter-spacing: -0.05em;
+    scale: calc(var(--k) + (1 - var(--k)) * var(--a));
+    transform-origin: 0 0;
+    transition: color 0.3s;
+  }
+  .fan .specimen.current h3 {
+    color: var(--live);
+  }
+  .fan .specimen :is(p, small) {
+    translate: 0 calc((var(--a) - 1) * (1 - var(--k)) * var(--n) * var(--lh));
+  }
+  .fan .specimen p {
+    margin-block: 4px 0;
+  }
+  .fan .specimen small {
+    display: inline-block;
+    line-height: 44px;
+    opacity: calc(var(--a) * 4 - 3);
+  }
+  .fan .also {
+    position: absolute;
+    bottom: 14px;
+    font-size: 14px;
+  }
+  [dir="rtl"] .fan {
+    --title: min(8.8vw, 80px);
+    --lh: 1.24;
+  }
+  [dir="rtl"] .fan .specimen h3 {
+    letter-spacing: 0;
+    transform-origin: 100% 0;
+  }
+}
+@media screen and (max-width: 740px) {
+  .fan .specimen p {
+    font-size: 15px;
+    opacity: calc(var(--a) * 3 - 2);
+  }
+}
+@media screen and (min-width: 741px) {
+  .fan {
+    --k: 0.38;
+    --n: 88px;
+    --list: 47svh;
+  }
+  #skills.fan h2 {
+    top: 86px;
+  }
+  .fan .pairs {
+    top: calc(94px + var(--title) * 1.1);
+  }
+}
+@media screen and (min-aspect-ratio: 1/1) {
+  .fan {
+    --title: min(7.2vw, 11.5svh);
+    --n: min(8.4vw, 13.5svh);
+    --list: calc(94svh - 86px - var(--title) * 1.3);
+    --foot: 6svh;
+  }
+  .fan .pairs {
+    top: auto;
+    bottom: calc(var(--foot) + var(--list) * 0.06);
+    width: 44.4vw;
+    height: var(--list);
+  }
+  .fan .pairs > div {
+    --w: max(103.3cqw, 200cqh);
+  }
+  .fan .skill-index {
+    inset-inline: 47.5vw calc(5vw + 24px);
+  }
+  .fan .specimen p {
+    font-size: clamp(17px, min(1.2vw, 2.2svh), 26px);
+  }
+  .fan .specimen small {
+    font-size: clamp(15px, min(1.05vw, 1.9svh), 23px);
+  }
+  .fan .also {
+    top: calc(86px + var(--title) * 0.25);
+    bottom: auto;
+    inset-inline-end: calc(5vw + 24px);
+    max-width: 26ch;
+    font-size: 17px;
+  }
+  [dir="rtl"] .fan {
+    --title: min(5.3vw, 8.6svh);
+    --n: min(8.4vw, 12.5svh);
+  }
 }
 
 /* Contact */
@@ -1550,8 +1834,48 @@ footer h2 {
   gap: 8px;
   min-height: 44px;
 }
-.bottom a:last-child {
+/* The way back up, in the shape of the pictures: one corner cut at 45 degrees. The shape
+   is a layer of its own so it cannot clip the focus ring. */
+.bottom .up {
+  position: relative;
+  isolation: isolate;
+  gap: 14px;
+  min-height: 56px;
   margin-inline-start: auto;
+  padding-inline: 20px 26px;
+  color: var(--live);
+  font-weight: 500;
+  text-decoration: none;
+}
+.up::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+}
+[dir="rtl"] .up::before {
+  scale: -1 1;
+}
+.up svg {
+  transition: translate 0.35s var(--ease);
+}
+.up:is(:hover, :focus-visible) svg {
+  translate: 0 -5px;
+}
+.up:focus-visible {
+  outline-color: var(--ink);
+}
+/* The layer of light over the footer inverts these with everything else. */
+.story #contact .up {
+  color: var(--unlit);
+}
+.story .up::before {
+  background: var(--unlit-text);
+}
+.story .up:focus-visible {
+  outline-color: var(--unlit-text);
 }
 /* What a Cisco console prints when a cable goes in. */
 .syslog {
@@ -1577,8 +1901,8 @@ footer h2 {
 }
 /* Invert the lettering at the wavefront without duplicating the links. */
 .story #contact {
-  background: #08030a;
-  color: #edf938;
+  background: var(--unlit);
+  color: var(--unlit-text);
 }
 .story #contact::before {
   content: "";
@@ -1587,7 +1911,7 @@ footer h2 {
   z-index: 2;
   pointer-events: none;
   mix-blend-mode: difference;
-  background: #d9ff26;
+  background: var(--flip);
   clip-path: circle(calc(var(--reach) * var(--charge, 0)) at var(--source));
 }
 .story #contact .socket {
@@ -1602,7 +1926,7 @@ footer h2 {
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  z-index: 5;
+  z-index: 8;
   display: none;
 }
 .story .link-line { display: block; }
@@ -1948,9 +2272,6 @@ html:lang(ar) body,
   }
   [dir="rtl"] .syslog {
     left: 3vw;
-  }
-  .bottom a:last-child {
-    margin-inline-start: 0;
   }
   .bottom {
     gap: 0 24px;

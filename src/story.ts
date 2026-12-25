@@ -281,10 +281,28 @@ export function createStory() {
   };
   const specimens = all(".specimen");
   const wires = document.querySelectorAll<SVGPathElement>(".pairs path");
+  const pairs = all(".pair");
+  const bundle = el(".pairs");
+  const index = el(".skill-index");
+  const skills = el("#skills");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const roomy = matchMedia(
+    "(min-width: 1180px) and (min-aspect-ratio: 1/1) and (min-height: 620px), (min-width: 900px) and (min-aspect-ratio: 1/1) and (min-height: 740px), (max-aspect-ratio: 5/6)",
+  );
+  const touch = matchMedia("(pointer: coarse)");
+  let fan = false;
+  let decided = "";
+  // Scroll shares again: a hold on each skill, and one equal crossing between them.
+  const holds = [42, 32, 24, 30];
+  const crossing = 18;
+  const length = holds.reduce((sum, hold) => sum + hold, crossing * 3);
+  // Tips of the pairs in the 1200px picture, measured from where they leave the foil.
+  const tipX = 497;
+  const tipY = [-225, -75, 75, 225];
   let featured = -1;
   // Light travels from the jacket to the skill being read, along its own pair.
   function send(index: number) {
-    if (!enabled) return;
+    if (!skills.classList.contains("fan")) return;
     wires[index]!.animate(
       [
         { strokeDashoffset: 0.12, opacity: 1 },
@@ -295,7 +313,7 @@ export function createStory() {
     );
   }
   specimens.forEach((skill, i) => {
-    skill.onpointerenter = skill.onfocus = () => send(i);
+    skill.onpointerenter = () => send(i);
   });
   const historyRows = all("#experience .row");
   // Pinned elements report the current stick position in offsetTop. Measure
@@ -312,6 +330,13 @@ export function createStory() {
     sheet.addEventListener("focusin", (event) => {
       const target = event.target as HTMLElement;
       if (!enabled || !target.matches(":focus-visible")) return;
+      const row = specimens.indexOf(target);
+      if (row >= 0 && skills.classList.contains("fan")) {
+        const top = box(skills).top;
+        const before = holds.slice(0, row).reduce((sum, hold) => sum + hold + crossing, holds[row]! / 2);
+        window.scrollTo({ top: top + (before / length) * (box(credits).top - innerHeight - top), behavior: "instant" });
+        return;
+      }
       const next = sheet.parentElement!.nextElementSibling!.getBoundingClientRect().top;
       if (target.getBoundingClientRect().bottom <= next) return;
       window.scrollTo({ top: naturalBox(target).top - innerHeight / 2, behavior: "instant" });
@@ -330,6 +355,18 @@ export function createStory() {
     // Desktop turns downward scrolling into sideways travel, one pixel for one pixel.
     const across = enabled && wide.matches;
     projects.classList.toggle("across", across);
+    // A phone's toolbar changes the height mid-scroll, and swapping layouts then would jump.
+    // The panel is one small viewport tall, so that is the height that has to be enough.
+    const small = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--small-height"));
+    const setting = [vw, enabled, calm.matches].join();
+    if (!touch.matches || setting !== decided)
+      fan = enabled && roomy.matches && (vw > small || small >= 640) && !calm.matches;
+    decided = setting;
+    skills.classList.toggle("fan", fan);
+    if (!fan) {
+      skills.dataset.ground = "pair-1";
+      featured = -1;
+    }
     const run = across ? strip.scrollWidth - vw : 0;
     projects.style.height = across ? run + vh + "px" : "";
     anchors.forEach((anchor, i) => {
@@ -342,7 +379,7 @@ export function createStory() {
     // Rotating or narrowing the window can leave the sideways gallery mid-slide.
     if (!across)
       for (const node of [strip, lines, ...details, ...shots])
-        for (const prop of ["transform", "translate", "scale"]) node.style.removeProperty(prop);
+        for (const prop of ["transform", "translate", "scale", "--slide"]) node.style.removeProperty(prop);
     scenes = [];
     const foot = box(credits);
     const pageHeight = document.documentElement.scrollHeight;
@@ -407,7 +444,7 @@ export function createStory() {
       if (!across) return;
       const x = clamp((scroll - start) / Math.max(1, run)) * run;
       strip.style.transform = `translate3d(${-rtl * x}px,0,0)`;
-      lines.style.transform = `translate3d(${-rtl * x * 0.18}px,0,0)`;
+      lines.style.setProperty("--slide", -rtl * x * 0.18 + "px");
       // Each site grows to full size as it comes in from the edge.
       shots.forEach((shot, i) => {
         shot.style.scale = String(0.8 + 0.2 * ease((x + vw - edges[i]!) / (vw * 0.8)));
@@ -452,14 +489,46 @@ export function createStory() {
       const current = Math.max(0, dates.filter((top) => top <= y + vh * 0.5).length - 1);
       historyRows.forEach((row, i) => row.classList.toggle("current", i === current));
     });
-    const positions = specimens.map((link) => naturalBox(link).top);
-    track(positions[0]! - vh, positions.at(-1)!, (y) => {
-      const next = positions.filter((top) => top <= y + vh * 0.56).length - 1;
-      if (next !== featured) {
+    if (fan) {
+      const top = box(skills).top;
+      const end = foot.top - vh;
+      const k = Number(getComputedStyle(index).getPropertyValue("--k"));
+      const name = specimens[0]!.querySelector("h3")!.offsetHeight;
+      // The gap keeps the focus ring off the next name.
+      const tall = Math.max(...specimens.map((skill) => skill.offsetHeight)) + small * 0.025;
+      const low = (index.offsetHeight - tall) / 3;
+      const scale = pairs[0]!.offsetWidth / 1200;
+      const drop = index.offsetTop - bundle.offsetTop - bundle.offsetHeight / 2;
+      // Above the list, the pairs open only as far as the room between it and the heading.
+      const room = Math.min(1, (bundle.offsetHeight * 0.42) / (tipY[3]! * scale));
+      track(top - vh, end, (scroll) => {
+        let left = ((scroll - top) / (end - top)) * length;
+        let stop = 0;
+        while (stop < 3 && left >= holds[stop]! + crossing) left -= holds[stop++]! + crossing;
+        const p = stop === 3 ? 3 : stop + ease((left - holds[stop]!) / crossing);
+        const open = 0.35 + 0.65 * ease((scroll - top) / vh / 0.8 + 1);
+        let y = 0;
+        specimens.forEach((skill, i) => {
+          const a = clamp(1 - Math.abs(p - i));
+          const rest = Math.atan2(tipY[i]!, tipX);
+          // Beside the list, each tip points at the middle of its own name.
+          const height = drop + y + (name * (k + (1 - k) * a)) / 2;
+          const reach = Math.hypot(tipX, tipY[i]!) * scale;
+          const aim = vw < small ? rest * room : Math.asin(Math.max(-1, Math.min(1, height / reach)));
+          skill.style.setProperty("--a", a.toFixed(4));
+          skill.style.setProperty("--y", y.toFixed(2) + "px");
+          pairs[i]!.style.setProperty("--a", a.toFixed(4));
+          pairs[i]!.style.setProperty("--r", (aim * open - rest).toFixed(5) + "rad");
+          y += low + (tall - low) * a;
+        });
+        const next = scroll < top - vh * 0.5 ? -1 : Math.round(p);
+        if (next === featured) return;
         featured = next;
+        specimens.forEach((skill, i) => skill.classList.toggle("current", i === next));
+        skills.dataset.ground = `pair-${Math.max(0, next) + 1}`;
         if (next >= 0) send(next);
-      }
-    });
+      });
+    }
     draw();
   }
   function draw() {
@@ -487,6 +556,7 @@ export function createStory() {
           "--p",
           "--q",
           "scale",
+          "--slide",
           "--hold",
           "--shade",
           "border-radius",
@@ -502,6 +572,7 @@ export function createStory() {
   observer.observe(el("main"));
   [strip, ...sheets].forEach((panel) => observer.observe(panel));
   addEventListener("resize", layout);
+  calm.addEventListener("change", layout);
   document.fonts.ready.then(layout);
-  return { draw, enable, layout, dropCable: cable.start };
+  return { draw, enable, layout, dropCable: cable.start, surge: cable.surge, eject: cable.eject };
 }

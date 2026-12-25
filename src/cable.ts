@@ -37,6 +37,32 @@ export function createCable() {
     }
     pulseFrame = requestAnimationFrame(advance);
   }
+  // The same light once more, from the socket up, without touching the charge.
+  function surge() {
+    if (!socket.classList.contains("connected") || position !== duration) return;
+    cancelAnimationFrame(pulseFrame);
+    const begun = performance.now();
+    function climb(now: number) {
+      pulse = 1 - clamp((now - begun) / transit);
+      repaint();
+      if (pulse > 0) pulseFrame = requestAnimationFrame(climb);
+    }
+    climb(begun);
+  }
+  // 1 holds the plug clear of the socket at any scroll position.
+  let loose = 0;
+  let popFrame = 0;
+  function eject(out: boolean) {
+    cancelAnimationFrame(popFrame);
+    const from = loose;
+    const begun = performance.now();
+    function pop(now: number) {
+      loose = from + (Number(out) - from) * ease((now - begun) / 260);
+      render(scrollY);
+      if (loose !== Number(out)) popFrame = requestAnimationFrame(pop);
+    }
+    pop(begun);
+  }
   const surface = document.createElement("canvas");
   surface.className = "link-line";
   surface.setAttribute("aria-hidden", "true");
@@ -64,8 +90,9 @@ export function createCable() {
   let render: (scroll: number) => void = () => {};
   let frame = 0;
   let elapsed = 2;
-  function start(delay: number) {
-    if (scrollY > 0 || !document.documentElement.classList.contains("story")) return;
+  function start(delay: number, riding = false) {
+    if ((scrollY > 0 && !riding) || !document.documentElement.classList.contains("story")) return;
+    cancelAnimationFrame(frame);
     const release = performance.now() + delay;
     function tick(now: number) {
       elapsed = Math.max(0, (now - release) / 1000);
@@ -78,7 +105,9 @@ export function createCable() {
     if (active) document.body.append(plug);
     else {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(popFrame);
       elapsed = 2;
+      loose = 0;
       anchor.after(plug);
       plug.removeAttribute("style");
       cancelAnimationFrame(pulseFrame);
@@ -121,7 +150,7 @@ export function createCable() {
     const pull = Math.min(height * .14, (height - startY) * .48, side * (mobile ? .11 : .22));
     render = (scroll: number) => {
       const approach = ease((scroll - travel + height * .35) / (height * .35));
-      const docking = ease((scroll - travel) / Math.max(1, Math.min(last - travel, height * .4)));
+      const docking = ease((scroll - travel) / Math.max(1, Math.min(last - travel, height * .4))) * (1 - loose);
       const drop = clamp((scroll - height * .43) / Math.max(1, travel - height * .43));
       const tension = ease(scroll / (span * .60));
       const pan = ease((scroll - span * .36) / (span * .58));
@@ -252,5 +281,5 @@ export function createCable() {
     };
     return render;
   }
-  return { measure, enable, start };
+  return { measure, enable, start, surge, eject };
 }

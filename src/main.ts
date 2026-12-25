@@ -2,6 +2,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { createStory } from "./story";
 import { createReveal } from "./reveal";
+import { createGround } from "./ground";
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -68,6 +69,7 @@ updateClock();
 setInterval(updateClock, 15000);
 
 const story = createStory();
+const ground = createGround();
 let smooth: Lenis | undefined;
 const nav = get("#nav");
 const menu = get("#menu");
@@ -81,6 +83,50 @@ function toggleMenu(open: boolean) {
   if (open) get("#nav a").focus({ preventScroll: true });
 }
 menu.onclick = () => toggleMenu(nav.hidden);
+// Back to the top: the plug comes out, the page rides up, and the hero's cable drops in again.
+const up = get<HTMLAnchorElement>(".up");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+up.onpointerenter = up.onfocus = () => story.surge();
+let riding = false;
+function ride(section: HTMLElement) {
+  if (riding) return;
+  const land = () => {
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+  };
+  if (calm.matches) {
+    smooth!.scrollTo(0, { immediate: true });
+    return land();
+  }
+  const inputs = ["wheel", "touchstart", "keydown"];
+  const stop = () => {
+    riding = false;
+    clearTimeout(departure);
+    inputs.forEach((name) => removeEventListener(name, interrupt, true));
+    story.eject(false);
+  };
+  // Lenis would add the wheel to the ride's destination, so hold it where it is first.
+  const interrupt = (event: Event) => {
+    // The key that started the ride may still be down.
+    if ((event as KeyboardEvent).repeat) return;
+    stop();
+    smooth?.scrollTo(scrollY, { immediate: true });
+  };
+  riding = true;
+  inputs.forEach((name) => addEventListener(name, interrupt, { capture: true, passive: true }));
+  story.eject(true);
+  const departure = setTimeout(() => {
+    story.dropCable(1400, true);
+    smooth?.scrollTo(0, {
+      duration: 1.6,
+      easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2),
+      onComplete: () => {
+        stop();
+        land();
+      },
+    });
+  }, 300);
+}
 document.addEventListener("click", (event) => {
   const link = (event.target as Element).closest("a");
   if (!link) return;
@@ -100,6 +146,7 @@ document.addEventListener("click", (event) => {
   if (!section) return;
   event.preventDefault();
   if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  if (link === up) return ride(section);
   // Pass focus to the destination without triggering a second native scroll.
   section.tabIndex = -1;
   section.focus({ preventScroll: true });
@@ -246,6 +293,7 @@ function setPaused(stop: boolean) {
   paused = stop;
   root.classList.toggle("paused", paused);
   story.enable(!stop);
+  ground.still(stop);
   if (stop) {
     smooth?.destroy();
     smooth = undefined;
