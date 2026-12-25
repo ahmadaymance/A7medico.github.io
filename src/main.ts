@@ -230,7 +230,10 @@ new ResizeObserver(() => {
   scrollScene();
   lens.layout();
 }).observe(hero);
-matchMedia("(prefers-color-scheme: light)").addEventListener("change", lens.layout);
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+  story.layout();
+  lens.layout();
+});
 // The header takes the ground of whichever section is passing beneath it.
 const header = get("header");
 const grounds = [...document.querySelectorAll<HTMLElement>("[data-ground]")];
@@ -240,7 +243,7 @@ function scrollScene() {
   const below = grounds.filter((node) => node.getBoundingClientRect().top <= 36).pop();
   root.classList.toggle("past", scrollY > 36);
   // The rail stands in for the cable between the hero and the last section.
-  const start = hero.offsetHeight;
+  const start = get("#home").offsetHeight;
   const end = scrollY + footer.getBoundingClientRect().top - innerHeight * 0.4;
   const read = (scrollY - start) / (end - start);
   root.classList.toggle("railed", read > 0 && read < 1);

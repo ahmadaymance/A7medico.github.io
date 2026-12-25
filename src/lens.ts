@@ -22,7 +22,12 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
   const fine = matchMedia("(hover:hover) and (pointer:fine)");
   const name = document.createElement("canvas");
 
+  // The hero can hold still while the page scrolls, so ask how far it has really moved.
+  const sunk = () => -hero.getBoundingClientRect().top;
+  const moved = () => heading.style.scale !== "";
+
   let on = false;
+  let stale = false;
   let frame = 0;
   let last = 0;
   let ratio = 1;
@@ -60,7 +65,7 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
         const box = range.getBoundingClientRect();
         const letter = text.textContent![i]!.toLowerCase();
         const x = box.left;
-        const middle = box.top + scrollY + box.height / 2;
+        const middle = box.top + sunk() + box.height / 2;
         const y = middle + (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
         draft.setTransform(1, 0, 0, 1, 0, 0);
         draft.globalCompositeOperation = "source-over";
@@ -86,6 +91,8 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
 
   function layout() {
     if (!on) return;
+    // The dive moves the words, so places taken now would be wrong.
+    stale = moved();
     ratio = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(hero.clientWidth * ratio);
     canvas.height = Math.round(hero.offsetHeight * ratio);
@@ -95,7 +102,7 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
     radius = Math.min(innerWidth * 0.2, innerHeight * 0.2, 210);
     const place = (node: Element | Range) => {
       const box = node.getBoundingClientRect();
-      return new DOMRect(box.x, box.y + scrollY, box.width, box.height);
+      return new DOMRect(box.x, box.y + sunk(), box.width, box.height);
     };
     safe = kept.map(place);
     const [first, second] = lines.map((line) => {
@@ -110,8 +117,8 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
     tour = [
       at(first!, 0.1),
       at(first!, 0.9),
-      ...(high ? [{ x: high[0], y: high[1] + scrollY }] : []),
-      ...(low ? [{ x: low.x + low.mirror * low.unit * 110, y: low.y - low.unit * 170 + scrollY }] : []),
+      ...(high ? [{ x: high[0], y: high[1] + sunk() }] : []),
+      ...(low ? [{ x: low.x + low.mirror * low.unit * 110, y: low.y - low.unit * 170 + sunk() }] : []),
       at(second!, 0.9),
       at(second!, 0.1),
     ];
@@ -193,7 +200,7 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
       const [bx, by] = spine[Math.min(spine.length - 1, i + 1)]!;
       const length = Math.hypot(bx - ax, by - ay) || 1;
       along += i ? Math.hypot(x - ax, y - ay) / unit : 0;
-      return { x, y: y + scrollY, nx: -(by - ay) / length, ny: (bx - ax) / length, along };
+      return { x, y: y + sunk(), nx: -(by - ay) / length, ny: (bx - ax) / length, along };
     }).filter((row) => row.x > box[0]! - reach && row.x < box[2]! + reach && row.y > box[1]! - reach && row.y < box[3]! + reach);
     if (rows.length < 2) return;
     ctx.lineCap = "round";
@@ -258,7 +265,7 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
 
   function connector({ plug }: Inside) {
     ctx.save();
-    ctx.translate(plug.x, plug.y + scrollY);
+    ctx.translate(plug.x, plug.y + sunk());
     ctx.scale(plug.mirror * plug.unit, plug.unit);
     ctx.rotate((plug.angle * Math.PI) / 180);
     ctx.translate(-75, -415);
@@ -297,6 +304,7 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
 
   function tick(now: number) {
     frame = 0;
+    if (stale && !moved()) layout();
     const step = Math.min(50, now - last);
     last = now;
     // Left alone it takes itself round the hero: once for a mouse, for good on a touch screen.
@@ -314,8 +322,9 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
       target = { x: a.x + (b.x - a.x) * eased, y: a.y + (b.y - a.y) * eased };
     }
     if (!chain.length || grown < 0.01) chain = Array.from({ length: LINKS }, () => ({ ...target }));
-    const want = held || touring ? 1 : 0;
-    grown += (want - grown) * (1 - Math.exp(-step / 130));
+    // Out of the way before the page moves on.
+    const want = (held || touring) && scrollY < 40 ? 1 : 0;
+    grown += (want - grown) * (1 - Math.exp(-step / (scrollY < 40 ? 130 : 45)));
     chain.forEach((point, i) => {
       const ahead = i ? chain[i - 1]! : target;
       const pull = 1 - Math.exp(-step / (i ? 26 : 60));
@@ -334,7 +343,7 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
 
   hero.addEventListener("pointermove", (event) => {
     held = true;
-    target = { x: event.clientX, y: event.clientY + scrollY };
+    target = { x: event.clientX, y: event.clientY + sunk() };
     wake();
   });
   const release = () => {

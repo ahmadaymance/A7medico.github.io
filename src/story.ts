@@ -1,6 +1,7 @@
 import { createCampus } from "./campus";
 import { createCable } from "./cable";
 import { mountEncapsulation } from "./encapsulation";
+import { createDive } from "./dive";
 // All scenes scrub in both directions against the same document scroll position.
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (n: number) => {
@@ -152,6 +153,7 @@ export function createStory() {
     if (Math.abs(scrollY - stop) > 1) window.scrollTo({ top: stop, behavior: "instant" });
   });
   const cable = createCable();
+  const dive = createDive();
   const credits = el("#contact");
   const sheets = all(".cover > .sheet");
   const statement = el(".statement");
@@ -306,6 +308,9 @@ export function createStory() {
   function layout() {
     figure?.relabel();
     split();
+    // Flying through a cable is the kind of movement that setting is there to prevent.
+    const diving = enabled && !calm.matches;
+    dive.enable(diving);
     const vh = window.innerHeight;
     const vw = document.documentElement.clientWidth;
     const rtl = document.dir === "rtl" ? -1 : 1;
@@ -349,8 +354,10 @@ export function createStory() {
       });
     }
 
-    const drawCable = cable.measure(vw, vh, foot.top, pageHeight);
+    const way = diving ? dive.measure(vw, vh) : undefined;
+    const drawCable = cable.measure(vw, vh, foot.top, pageHeight, way?.entered);
     track(0, pageHeight, drawCable);
+    if (way) track(0, way.end, way.render);
 
     // Only a change of ground gets a curve. It flattens as the panel arrives,
     // while the page underneath drifts up and dims.
@@ -371,7 +378,7 @@ export function createStory() {
 
     const sentence = naturalBox(statement);
     track(sentence.top - vh, sentence.top + sentence.height, (scroll) => {
-      const read = (scroll + vh * 0.72 - sentence.top) / (sentence.height + vh * 0.12);
+      const read = (scroll + vh * (diving ? 0.5 : 0.72) - sentence.top) / (sentence.height + vh * 0.12);
       spoken.forEach((word, i) => word.classList.toggle("lit", i < read * spoken.length));
     });
 
@@ -476,6 +483,7 @@ export function createStory() {
   function enable(value: boolean) {
     enabled = value;
     cable.enable(value);
+    if (!value) dive.enable(false);
     if (value) figure ??= mountEncapsulation(shells, (layer) => layers[layer][document.dir === "rtl" ? 1 : 0]!);
     else {
       figure?.destroy();

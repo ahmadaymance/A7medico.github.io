@@ -122,7 +122,7 @@ export function createCable() {
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
   const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
-  function measure(width: number, height: number, footer: number, page: number) {
+  function measure(width: number, height: number, footer: number, page: number, entered = 0) {
     const rtl = document.dir === "rtl";
     const side = plug.offsetWidth;
     const inset = rtl ? plug.offsetLeft : width - plug.offsetLeft - side;
@@ -152,8 +152,10 @@ export function createCable() {
     const span = Math.min(height, side * 1.65);
     // The hero takes its cable with it. Another drops in as the socket arrives.
     const arrival = travel - height * .4;
-    render = (scroll: number) => {
-      const docked = scroll >= arrival;
+    render = (page: number) => {
+      const docked = page >= arrival;
+      // While the camera goes into the plug, the cable itself hangs still.
+      const scroll = entered && !docked ? 0 : page;
       const approach = ease((scroll - arrival) / (height * .35));
       const docking = ease((scroll - travel) / Math.max(1, Math.min(last - travel, height * .4))) * (1 - loose);
       const tension = docked ? 1 : ease(scroll / (span * .60));
@@ -175,7 +177,7 @@ export function createCable() {
       const target = Math.min(height * .66, lip - 64 + docking * (64 + seatedDepth));
       const pulled = startY - lift + 300 * unit * (Math.cos(pivot) - Math.cos(rest));
       const y = docked ? target * approach - 40 * (1 - approach) : pulled - scroll;
-      const gone = !docked && y < -side * .12;
+      const gone = !docked && (y < -side * .12 || (entered > 0 && page >= entered));
       surface.style.visibility = plug.style.visibility = gone ? "hidden" : "";
       if (gone) {
         shown = undefined;
@@ -292,7 +294,7 @@ export function createCable() {
         }
       };
       repaint = () => {
-        if (scrollY === scroll) draw();
+        if (scrollY === page) draw();
         else render(scrollY);
       };
       connect(y >= lip + seatedDepth - 8 * unit && docking > .98);
