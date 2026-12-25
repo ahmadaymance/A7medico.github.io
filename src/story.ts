@@ -52,6 +52,7 @@ function createPreview(shot: HTMLAnchorElement) {
   panel.style.setProperty("--preview-poster", `url("${poster.src}")`);
   const loading = document.createElement("span");
   loading.className = "preview-loading";
+  loading.setAttribute("role", "status");
   panel.append(loading);
   dialog.append(toolbar, panel);
 
@@ -64,7 +65,7 @@ function createPreview(shot: HTMLAnchorElement) {
     site.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
     site.addEventListener("load", () => {
       site.classList.add("loaded");
-      panel.removeAttribute("aria-busy");
+      loading.textContent = "";
     });
     site.src = url.href;
     panel.append(site);
@@ -119,10 +120,10 @@ function createPreview(shot: HTMLAnchorElement) {
     const ar = document.documentElement.lang === "ar";
     close.setAttribute("aria-label", ar ? "إغلاق" : "Close preview");
     external.textContent = ar ? "افتح الموقع" : "Open live site";
-    loading.textContent = ar ? "جارٍ تحميل الموقع" : "Loading live site";
-    panel.setAttribute("aria-busy", "true");
     document.body.append(dialog);
     dialog.showModal();
+    // Screen readers announce a status only when it changes while on screen.
+    loading.textContent = ar ? "جارٍ تحميل الموقع" : "Loading live site";
     close.focus({ preventScroll: true });
     // Load after the transition so the site's first layout can't stall the first tap.
     transition(false).onfinish = load;
@@ -207,6 +208,17 @@ export function createStory() {
     if (sheet) rect.top += box(sheet.parentElement!).top - box(sheet).top;
     return rect;
   }
+  // Tabbing backwards can focus a link in a pinned panel that the next one covers.
+  // The browser thinks it is in view, so bring it out.
+  sheets.forEach((sheet) =>
+    sheet.addEventListener("focusin", (event) => {
+      const target = event.target as HTMLElement;
+      if (!enabled || !target.matches(":focus-visible")) return;
+      const next = sheet.parentElement!.nextElementSibling!.getBoundingClientRect().top;
+      if (target.getBoundingClientRect().bottom <= next) return;
+      window.scrollTo({ top: naturalBox(target).top - innerHeight / 2, behavior: "instant" });
+    }),
+  );
   let enabled = false;
   let scenes: ((scroll: number) => void)[] = [];
   const reset = new Set<HTMLElement>();
@@ -228,6 +240,10 @@ export function createStory() {
         : box(chapter).top - box(projects).top) + "px";
     });
     if (!enabled) return;
+    // Rotating or narrowing the window can leave the sideways gallery mid-slide.
+    if (!across)
+      for (const node of [strip, lines, ...details, ...all(".shot")])
+        for (const prop of ["transform", "translate", "scale"]) node.style.removeProperty(prop);
     scenes = [];
     const foot = box(credits);
     const pageHeight = document.documentElement.scrollHeight;

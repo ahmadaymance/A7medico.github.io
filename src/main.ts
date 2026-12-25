@@ -124,6 +124,16 @@ let paused = localStorage.getItem(motionKey) === "pause";
 const copy = [...document.querySelectorAll<HTMLElement>("[data-ar]")].map(
   (el) => ({ el, english: el.innerHTML }),
 );
+// Names and image descriptions are read aloud, so they follow the language too.
+const spokenCopy = (["aria-label", "alt"] as const).flatMap((name) => {
+  const source = name === "alt" ? "data-ar-alt" : "data-ar-label";
+  return [...document.querySelectorAll(`[${source}]`)].map((el) => ({
+    el,
+    name,
+    english: el.getAttribute(name)!,
+    arabic: el.getAttribute(source)!,
+  }));
+});
 function motionLabel() {
   motion.setAttribute("aria-pressed", String(paused));
   get("#motion span").textContent = arabic
@@ -144,6 +154,7 @@ function language(ar: boolean) {
     if (ar) el.textContent = el.dataset.ar!;
     else el.innerHTML = english;
   }
+  for (const text of spokenCopy) text.el.setAttribute(text.name, ar ? text.arabic : text.english);
   updateClock();
   story.layout();
   reveal.resize();
@@ -225,7 +236,15 @@ function setPaused(stop: boolean) {
   const current = landmarks
     .filter((node) => node.getBoundingClientRect().top <= innerHeight * 0.35)
     .pop();
+  // The same section can be five screens tall in one mode and one in the other, so
+  // keep the share of it already read. A chapter's own anchor has no height.
+  const size = () => {
+    if (!current?.matches(".chapter-anchor")) return current?.offsetHeight ?? 0;
+    const chapter = document.querySelectorAll<HTMLElement>(".project")[Number(current.id.slice(-1)) - 1]!;
+    return get("#projects").classList.contains("across") ? chapter.offsetWidth : chapter.offsetHeight;
+  };
   const previousTop = current?.getBoundingClientRect().top ?? 0;
+  const previousSize = size();
   paused = stop;
   root.classList.toggle("paused", paused);
   story.enable(!stop);
@@ -248,7 +267,15 @@ function setPaused(stop: boolean) {
     t = 0;
   }
   if (current) {
-    const delta = current.getBoundingClientRect().top - previousTop;
+    // A section taller than the window is read by the time its lower edge arrives.
+    const travel = previousSize - innerHeight;
+    let target = previousTop;
+    if (previousTop < 0 && travel > 0)
+      target =
+        Math.max(-1, previousTop / travel) * Math.max(0, size() - innerHeight) +
+        Math.min(0, previousTop + travel);
+    else if (previousTop < 0 && previousSize) target = (previousTop / previousSize) * size();
+    const delta = current.getBoundingClientRect().top - target;
     if (Math.abs(delta) > 1)
       window.scrollBy({ top: delta, behavior: "instant" });
   }
