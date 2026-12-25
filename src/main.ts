@@ -5,54 +5,10 @@ import { createGround } from "./ground";
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
-const progressBar = get("#progress");
 const root = document.documentElement;
-const intro = get(".intro");
-const startTime = performance.now();
-const dismiss = () => {
-  root.classList.remove("opening", "landing");
-  intro.remove();
-};
-function landLogo() {
-  if (!root.classList.contains("opening") || root.classList.contains("landing")) return;
-  const mark = get(".intro svg");
-  const from = mark.getBoundingClientRect();
-  const to = get(".logo svg").getBoundingClientRect();
-  const dx = to.left + to.width / 2 - from.left - from.width / 2;
-  const dy = to.top + to.height / 2 - from.top - from.height / 2;
-  const dot = get(".logo circle").getBoundingClientRect();
-  intro.style.setProperty("--dot-x", dot.left + dot.width / 2 + "px");
-  intro.style.setProperty("--dot-y", dot.top + dot.height / 2 + "px");
-  intro.style.setProperty("--dot-radius", dot.width / 2 + "px");
-  const duration = 1220;
-  intro.style.setProperty("--merge-time", duration + "ms");
-  root.classList.add("landing");
-  story.dropCable(duration * .32);
-  mark.animate([
-    { transform: "none" },
-    { transform: `translate3d(${dx}px,${dy}px,0) scale(${to.width / from.width})` },
-  ], { duration, easing: "cubic-bezier(.56,0,.2,1)", fill: "forwards" }).onfinish = dismiss;
-}
-if (root.classList.contains("opening")) {
-  setTimeout(landLogo, 1450);
-  for (const event of ["pointerdown", "keydown", "wheel", "scroll"]) {
-    addEventListener(event, dismiss, { once: true, passive: true });
-  }
-} else dismiss();
-let ready = 1;
-const advance = () => {
-  progressBar.style.transform = "scaleX(" + ++ready / 4 + ")";
-  if (ready === 4) {
-    progressBar.classList.add("complete");
-    setTimeout(landLogo, Math.max(0, 760 - (performance.now() - startTime)));
-  }
-};
-document.fonts.ready.then(advance);
-get<HTMLImageElement>(".object img").decode().then(advance, advance);
-if (document.readyState === "complete") advance();
-else addEventListener("load", advance, { once: true });
 
 const hero = get(".hero-scene");
+const footer = get("footer");
 const clock = get("time");
 let arabic = false;
 const updateClock = () => {
@@ -218,6 +174,12 @@ function scrollScene() {
   scrolling = false;
   const below = grounds.filter((node) => node.getBoundingClientRect().top <= 36).pop();
   root.classList.toggle("past", scrollY > 36);
+  // The rail stands in for the cable between the hero and the last section.
+  const start = hero.offsetHeight;
+  const end = scrollY + footer.getBoundingClientRect().top - innerHeight * 0.4;
+  const read = (scrollY - start) / (end - start);
+  root.classList.toggle("railed", read > 0 && read < 1);
+  header.style.setProperty("--read", String(Math.max(0, Math.min(1, read))));
   story.draw();
   // After draw, which decides the ground of the gallery at this position.
   header.dataset.on = below?.dataset.ground ?? "";
@@ -298,3 +260,5 @@ if (localStorage.getItem("portfolio-lang") === "ar") language(true);
 const arrival = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
 if (location.hash && arrival?.type === "navigate")
   document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+if (!calm.matches)
+  get<HTMLImageElement>(".object img").decode().then(() => story.dropCable(0), () => {});

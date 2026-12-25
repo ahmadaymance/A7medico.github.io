@@ -531,17 +531,6 @@ h1 > * {
   display: block;
   font-weight: inherit;
   margin-inline-start: -0.025em;
-  animation: rise 1s .43s cubic-bezier(.32,0,.14,1) both;
-}
-@keyframes rise {
-  from {
-    transform: translateY(55px);
-    clip-path: inset(0 0 100%);
-  }
-  to {
-    transform: none;
-    clip-path: inset(-20%);
-  }
 }
 .object {
   position: absolute;
@@ -561,12 +550,11 @@ h1 > * {
   width: 100%;
   height: auto;
   display: block;
-  animation: enter 1.12s var(--ease) both;
 }
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translate(23%, 18%) rotate(-24deg);
+/* The script moves the cable before dropping it in, so wait rather than show it twice. */
+@media (scripting: enabled) {
+  :root:not(.story, .paused) .object {
+    visibility: hidden;
   }
 }
 [dir="rtl"] .object img {
@@ -578,7 +566,6 @@ h1 > * {
   gap: 8px;
   max-width: var(--free);
   margin-top: auto;
-  animation: rise .92s .54s var(--ease) both;
 }
 .pitch .line {
   font: 700 clamp(24px, min(2.4vw, 4.6svh), 44px)/1.12 var(--display);
@@ -765,7 +752,6 @@ h1 > * {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 32px;
-  margin-inline-end: 5vw;
 }
 .brief h2 {
   font-size: clamp(24px, 2.4vw, 40px);
@@ -904,7 +890,6 @@ h1 > * {
   flex-wrap: wrap;
   gap: 8px min(5vw, 64px);
   padding-top: 18px;
-  margin-inline-end: 5vw;
   border-top: 1px solid var(--rule);
 }
 .cell {
@@ -1363,7 +1348,6 @@ footer.block {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
   align-items: baseline;
-  margin-inline-end: 5vw;
   padding-block: clamp(28px, 4.5svh, 56px);
   border-top: 1px solid var(--rule);
   scroll-margin-top: 120px;
@@ -1919,84 +1903,34 @@ body > .object {
   transform-origin: 14.423% 79.808%;
 }
 body > .object img {
-  animation: none;
   clip-path: polygon(0 38%, 28% 31%, 40% 25%, 54% 32.5%, 36% 66%, 32% 92%, 0 92%);
 }
 [dir="rtl"] body > .object {
   transform-origin: 85.577% 79.808%;
 }
 
-/* Progress and intro */
+/* How far down the page, from the hero's cable to the one that plugs in. */
 #progress {
-  position: fixed;
-  z-index: 20;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--live);
-  transform-origin: left;
-  transform: scaleX(0.25);
-  transition: transform 0.35s var(--ease), opacity 0.2s 0.45s;
-}
-#progress.complete {
+  position: absolute;
+  top: 100%;
+  inset-inline-end: calc(var(--gap) / 2);
+  width: 1px;
+  height: calc(100svh - 100%);
+  background: var(--rule);
   opacity: 0;
-}
-/* Assemble the three strokes, then deliver the mark to the header. */
-.intro { display: none; }
-.opening .intro {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #10110f;
-  z-index: 40;
+  transition: opacity 0.35s;
   pointer-events: none;
 }
-.intro::before {
+#progress::after {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--live);
+  transform-origin: top;
+  transform: scaleY(var(--read, 0));
 }
-.intro svg {
-  position: relative;
-  fill: currentColor;
-  stroke: none;
-  width: clamp(116px, 16vw, 232px);
-  overflow: visible;
-}
-.intro path {
-  animation: assemble .49s var(--ease) both;
-}
-.intro path:nth-child(2) { animation-delay: .09s; }
-.intro path:nth-child(3) { animation-delay: .18s; }
-.intro circle {
-  fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: connect-dot .32s .4s both;
-}
-.opening .logo svg { opacity: 0; }
-.opening:not(.landing) :is(h1 > *, .object img, .pitch) {
-  animation-play-state: paused;
-}
-.opening #progress { z-index: 41; background: #10110f; }
-.landing .intro::before {
-  animation: merge-dot var(--merge-time) cubic-bezier(.56,0,.2,1) both;
-}
-.landing .intro svg { transition: color .15s calc(var(--merge-time) * .8); color: var(--fg); }
-.landing .intro circle { fill: var(--live); transition: fill .15s calc(var(--merge-time) * .8); }
-@keyframes assemble {
-  from { transform: translate(-11px,18px); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-@keyframes connect-dot {
-  0% { transform: scale(0); }
-  65% { transform: scale(1.4); }
-  100% { transform: scale(1); }
-}
-@keyframes merge-dot {
-  from { clip-path: circle(145vmax at var(--dot-x) var(--dot-y)); }
-  to { clip-path: circle(var(--dot-radius) at var(--dot-x) var(--dot-y)); }
+.railed:not(.menu-open) #progress {
+  opacity: 1;
 }
 
 /* Arabic: a system face drawn for the script, no tracking, one set of digits. */
@@ -2196,14 +2130,11 @@ html:lang(ar) body,
   :root:not(.story) {
     scroll-behavior: auto;
   }
-  :root:not(.story, .opening) *,
-  :root:not(.story, .opening) *::before,
-  :root:not(.story, .opening) *::after {
+  :root:not(.story) *,
+  :root:not(.story) *::before,
+  :root:not(.story) *::after {
     animation: none !important;
     transition: none !important;
-  }
-  :root:not(.story) #progress {
-    display: none;
   }
 }
 .paused {
@@ -2213,16 +2144,12 @@ html:lang(ar) body,
   animation-play-state: paused !important;
   transition: none !important;
 }
-.paused :is(h1 > *, .pitch, .object img, #nav, #progress) {
+.paused #nav {
   animation: none;
-}
-.paused #progress {
-  display: none;
 }
 @media (scripting: none) {
   #lang,
   #nav #motion,
-  #progress,
   #menu {
     display: none;
   }
