@@ -509,5 +509,5 @@ export function createStory() {
   addEventListener("resize", layout);
   calm.addEventListener("change", layout);
   document.fonts.ready.then(layout);
-  return { draw, enable, layout, stops: () => stops, dropCable: cable.start, surge: cable.surge, eject: cable.eject };
+  return { draw, enable, layout, stops: () => stops, dropCable: cable.start, surge: cable.surge, eject: cable.eject, inside: cable.inside };
 }

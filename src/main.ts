@@ -1,6 +1,7 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { createStory } from "./story";
+import { createLens } from "./lens";
 import { createGround } from "./ground";
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -215,6 +216,7 @@ function language(ar: boolean) {
   for (const text of spokenCopy) text.el.setAttribute(text.name, ar ? text.arabic : text.english);
   updateClock();
   story.layout();
+  lens.layout();
   motionLabel();
   scrollScene();
 }
@@ -223,7 +225,12 @@ lang.onclick = () => {
   localStorage.setItem("portfolio-lang", root.lang);
 };
 
-new ResizeObserver(scrollScene).observe(hero);
+const lens = createLens(hero, story.inside);
+new ResizeObserver(() => {
+  scrollScene();
+  lens.layout();
+}).observe(hero);
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", lens.layout);
 // The header takes the ground of whichever section is passing beneath it.
 const header = get("header");
 const grounds = [...document.querySelectorAll<HTMLElement>("[data-ground]")];
@@ -273,6 +280,7 @@ function setPaused(stop: boolean) {
   paused = stop;
   root.classList.toggle("paused", paused);
   story.enable(!stop);
+  lens.enable(!stop);
   ground.still(stop);
   if (stop) {
     smooth?.destroy();
@@ -319,4 +327,8 @@ const arrival = performance.getEntriesByType("navigation")[0] as PerformanceNavi
 if (location.hash && arrival?.type === "navigate")
   document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
 if (!calm.matches)
-  get<HTMLImageElement>(".object img").decode().then(() => story.dropCable(0), () => {});
+  get<HTMLImageElement>(".object img").decode().then(() => {
+    story.dropCable(0);
+    // The cable needs 800ms to come to rest.
+    setTimeout(() => document.fonts.ready.then(lens.start), 900);
+  }, () => {});

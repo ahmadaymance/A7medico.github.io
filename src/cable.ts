@@ -1,3 +1,5 @@
+import type { Inside } from "./lens";
+
 // The cable uses a narrow viewport mirrored with the page in Arabic.
 export function createCable() {
   const socket = document.querySelector<HTMLElement>(".socket")!;
@@ -77,6 +79,8 @@ export function createCable() {
   braid.height = 64;
   const sample = braid.getContext("2d")!;
   let repaint = () => {};
+  // Where the rope and the connector were last drawn, for the lens.
+  let shown: Inside | undefined;
   function sampleBraid() {
     sample.setTransform(2, 0, 0, 2, 44, 32);
     sample.rotate(-34 * Math.PI / 180);
@@ -174,6 +178,7 @@ export function createCable() {
       const gone = !docked && y < -side * .12;
       surface.style.visibility = plug.style.visibility = gone ? "hidden" : "";
       if (gone) {
+        shown = undefined;
         repaint = () => render(scrollY);
         connect(false);
         return;
@@ -213,6 +218,12 @@ export function createCable() {
         const core = new Path2D();
         core.moveTo(0, 0);
         let x0 = 0, y0 = 0, distance = 0;
+        const across = (v: number) => rtl ? w - v : width - w + v;
+        const spine: Inside["spine"] = [];
+        const mark = (u: number, v: number) => spine.push([across(joint + unit * u), neck + unit * v]);
+        // Down through the boot first, into the metal.
+        for (let i = 12; i >= 0; i--) mark(-5.2 * i, 7 * i);
+        shown = { spine, plug: { x: across(x), y, angle, unit, mirror: direction, photo } };
 
         // Wrap the sampled braid along the curve.
         // Sample by travelled distance so the weave keeps its pitch on bends.
@@ -227,6 +238,7 @@ export function createCable() {
           ctx.drawImage(braid, 0, (32 - distance % 18 - strip) * 2, 88, strip * 2,
             -24, -length - overlap / 2, 48, length + overlap);
           distance += length;
+          mark(x1, y1);
           x0 = x1;
           y0 = y1;
         }
@@ -288,5 +300,5 @@ export function createCable() {
     };
     return render;
   }
-  return { measure, enable, start, surge, eject };
+  return { measure, enable, start, surge, eject, inside: () => shown };
 }
