@@ -268,9 +268,11 @@ export function createStory() {
     }
   }
   const trip = el("#packet");
+  const sign = el(".route span");
+  const names = all(".stops h3").map((name) => name.textContent!);
   const campus = createCampus(el(".campus"));
   // Scroll shares: a wait at each stop, the router's longest, and one share per crossing.
-  const waits = [0.5, 0.6, 2, 0.6, 0.7];
+  const waits = [0.7, 0.6, 1.8, 0.6, 0.7];
   const shares = waits.reduce((sum, wait) => sum + wait, 4);
   const shells = el(".shells");
   let figure: ReturnType<typeof mountEncapsulation> | undefined;
@@ -475,6 +477,9 @@ export function createStory() {
       const p = stop === 4 ? 4 : stop + ease(left - waits[stop]!);
       const work = stop < 2 ? 0 : stop > 2 ? 1 : clamp(left / waits[2]!);
       trip.style.setProperty("--p", p.toFixed(4));
+      const near = Math.round(p);
+      const text = `0${near + 1}/05 ${names[near]}`;
+      if (sign.textContent !== text) sign.textContent = text;
       trip.style.setProperty("--q", ease((work - 0.42) / 0.16).toFixed(4));
       campus.render(p, work);
     });
