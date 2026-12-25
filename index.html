@@ -84,7 +84,7 @@
       <div class="location"><span data-ar="الرياض">Riyadh</span> <time id="clock"></time></div>
       <div class="controls">
         <button id="lang" lang="ar">العربية</button>
-        <a class="action outline" href="#contact" data-ar="التواصل">Contact</a>
+        <a class="action" href="#contact" data-ar="التواصل">Contact</a>
         <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav">
           <i></i><i></i>
         </button>
@@ -98,9 +98,9 @@
       <a href="#skills" data-ar="المهارات">Skills</a>
       <a href="#contact" data-ar="التواصل">Contact</a>
       <div class="nav-work">
-        <a href="#work-1"><img src="/iotguard.webp" loading="lazy" width="1280" height="820" alt="" /><span>IoTGuard</span></a>
-        <a href="#work-2"><img src="/subnetlab.webp" loading="lazy" width="1280" height="820" alt="" /><span>SubnetLab</span></a>
-        <a href="#work-3"><img src="/aureum.webp" loading="lazy" width="1280" height="820" alt="" /><span>Aureum</span></a>
+        <a href="#work-1"><img src="/iotguard.webp" loading="lazy" width="1600" height="1024" alt="" /><span>IoTGuard</span></a>
+        <a href="#work-2"><img src="/subnetlab.webp" loading="lazy" width="1600" height="1024" alt="" /><span>SubnetLab</span></a>
+        <a href="#work-3"><img src="/aureum.webp" loading="lazy" width="1600" height="1024" alt="" /><span>Aureum</span></a>
       </div>
       <button id="motion" aria-pressed="false"><i></i><span>Pause motion</span></button>
     </nav>
@@ -141,16 +141,17 @@
           </div>
         </section>
       </div>
-      <div class="scene" id="about">
+      <div class="scene" id="about" data-ground="ink">
         <section class="sheet about-scene">
+          <i class="traces" aria-hidden="true"></i>
           <h2 class="sr" data-ar="عني">About</h2>
           <p
             class="statement"
             data-ar="أنا أحمد أيمن إسماعيل، مهندس حاسوب أردني مقيم في الرياض. أهتم بكيفية انتقال البيانات عبر الشبكات وكيفية حمايتها."
           >
             I’m Ahmad Ayman Ismail, a Jordanian computer engineer in Riyadh. I’m
-            interested in how data travels through a network and how to keep it
-            secure.
+            interested in how data <em>travels</em> through a network and how to
+            keep it <em>secure.</em>
           </p>
           <a class="packet-link" href="#work-2">
             <span data-ar="تتبّع حزمة من PC1 إلى PC3 في SubnetLab">Trace a packet from PC1 to PC3 in SubnetLab</span>
@@ -160,31 +161,18 @@
           </a>
         </section>
       </div>
-      <div class="sequence" aria-hidden="true">
-        <div class="pin">
-          <span class="display">Network</span>
-          <div class="frames">
-            <img src="/aureum.webp" decoding="async" fetchpriority="low" width="1280" height="820" alt="" />
-            <img src="/subnetlab.webp" decoding="async" fetchpriority="low" width="1280" height="820" alt="" />
-            <img src="/iotguard.webp" decoding="async" fetchpriority="low" width="1280" height="820" alt="" />
-          </div>
-          <span class="display">to code</span>
-        </div>
-      </div>
-      <section id="projects" aria-labelledby="work-title">
+      <section id="projects" data-ground="ink" aria-labelledby="work-title">
         <div id="work-1" class="chapter-anchor"></div>
-        <article class="project" aria-labelledby="project-1">
-          <div class="chapter-bar">
-            <h2 class="work-type" id="work-title" data-ar="ثلاثة مشاريع تعمل الآن">Three projects, all live</h2>
-            <div class="chapter-links">
-              <a href="#work-1" aria-current="true">IoTGuard</a>
-              <a href="#work-2">SubnetLab</a>
-              <a href="#work-3">Aureum</a>
-            </div>
-          </div>
-          <div class="project-body">
+        <div id="work-2" class="chapter-anchor"></div>
+        <div id="work-3" class="chapter-anchor"></div>
+        <div class="gallery">
+          <i class="traces" aria-hidden="true"></i>
+          <div class="track">
+            <h2 id="work-title" data-ar="ثلاثة مشاريع تعمل الآن"><b>Three projects,</b> all live</h2>
+            <article class="project" aria-labelledby="project-1">
             <a class="shot" href="https://iotguard-five.vercel.app/#features" aria-haspopup="dialog" aria-label="Preview IoTGuard">
-              <img loading="lazy" width="1280" height="820" src="/iotguard.webp" alt="IoTGuard edge security homepage with a blue traffic visualization" />
+              <img loading="lazy" width="1600" height="1024" src="/iotguard.webp" alt="IoTGuard edge security homepage with a blue traffic visualization" />
+              <span class="try" data-ar="جرّبه هنا">Try it here</span>
             </a>
             <div class="case">
               <h3 id="project-1">IoTGuard</h3>
@@ -202,21 +190,12 @@
                 <a class="link" href="https://github.com/ahmadaymance/iotguard" data-ar="الشيفرة المصدرية">Source code</a>
               </div>
             </div>
-          </div>
-        </article>
-        <div id="work-2" class="chapter-anchor"></div>
-        <article class="project" aria-labelledby="project-2">
-          <div class="chapter-bar">
-            <span data-ar="المشاريع">Projects</span>
-            <div class="chapter-links">
-              <a href="#work-1">IoTGuard</a>
-              <a href="#work-2" aria-current="true">SubnetLab</a>
-              <a href="#work-3">Aureum</a>
-            </div>
-          </div>
-          <div class="project-body">
+            <img class="detail" loading="lazy" width="760" height="950" src="/iotguard-detail.webp" alt="The IoTGuard stack drawn in layers: a shield over a processor, detection modules and a rack of servers" />
+            </article>
+            <article class="project" aria-labelledby="project-2">
             <a class="shot" href="https://unipathportal.vercel.app/#" aria-haspopup="dialog" aria-label="Preview SubnetLab">
-              <img loading="lazy" width="1280" height="820" src="/subnetlab.webp" alt="SubnetLab campus topology with a router, two switches and four PCs" />
+              <img loading="lazy" width="1600" height="1024" src="/subnetlab.webp" alt="SubnetLab campus topology with a router, two switches and four PCs" />
+              <span class="try" data-ar="جرّبه هنا">Try it here</span>
             </a>
             <div class="case">
               <h3 id="project-2">SubnetLab</h3>
@@ -230,21 +209,12 @@
                 <a class="link" href="https://github.com/ahmadaymance/SubnetLab" data-ar="الشيفرة المصدرية">Source code</a>
               </div>
             </div>
-          </div>
-        </article>
-        <div id="work-3" class="chapter-anchor"></div>
-        <article class="project" aria-labelledby="project-3">
-          <div class="chapter-bar">
-            <span data-ar="المشاريع">Projects</span>
-            <div class="chapter-links">
-              <a href="#work-1">IoTGuard</a>
-              <a href="#work-2">SubnetLab</a>
-              <a href="#work-3" aria-current="true">Aureum</a>
-            </div>
-          </div>
-          <div class="project-body">
+            <img class="detail" loading="lazy" width="860" height="778" src="/subnetlab-detail.webp" alt="Router R1 connected through switch SW1 to PC1 and PC2 in SubnetLab" />
+            </article>
+            <article class="project" aria-labelledby="project-3">
             <a class="shot" href="https://aureum-liart.vercel.app/#journal" aria-haspopup="dialog" aria-label="Preview Aureum">
-              <img loading="lazy" width="1280" height="820" src="/aureum.webp" alt="Aureum private art advisory with a gold and blue abstract painting" />
+              <img loading="lazy" width="1600" height="1024" src="/aureum.webp" alt="Aureum private art advisory with a gold and blue abstract painting" />
+              <span class="try" data-ar="جرّبه هنا">Try it here</span>
             </a>
             <div class="case">
               <h3 id="project-3">Aureum</h3>
@@ -258,12 +228,15 @@
                 <a class="link" href="https://github.com/ahmadaymance/aureum" data-ar="الشيفرة المصدرية">Source code</a>
               </div>
             </div>
+            <img class="detail" loading="lazy" width="660" height="855" src="/aureum-detail.webp" alt="Convergence, a green and gold abstract painting in the Aureum collection" />
+            </article>
           </div>
-        </article>
+        </div>
       </section>
-      <div class="scene" id="experience">
+      <div class="scene cover" id="experience" data-ground="paper">
         <section class="sheet block">
-          <h2 data-ar="الخبرة والتعليم">Experience and education</h2>
+          <i class="traces" aria-hidden="true"></i>
+          <h2 data-ar="الخبرة والتعليم"><b>Experience</b> and education</h2>
           <div id="internship" class="row">
             <p class="when"><b>2024</b><span data-ar="تدريب، يناير إلى فبراير">Internship, January to February</span></p>
             <div>
@@ -297,9 +270,9 @@
           </div>
         </section>
       </div>
-      <div class="scene" id="skills">
+      <div class="scene cover" id="skills" data-ground="ink">
         <section class="sheet block">
-          <h2 data-ar="مهاراتي في أربعة أزواج">Skills, pair by pair</h2>
+          <h2 data-ar="مهاراتي في أربعة أزواج"><b>Skills,</b> pair by pair</h2>
           <div class="collection">
             <div class="pairs" aria-hidden="true">
               <div>
@@ -340,11 +313,11 @@
           </p>
         </section>
       </div>
-      <footer id="contact" class="block">
+      <footer id="contact" class="block" data-ground="live">
         <div class="socket" aria-hidden="true"><i></i></div>
         <code class="syslog" aria-hidden="true">%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to up</code>
         <div class="invite">
-          <h2 data-ar="لنبق على اتصال">Link up</h2>
+          <h2 data-ar="لنبق على اتصال">Link <b>up</b></h2>
           <a class="mail" href="mailto:ahmedaymance@gmail.com"><bdi>ahmedaymance@gmail.com</bdi></a>
         </div>
         <div class="terms">

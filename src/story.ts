@@ -25,29 +25,13 @@ function box(node: HTMLElement) {
   return { top, left, width: node.offsetWidth, height: node.offsetHeight };
 }
 
-// The frame stays passive in the tile. Opening the dialog enables the live site's controls.
+// The tile is a screenshot. The live site exists only while its dialog is open:
+// three embedded sites halved the scrolling speed of the whole page.
 function createPreview(shot: HTMLAnchorElement) {
   const poster = shot.querySelector("img")!;
   const name = shot.closest("article")!.querySelector("h3")!.textContent!;
   const url = new URL(shot.href);
   url.hash = "";
-  const viewport = document.createElement("span");
-  viewport.className = "tour ready";
-  viewport.setAttribute("aria-hidden", "true");
-  viewport.inert = true;
-
-  const frame = document.createElement("iframe");
-  frame.title = name;
-  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
-  frame.tabIndex = -1;
-  frame.addEventListener("load", () => {
-    viewport.classList.add("loaded");
-    panel.removeAttribute("aria-busy");
-  });
-  const hint = document.createElement("span");
-  hint.className = "tour-hint";
-  viewport.append(hint);
-  poster.after(viewport);
 
   const dialog = document.createElement("dialog");
   dialog.className = "preview-dialog";
@@ -63,50 +47,28 @@ function createPreview(shot: HTMLAnchorElement) {
   const close = document.createElement("button");
   close.textContent = "×";
   toolbar.append(title, external, close);
-  dialog.append(toolbar);
   const panel = document.createElement("div");
   panel.className = "preview-panel";
   panel.style.setProperty("--preview-poster", `url("${poster.src}")`);
   const loading = document.createElement("span");
   loading.className = "preview-loading";
   panel.append(loading);
-  dialog.append(panel);
+  dialog.append(toolbar, panel);
 
+  let frame: HTMLIFrameElement | undefined;
   let flight: Animation | undefined;
   let closing = false;
   function load() {
-    if (frame.hasAttribute("src")) return;
-    frame.src = url.href;
-    viewport.prepend(frame);
-  }
-  function fitTile() {
-    const width = viewport.clientWidth;
-    if (dialog.open || !width) return;
-    const layoutWidth = Math.max(width, 960);
-    const scale = width / layoutWidth;
-    viewport.style.setProperty("--frame-width", layoutWidth + "px");
-    viewport.style.setProperty("--frame-height", viewport.clientHeight / scale + "px");
-    viewport.style.setProperty("--frame-scale", String(scale));
-  }
-  new ResizeObserver(fitTile).observe(shot);
-  const warmup = new IntersectionObserver(([entry]) => {
-    if (!entry?.isIntersecting || !document.documentElement.classList.contains("story")) return;
-    warmup.disconnect();
-    void poster.decode().catch(() => {});
-    load();
-  }, { rootMargin: "320px 0px" });
-  warmup.observe(shot);
-  fitTile();
-
-  function movePreview(parent: HTMLElement, before: ChildNode | null = null) {
-    // Atomic moves keep the live page and preserve its scroll position.
-    if ("moveBefore" in parent && typeof parent.moveBefore === "function") {
-      parent.moveBefore(viewport, before);
-    } else {
-      // Older mobile browsers reload an iframe when its parent changes.
-      viewport.classList.remove("loaded");
-      parent.insertBefore(viewport, before);
-    }
+    const site = document.createElement("iframe");
+    site.title = name;
+    site.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+    site.addEventListener("load", () => {
+      site.classList.add("loaded");
+      panel.removeAttribute("aria-busy");
+    });
+    site.src = url.href;
+    panel.append(site);
+    frame = site;
   }
   function transition(back: boolean) {
     const from = shot.getBoundingClientRect();
@@ -129,18 +91,16 @@ function createPreview(shot: HTMLAnchorElement) {
   function leavePreview() {
     if (!dialog.open || closing) return;
     closing = true;
-    viewport.inert = true;
+    frame?.remove();
+    frame = undefined;
     dialog.classList.add("closing");
     transition(true).onfinish = () => {
-      frame.tabIndex = -1;
-      viewport.setAttribute("aria-hidden", "true");
-      if (viewport.parentElement !== shot) movePreview(shot, poster.nextSibling);
       dialog.close();
       dialog.remove();
+      shot.focus({ preventScroll: true });
       dialog.classList.remove("closing");
       flight = undefined;
       closing = false;
-      fitTile();
     };
   }
   close.onclick = leavePreview;
@@ -152,7 +112,7 @@ function createPreview(shot: HTMLAnchorElement) {
     leavePreview();
   };
 
-  function openPreview(event: MouseEvent) {
+  shot.addEventListener("click", (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (dialog.open) return;
@@ -164,62 +124,61 @@ function createPreview(shot: HTMLAnchorElement) {
     document.body.append(dialog);
     dialog.showModal();
     close.focus({ preventScroll: true });
-    // Animate the already decoded poster. Resize and enable the live page
-    // after the transition so its initial layout can't stall the first tap.
-    transition(false).onfinish = () => {
-      movePreview(panel);
-      load();
-      if (viewport.classList.contains("loaded")) panel.removeAttribute("aria-busy");
-      viewport.removeAttribute("aria-hidden");
-      viewport.inert = false;
-      frame.tabIndex = 0;
-    };
-  }
-  shot.addEventListener("click", openPreview);
-  function sync(visible: boolean) {
-    if (visible) load();
-  }
-  return { viewport, sync };
+    // Load after the transition so the site's first layout can't stall the first tap.
+    transition(false).onfinish = load;
+  });
 }
 
 export function createStory() {
-  const gallery = el(".sequence");
-  const backdrop = el(".pin");
-  const words = all(".pin .display");
-  const cards = all(".frames img");
-  const shots = [...document.querySelectorAll<HTMLAnchorElement>(".shot")];
-  const previews = shots.map(createPreview);
-  const destination = shots[0]!;
-  const workTitle = el(".work-type");
+  document.querySelectorAll<HTMLAnchorElement>(".shot").forEach(createPreview);
+  const projects = el("#projects");
+  const strip = el(".track");
+  const lines = el(".gallery .traces");
   const chapters = all(".project");
+  const details = all(".detail");
   const anchors = all(".chapter-anchor");
-  // Tab or Shift+Tab may return to a link covered by the next sticky chapter.
-  chapters.forEach((chapter, i) => {
-    chapter.addEventListener("focusin", (event) => {
-      const target = event.target as HTMLElement;
-      if (!enabled || !target.matches(":focus-visible")) return;
-      const rect = target.getBoundingClientRect();
-      if (
-        rect.top < 76 ||
-        rect.bottom > innerHeight ||
-        !target.contains(
-          document.elementFromPoint(
-            rect.left + rect.width / 2,
-            rect.top + rect.height / 2,
-          ),
-        )
-      ) {
-        const y =
-          box(anchors[i]!).top +
-          Math.max(0, box(target).top - box(chapter).top - innerHeight / 2);
-        window.scrollTo({ top: y, behavior: "instant" });
-      }
-    });
+  const wide = matchMedia("(min-width: 900px) and (min-aspect-ratio: 11/10) and (min-height: 560px)");
+  // Distance from the start of the strip, in reading direction.
+  function offset(node: HTMLElement) {
+    return document.dir === "rtl"
+      ? strip.offsetWidth - node.offsetLeft - node.offsetWidth
+      : node.offsetLeft;
+  }
+  // Keyboard focus can land on a link that is still beyond the edge of the gallery.
+  strip.addEventListener("focusin", (event) => {
+    const target = event.target as HTMLElement;
+    if (!enabled || !wide.matches || !target.matches(":focus-visible")) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.left >= 0 && rect.right <= innerWidth) return;
+    const ahead = rect.left + rect.width / 2 - innerWidth / 2;
+    window.scrollBy({ top: document.dir === "rtl" ? -ahead : ahead, behavior: "instant" });
   });
   const cable = createCable();
   const credits = el("#contact");
-  const sheets = all(".sheet");
-  const home = el(".hero-scene");
+  const header = el("header");
+  const sheets = all(".cover > .sheet");
+  const statement = el(".statement");
+  let spoken: HTMLElement[] = [];
+  // One span per word, so the sentence can light up as it is read.
+  function split() {
+    if (statement.querySelector(".w")) return;
+    spoken = [];
+    const texts = document.createTreeWalker(statement, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    while (texts.nextNode()) nodes.push(texts.currentNode as Text);
+    for (const node of nodes) {
+      node.replaceWith(
+        ...node.data.split(/(\s+)/).filter(Boolean).map((part) => {
+          if (!part.trim()) return " ";
+          const word = document.createElement("span");
+          word.className = "w";
+          word.textContent = part;
+          spoken.push(word);
+          return word;
+        }),
+      );
+    }
+  }
   const route = el(".route");
   const hops = all(".route li");
   const packet = document.createElement("i");
@@ -257,20 +216,23 @@ export function createStory() {
   const reset = new Set<HTMLElement>();
 
   function layout() {
-    if (!enabled) return;
-    scenes = [];
+    split();
     const vh = window.innerHeight;
     const vw = document.documentElement.clientWidth;
     const rtl = document.dir === "rtl" ? -1 : 1;
-    const stage = box(gallery);
-    const pinHeight = backdrop.offsetHeight;
-    const end = stage.top + stage.height - pinHeight;
-    const origins = anchors.map((node) => box(node).top);
-    const heights = chapters.map((node) => node.offsetHeight);
-    const landing = box(destination);
-    // Sticky offsetTop changes during a pin. Measure the first preview relative to its chapter.
-    landing.top += origins[0]! - box(chapters[0]!).top;
-    const cardWidth = cards[0]!.offsetWidth;
+    // Desktop turns downward scrolling into sideways travel, one pixel for one pixel.
+    const across = enabled && wide.matches;
+    projects.classList.toggle("across", across);
+    const run = across ? strip.scrollWidth - vw : 0;
+    projects.style.height = across ? run + vh + "px" : "";
+    anchors.forEach((anchor, i) => {
+      const chapter = chapters[i]!;
+      anchor.style.top = (across
+        ? Math.min(run, Math.max(0, offset(chapter) - vw * 0.06))
+        : box(chapter).top - box(projects).top) + "px";
+    });
+    if (!enabled) return;
+    scenes = [];
     const foot = box(credits);
     const pageHeight = document.documentElement.scrollHeight;
     const last = Math.max(1, pageHeight - foot.top);
@@ -287,30 +249,58 @@ export function createStory() {
     const drawCable = cable.measure(vw, vh, foot.top, pageHeight);
     track(0, pageHeight, drawCable);
 
-    // The same depth curve as the project stack, with a separate entrance for
-    // the text so reading and navigation never depend on an elapsed timer.
-    for (const sheet of sheets) {
+    // Only a change of ground gets a curve. It flattens as the panel arrives,
+    // while the page underneath drifts up and dims.
+    const curve = (enter: number) => `50% 50% 0 0 / ${9 * enter}vw ${9 * enter}vw 0 0`;
+    sheets.forEach((sheet, i) => {
       const origin = box(sheet.parentElement!).top;
-      const height = sheet.offsetHeight;
-      const exit = box(
-        sheet.parentElement!.nextElementSibling as HTMLElement,
-      ).top;
-      const top = Math.min(0, vh - height);
+      const exit = box(sheet.parentElement!.nextElementSibling as HTMLElement).top;
       reset.add(sheet);
-      sheet.style.setProperty("--hold", top + "px");
+      sheet.style.setProperty("--hold", Math.min(0, vh - sheet.offsetHeight) + "px");
       track(origin - vh, exit, (scroll) => {
-        const enter =
-          sheet === home ? 0 : 1 - ease((scroll + vh - origin) / vh);
         const leave = ease((scroll + vh - exit) / vh);
-        sheet.style.scale = String(1 - 0.145 * leave - 0.045 * enter);
         sheet.style.translate = "0 " + -7 * leave + "svh";
-        sheet.style.borderRadius = 4 * (enter + leave) + "vw";
         sheet.style.setProperty("--shade", String(0.52 * leave));
+        // Dim the header with the page it is sitting on, until the next panel reaches it.
+        if (!i) header.style.setProperty("--shade", String(leave < 1 ? 0.52 * leave : 0));
+        // The first panel shares the gallery's paper, so it simply runs on.
+        if (i) sheet.style.borderRadius = curve(1 - ease((scroll + vh - origin) / vh));
       });
-    }
+    });
     reset.add(credits);
-    reset.add(destination);
-    reset.add(workTitle);
+    reset.add(header);
+
+    const sentence = naturalBox(statement);
+    track(sentence.top - vh, sentence.top + sentence.height, (scroll) => {
+      const read = (scroll + vh * 0.72 - sentence.top) / (sentence.height + vh * 0.12);
+      spoken.forEach((word, i) => word.classList.toggle("lit", i < read * spoken.length));
+    });
+
+    const start = box(projects).top;
+    const middles = details.map((detail) => {
+      const chapter = detail.closest<HTMLElement>(".project")!;
+      return offset(chapter) + chapter.offsetWidth * 0.8;
+    });
+    const dawn = across
+      ? start + offset(chapters[1]!) - vw * 0.55
+      : box(chapters[1]!).top - vh * 0.55;
+    [strip, lines, ...details].forEach((node) => reset.add(node));
+    let awake = false;
+    track(start - vh * 1.5, start + projects.offsetHeight, (scroll) => {
+      if (!awake && scroll > start - vh * 1.5) {
+        awake = true;
+        projects.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
+      }
+      projects.classList.toggle("light", scroll >= dawn);
+      if (!across) return;
+      const x = clamp((scroll - start) / Math.max(1, run)) * run;
+      strip.style.transform = `translate3d(${-rtl * x}px,0,0)`;
+      lines.style.transform = `translate3d(${-rtl * x * 0.18}px,0,0)`;
+      // The small pictures sit nearer the reader and travel slightly faster.
+      details.forEach((detail, i) => {
+        detail.style.translate = rtl * (middles[i]! - x - vw / 2) * 0.09 + "px 0";
+      });
+    });
     // The packet crosses SubnetLab's campus network as the page moves.
     const path = naturalBox(route);
     const upright = hops[0]!.offsetTop !== hops.at(-1)!.offsetTop;
@@ -323,84 +313,7 @@ export function createStory() {
       hops.forEach((hop, i) => hop.classList.toggle("passed", at >= stops[i]! - 1));
     });
     track(foot.top - vh, pageHeight, (scroll) => {
-      const remaining = 1 - ease((scroll + vh - foot.top) / Math.min(vh, last));
-      credits.style.clipPath = `inset(0 ${remaining * 7}% 0 round ${remaining * 6}vw)`;
-    });
-
-    // Hand the front preview to the live project link at exactly the same size and position.
-    track(stage.top - vh, landing.top, (scroll) => {
-      const arrival = ease((scroll + vh - stage.top) / vh);
-      const fan = clamp((scroll - stage.top) / Math.max(1, end - stage.top));
-      const handoff = clamp(
-        (scroll - end) /
-          Math.max(1, Math.min(pinHeight - 82, landing.top - end - vh * 0.34)),
-      );
-      const dock = ease(handoff / 0.89);
-      workTitle.style.translate =
-        rtl * -12 * (1 - ease(handoff / 0.93)) + "vw 0";
-      const pinnedY = Math.min(end, Math.max(stage.top, scroll));
-      const travel = arrival * fan;
-      gallery.style.setProperty("--edge", String((1 - arrival) * 12) + "%");
-      words.forEach((word, i) => {
-        const side = i === 0 ? -1 : 1;
-        word.style.translate = `${side * ((1 - arrival) * 66 + travel * 37 + dock * 50)}vw 0`;
-      });
-      cards.forEach((card, i) => {
-        const side = i === 1 ? -1 : 1;
-        const enter = ease((fan - i * 0.145) / 0.54);
-        const front = i === cards.length - 1;
-        const away = front ? 0 : ease((fan - 0.78) / 0.22 + dock);
-        const spread = front ? 0 : (2 - i) * side * vw * 0.075;
-        const dx = front ? landing.left + landing.width / 2 - vw / 2 : 0;
-        const dy = front
-          ? landing.top + landing.height / 2 - pinnedY - pinHeight / 2
-          : 0;
-        const tx =
-          (1 - enter) * side * vw * 0.86 +
-          spread +
-          dx * dock +
-          side * away * vw * 0.84;
-        const ty = (1 - enter) * vh * 0.7 + dy * dock - away * vh * 0.24;
-        const angle =
-          (1 - enter) * side * 14 + (2 - i) * side * 5 + side * away * 14;
-        const scale =
-          0.38 +
-          enter * 0.62 +
-          (front ? dock * (landing.width / cardWidth - 1) : 0);
-        card.style.transform = `translate3d(${tx}px,${ty}px,0) rotate(${angle}deg) scale(${scale})`;
-        card.style.opacity = String(
-          front ? 1 - ease((handoff - 0.9) / 0.1) : 1 - away,
-        );
-      });
-      destination.style.opacity = String(ease((handoff - 0.89) / 0.02));
-    });
-
-    // Natural scrolling supplies the vertical travel. Pin each chapter only after
-    // its last line has cleared the fold, then let the next one cover it.
-    chapters.forEach((chapter, i) => {
-      const shot = shots[i]!;
-      const preview = previews[i]!;
-      const start = origins[i]!;
-      const next = origins[i + 1] ?? box(el("#experience")).top;
-      const side = i % 2 === 0 ? -rtl : rtl;
-      const height = heights[i]!;
-      const exit = next;
-      const stickyTop = Math.min(0, vh - height);
-      chapter.style.setProperty("--hold", stickyTop + "px");
-      reset.add(chapter);
-      reset.add(shot);
-      track(start - vh, exit, (scroll) => {
-        const enter = i === 0 ? 0 : 1 - ease((scroll + vh - start) / vh);
-        const leave = ease((scroll + vh - exit) / vh);
-        const depth = enter + leave;
-        chapter.style.scale = String(1 - leave * 0.145);
-        chapter.style.translate = "0 " + -leave * 7 + "svh";
-        chapter.style.borderRadius = depth * 4 + "vw";
-        chapter.style.setProperty("--shade", String(0.52 * leave));
-        shot.style.translate = side * enter * 9 + "vw 0";
-        // Sticky chapters stay intersecting even when the next panel covers them.
-        preview.sync(scroll > start - vh * 0.8 && scroll < exit - vh * 0.2);
-      });
+      credits.style.borderRadius = curve(1 - ease((scroll + vh - foot.top) / Math.min(vh, last)));
     });
 
     const dates = historyRows.map((row) => naturalBox(row).top);
@@ -429,15 +342,11 @@ export function createStory() {
     document.documentElement.classList.toggle("story", value);
     if (!value) {
       historyRows.forEach((row) => row.classList.remove("current"));
-      previews.forEach((preview) => preview.sync(false));
+      projects.classList.remove("light");
       for (const node of reset) {
         for (const prop of [
           "translate",
           "transform",
-          "opacity",
-          "rotate",
-          "scale",
-          "clip-path",
           "--at",
           "--hold",
           "--shade",
@@ -453,7 +362,7 @@ export function createStory() {
   }
   const observer = new ResizeObserver(layout);
   observer.observe(el("main"));
-  [...chapters, ...sheets].forEach((panel) => observer.observe(panel));
+  [strip, ...sheets].forEach((panel) => observer.observe(panel));
   addEventListener("resize", layout);
   document.fonts.ready.then(layout);
   return { draw, enable, layout, dropCable: cable.start };

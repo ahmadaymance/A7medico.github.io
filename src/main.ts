@@ -103,25 +103,6 @@ document.addEventListener("click", (event) => {
   // Pass focus to the destination without triggering a second native scroll.
   section.tabIndex = -1;
   section.focus({ preventScroll: true });
-  // Give the gallery its own beat on the way to the first project.
-  // A wheel or touch gesture can interrupt the journey at any point.
-  const approach = get(".sequence").getBoundingClientRect().top;
-  const distance = section.getBoundingClientRect().top;
-  if (link.hash === "#projects" && approach > 0 && distance > 0) {
-    const split = approach / distance;
-    const lead = Math.min(1.2, (approach / innerHeight) * 0.55);
-    const duration = lead + 2.35;
-    smooth.scrollTo(section, {
-      duration,
-      easing(t) {
-        const elapsed = t * duration;
-        if (elapsed < lead) return split * (1 - (1 - elapsed / lead) ** 2);
-        const u = (elapsed - lead) / 2.35;
-        return split + (1 - split) * u * u * (3 - 2 * u);
-      },
-    });
-    return;
-  }
   smooth.scrollTo(section, {
     duration: 1.18,
     easing: (t) => 1 - Math.pow(1 - t, 3),
@@ -212,11 +193,17 @@ new ResizeObserver(() => {
   reveal.resize();
   paint();
 }).observe(hero);
+// The header takes the ground of whichever section is passing beneath it.
+const header = get("header");
+const grounds = [...document.querySelectorAll<HTMLElement>("[data-ground]")];
 let scrolling = false;
 function scrollScene() {
   scrolling = false;
+  const below = grounds.filter((node) => node.getBoundingClientRect().top <= 36).pop();
   root.classList.toggle("past", scrollY > 36);
   story.draw();
+  // After draw, which decides whether the gallery is light at this position.
+  header.dataset.on = below?.classList.contains("light") ? "paper" : below?.dataset.ground ?? "";
   paint();
 }
 addEventListener(
@@ -233,7 +220,7 @@ addEventListener(
 function setPaused(stop: boolean) {
   // Changing motion mode changes sticky track heights. Preserve the reading position.
   const landmarks = [
-    ...document.querySelectorAll<HTMLElement>(".scene,.chapter-anchor,footer"),
+    ...document.querySelectorAll<HTMLElement>(".scene,#projects,.chapter-anchor,footer"),
   ];
   const current = landmarks
     .filter((node) => node.getBoundingClientRect().top <= innerHeight * 0.35)
@@ -279,3 +266,7 @@ motion.onclick = () => {
 };
 setPaused(paused);
 if (localStorage.getItem("portfolio-lang") === "ar") language(true);
+// The browser jumped to a linked project before the gallery had its real length.
+const arrival = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+if (location.hash && arrival?.type === "navigate")
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
