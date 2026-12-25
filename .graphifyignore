@@ -8,3 +8,4 @@ dist/
 *.png
 # Imported by nothing.
 src/network.ts
+src/vendor/

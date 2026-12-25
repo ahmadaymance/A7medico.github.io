@@ -159,7 +159,7 @@ function language(ar: boolean) {
   story.layout();
   reveal.resize();
   motionLabel();
-  paint();
+  scrollScene();
 }
 lang.onclick = () => {
   language(!arabic);
@@ -171,17 +171,15 @@ let t = 0,
   frame = 0;
 let heroVisible = true;
 const title = get("h1");
-const pitch = get(".pitch");
 const nameParts = title.querySelectorAll<HTMLElement>("span,strong");
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 function paint() {
   const progress = paused ? 0 : clamp(scrollY / hero.offsetHeight);
   const shift = 1 - (1 - progress) ** 2;
   nameParts.forEach((part, i) => {
-    part.style.translate = (i ? 1 : -1) * shift * 38 + "vw 0";
+    // Away from the introduction, which sits on the other side in Arabic.
+    part.style.translate = (i ? 1 : -1) * (arabic ? -1 : 1) * shift * 38 + "vw 0";
   });
-  const clearance = innerWidth <= 740 ? 52 * Math.sin(Math.PI * clamp(scrollY / (innerWidth * 1.2))) : 0;
-  pitch.style.translate = `0 ${clearance - shift * 65}px`;
 }
 function loop(now: number) {
   frame = 0;
@@ -202,7 +200,7 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener("visibilitychange", start);
 new ResizeObserver(() => {
   reveal.resize();
-  paint();
+  scrollScene();
 }).observe(hero);
 // The header takes the ground of whichever section is passing beneath it.
 const header = get("header");
@@ -213,8 +211,8 @@ function scrollScene() {
   const below = grounds.filter((node) => node.getBoundingClientRect().top <= 36).pop();
   root.classList.toggle("past", scrollY > 36);
   story.draw();
-  // After draw, which decides whether the gallery is light at this position.
-  header.dataset.on = below?.classList.contains("light") ? "paper" : below?.dataset.ground ?? "";
+  // After draw, which decides the ground of the gallery at this position.
+  header.dataset.on = below?.dataset.ground ?? "";
   paint();
 }
 addEventListener(

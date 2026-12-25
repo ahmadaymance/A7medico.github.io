@@ -1,4 +1,5 @@
 import { createCable } from "./cable";
+import { mountEncapsulation } from "./encapsulation";
 // All scenes scrub in both directions against the same document scroll position.
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (n: number) => {
@@ -130,13 +131,49 @@ function createPreview(shot: HTMLAnchorElement) {
   });
 }
 
+// The picture in two greens, baked once so the page never runs a live filter.
+function duotone(img: HTMLImageElement, canvas: HTMLCanvasElement) {
+  canvas.width = 800;
+  canvas.height = Math.round((800 * img.naturalHeight) / img.naturalWidth);
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  for (const [mode, fill] of [
+    ["color", "#808080"],
+    ["multiply", "#c9d68a"],
+    ["lighten", "#1b2012"],
+  ] as const) {
+    ctx.globalCompositeOperation = mode;
+    ctx.fillStyle = fill;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
 export function createStory() {
   document.querySelectorAll<HTMLAnchorElement>(".shot").forEach(createPreview);
   const projects = el("#projects");
   const strip = el(".track");
   const lines = el(".gallery .traces");
   const chapters = all(".project");
+  const grounds = all(".ground");
+  const shots = all(".shot");
   const details = all(".detail");
+  const tints = [...shots, ...details].map((tile) => {
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    tile.querySelector("img")!.after(canvas);
+    return { tile, canvas };
+  });
+  let baked = false;
+  // One at a time, so no frame has to bake them all.
+  async function bake() {
+    baked = true;
+    for (const { tile, canvas } of tints) {
+      const img = tile.querySelector("img")!;
+      img.loading = "eager";
+      // A picture that fails to load keeps an empty canvas over its description.
+      await img.decode().then(() => duotone(img, canvas)).catch(() => {});
+    }
+  }
   const anchors = all(".chapter-anchor");
   const wide = matchMedia("(min-width: 900px) and (min-aspect-ratio: 11/10) and (min-height: 560px)");
   // Distance from the start of the strip, in reading direction.
@@ -152,11 +189,14 @@ export function createStory() {
     const rect = target.getBoundingClientRect();
     if (rect.left >= 0 && rect.right <= innerWidth) return;
     const ahead = rect.left + rect.width / 2 - innerWidth / 2;
-    window.scrollBy({ top: document.dir === "rtl" ? -ahead : ahead, behavior: "instant" });
+    // Scrolling only moves the strip while it is pinned, so aim from where the pin starts.
+    const start = box(projects).top;
+    const run = projects.offsetHeight - innerHeight;
+    const along = Math.max(0, Math.min(run, scrollY - start)) + (document.dir === "rtl" ? -ahead : ahead);
+    window.scrollTo({ top: start + Math.max(0, Math.min(run, along)), behavior: "instant" });
   });
   const cable = createCable();
   const credits = el("#contact");
-  const header = el("header");
   const sheets = all(".cover > .sheet");
   const statement = el(".statement");
   let spoken: HTMLElement[] = [];
@@ -180,7 +220,60 @@ export function createStory() {
       );
     }
   }
+  // Each heading is uncovered once, the first time it is reached.
+  const covered = new Set(["#work-title", "#experience h2", "#skills h2"].map(el));
+  function wipes(track: (from: number, to: number, render: (y: number) => void) => void, vh: number) {
+    for (const heading of covered) {
+      heading.querySelectorAll(".wipe").forEach((block) => block.remove());
+      const range = document.createRange();
+      const texts = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      const rows: { left: number; right: number; middle: number; height: number }[] = [];
+      while (texts.nextNode()) {
+        // Tight tracking leaves the last letter outside its box, and the box of the serif
+        // is much taller than its letters. The block sits low to reach the descenders.
+        const size = parseFloat(getComputedStyle(texts.currentNode.parentElement!).fontSize);
+        range.selectNodeContents(texts.currentNode);
+        for (const rect of range.getClientRects()) {
+          const left = rect.left - size * 0.05;
+          const right = rect.right + size * 0.05;
+          const middle = rect.top + rect.height / 2 + size * 0.05;
+          const height = Math.min(rect.height, size * 1.28);
+          // Words of one line can arrive as several boxes.
+          const row = rows.find((row) => Math.abs(row.middle - middle) < height / 2);
+          if (row) Object.assign(row, { left: Math.min(row.left, left), right: Math.max(row.right, right) });
+          else rows.push({ left, right, middle, height });
+        }
+      }
+      const origin = heading.getBoundingClientRect();
+      const blocks = rows.map(({ left, right, middle, height }) => {
+        const block = document.createElement("i");
+        block.className = "wipe";
+        block.setAttribute("aria-hidden", "true");
+        block.style.cssText = `left:${left - origin.left}px;top:${middle - height / 2 - origin.top}px;width:${right - left}px;height:${height}px`;
+        return block;
+      });
+      heading.append(...blocks);
+      const due = naturalBox(heading).top - vh * 0.85;
+      track(due - 1, due, (scroll) => {
+        if (scroll < due || !covered.delete(heading)) return;
+        blocks.forEach((block, i) => {
+          block.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], {
+            duration: 600,
+            delay: i * 150,
+            easing: "cubic-bezier(.65,0,.35,1)",
+          }).onfinish = () => block.remove();
+        });
+      });
+    }
+  }
   const trip = el("#packet");
+  const shells = el(".shells");
+  let figure: ReturnType<typeof mountEncapsulation> | undefined;
+  const layers = {
+    ethernet: ["Ethernet", "Ethernet"],
+    ip: ["IP", "IP"],
+    data: ["Data", "البيانات"],
+  };
   const specimens = all(".specimen");
   const wires = document.querySelectorAll<SVGPathElement>(".pairs path");
   let featured = -1;
@@ -224,6 +317,7 @@ export function createStory() {
   const reset = new Set<HTMLElement>();
 
   function layout() {
+    figure?.relabel();
     split();
     const vh = window.innerHeight;
     const vw = document.documentElement.clientWidth;
@@ -242,7 +336,7 @@ export function createStory() {
     if (!enabled) return;
     // Rotating or narrowing the window can leave the sideways gallery mid-slide.
     if (!across)
-      for (const node of [strip, lines, ...details, ...all(".shot")])
+      for (const node of [strip, lines, ...details, ...shots])
         for (const prop of ["transform", "translate", "scale"]) node.style.removeProperty(prop);
     scenes = [];
     const foot = box(credits);
@@ -273,14 +367,11 @@ export function createStory() {
         const leave = ease((scroll + vh - exit) / vh);
         sheet.style.translate = "0 " + -7 * leave + "svh";
         sheet.style.setProperty("--shade", String(0.52 * leave));
-        // Dim the header with the page it is sitting on, until the next panel reaches it.
-        if (!i) header.style.setProperty("--shade", String(leave < 1 ? 0.52 * leave : 0));
         // The first panel shares the gallery's paper, so it simply runs on.
         if (i) sheet.style.borderRadius = curve(1 - ease((scroll + vh - origin) / vh));
       });
     });
     reset.add(credits);
-    reset.add(header);
 
     const sentence = naturalBox(statement);
     track(sentence.top - vh, sentence.top + sentence.height, (scroll) => {
@@ -293,19 +384,21 @@ export function createStory() {
       const chapter = detail.closest<HTMLElement>(".project")!;
       return offset(chapter) + chapter.offsetWidth * 0.8;
     });
-    const dawn = across
-      ? start + offset(chapters[1]!) - vw * 0.55
-      : box(chapters[1]!).top - vh * 0.55;
-    const shots = all(".shot");
+    // The ground turns once a project is a little past the middle of the window.
+    const turns = chapters.map((chapter) =>
+      across ? start + offset(chapter) - vw * 0.55 : box(chapter).top - vh * 0.55,
+    );
     const edges = shots.map((shot) => offset(shot.closest<HTMLElement>(".project")!));
     [strip, lines, ...details, ...shots].forEach((node) => reset.add(node));
-    let awake = false;
+    let shown = -1;
     track(start - vh * 1.5, start + projects.offsetHeight, (scroll) => {
-      if (!awake && scroll > start - vh * 1.5) {
-        awake = true;
-        projects.querySelectorAll("img").forEach((img) => (img.loading = "eager"));
+      if (!baked && scroll > start - vh * 1.5) void bake();
+      const turn = turns.filter((at) => scroll >= at).length;
+      if (turn !== shown) {
+        shown = turn;
+        projects.dataset.ground = ["moss", "olive", "sage", "paper"][turn];
+        grounds.forEach((ground, i) => ground.classList.toggle("lit", i < turn));
       }
-      projects.classList.toggle("light", scroll >= dawn);
       if (!across) return;
       const x = clamp((scroll - start) / Math.max(1, run)) * run;
       strip.style.transform = `translate3d(${-rtl * x}px,0,0)`;
@@ -319,6 +412,16 @@ export function createStory() {
         detail.style.translate = rtl * (middles[i]! - x - vw / 2) * 0.16 + "px 0";
       });
     });
+    // The last picture never travels far, so it finishes with the gallery.
+    for (const { tile, canvas } of tints) {
+      const span = across ? vw * 0.45 : vh * 0.45;
+      const settled = across
+        ? Math.min(start + run, start + offset(tile) - vw * 0.3)
+        : box(tile).top - vh * 0.45;
+      track(settled - span, settled, (scroll) => {
+        canvas.style.opacity = String(1 - ease((scroll - settled + span) / span));
+      });
+    }
     // --p counts stops, 0 to 4. The packet waits at each one, then crosses to the next.
     const tripTop = box(trip).top;
     const tripRun = trip.offsetHeight - vh;
@@ -333,6 +436,7 @@ export function createStory() {
       credits.style.borderRadius = curve(1 - ease((scroll + vh - foot.top) / Math.min(vh, last)));
     });
 
+    wipes(track, vh);
     const dates = historyRows.map((row) => naturalBox(row).top);
     track(dates[0]! - vh, dates.at(-1)!, (y) => {
       const current = Math.max(0, dates.filter((top) => top <= y + vh * 0.5).length - 1);
@@ -356,10 +460,16 @@ export function createStory() {
   function enable(value: boolean) {
     enabled = value;
     cable.enable(value);
+    if (value) figure ??= mountEncapsulation(shells, (layer) => layers[layer][document.dir === "rtl" ? 1 : 0]!);
+    else {
+      figure?.destroy();
+      figure = undefined;
+    }
     document.documentElement.classList.toggle("story", value);
     if (!value) {
       historyRows.forEach((row) => row.classList.remove("current"));
-      projects.classList.remove("light");
+      projects.dataset.ground = "moss";
+      document.querySelectorAll(".wipe").forEach((block) => block.remove());
       for (const node of reset) {
         for (const prop of [
           "translate",

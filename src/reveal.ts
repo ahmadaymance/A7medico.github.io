@@ -107,7 +107,7 @@ export function createReveal(hero: HTMLElement) {
     ctx.textAlign = "center";
 
     // Measure letters at rest: scrolling pulls the two names apart.
-    const letters = names.flatMap((name) => {
+    const lines = names.map((name) => {
       const shift = name.style.translate;
       name.style.translate = "none";
       const text = name.firstChild as Text;
@@ -121,25 +121,26 @@ export function createReveal(hero: HTMLElement) {
       name.style.translate = shift;
       return boxes;
     });
-    const large = w * 0.046;
+    const large = w * 0.08;
     ctx.font = `700 ${large}px Space, monospace`;
     // Narrow letters such as I need more room for two digits than they occupy.
-    let previous = -Infinity;
-    for (const { char, x, y } of letters) {
-      previous = Math.max(x, previous + large * 1.42);
-      ctx.fillText(hex(char), previous, y);
+    for (const letters of lines) {
+      let previous = -Infinity;
+      for (const { char, x, y } of letters) {
+        previous = Math.max(x, previous + large * 1.42);
+        ctx.fillText(hex(char), previous, y);
+      }
     }
 
     const message =
       "Ahmad Ayman Ismail / Computer Engineer / Network & Security / Full-Stack Development / Riyadh / ";
     const cell = 34;
     const line = 27;
-    const middle = letters[0]!.y;
     ctx.font = "500 13px Space, monospace";
     ctx.globalAlpha = 0.62;
     let i = 0;
     for (let y = line; y < h; y += line) {
-      if (Math.abs(y - middle) < large * 0.85) continue;
+      if (lines.some((letters) => Math.abs(y - letters[0]!.y) < large * 0.85)) continue;
       for (let x = cell; x < w; x += cell) ctx.fillText(hex(message[i++ % message.length]!), x, y);
     }
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, sheet);
@@ -179,7 +180,7 @@ export function createReveal(hero: HTMLElement) {
         names.some((name) => name.getAnimations().some((a) => a.playState === "running"));
       if (entering) return;
     }
-    // One pass across the name after the entrance shows that the hero responds.
+    // One pass down through both names after the entrance shows that the hero responds.
     if (!touched) {
       demo += step;
       const f = (demo - 0.3) / 2;
@@ -190,7 +191,7 @@ export function createReveal(hero: HTMLElement) {
         const travel = f * f * (3 - 2 * f);
         pointer = local(
           first.left + (last.right - first.left) * travel,
-          first.top + first.height * (0.5 + 0.22 * Math.sin(f * 7)),
+          first.top + first.height / 2 + (last.top + last.height / 2 - first.top - first.height / 2) * travel,
         );
         if (!open) chain.forEach((drop) => Object.assign(drop, pointer));
         open = f < 1;

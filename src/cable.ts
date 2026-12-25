@@ -90,15 +90,15 @@ export function createCable() {
   const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
   function measure(width: number, height: number, footer: number, page: number) {
-    const w = Math.min(width, Math.ceil(Math.max(width * .2, plug.offsetWidth)));
+    const rtl = document.dir === "rtl";
+    const side = plug.offsetWidth;
+    const inset = rtl ? plug.offsetLeft : width - plug.offsetLeft - side;
+    const w = Math.min(width, Math.ceil(Math.max(width * .2, inset + side)));
     const ratio = Math.min(devicePixelRatio, 2);
     surface.style.width = w + "px";
     surface.width = Math.round(w * ratio);
     surface.height = Math.round(height * ratio);
-    const rtl = document.dir === "rtl";
     const direction = rtl ? -1 : 1;
-    const side = plug.offsetWidth;
-    const inset = rtl ? plug.offsetLeft : width - plug.offsetLeft - side;
     // Centre of the RJ45 contacts in the 520px source.
     const startX = w - inset - side * 445 / 520;
     const startY = plug.offsetTop + side * 415 / 520;
