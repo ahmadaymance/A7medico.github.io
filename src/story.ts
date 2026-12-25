@@ -132,7 +132,7 @@ function createPreview(shot: HTMLAnchorElement) {
   });
 }
 
-// The picture in two greens, baked once so the page never runs a live filter.
+// The picture in two greys, baked once so the page never runs a live filter.
 function duotone(img: HTMLImageElement, canvas: HTMLCanvasElement) {
   canvas.width = 800;
   canvas.height = Math.round((800 * img.naturalHeight) / img.naturalWidth);
@@ -140,8 +140,8 @@ function duotone(img: HTMLImageElement, canvas: HTMLCanvasElement) {
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   for (const [mode, fill] of [
     ["color", "#808080"],
-    ["multiply", "#c9d68a"],
-    ["lighten", "#1b2012"],
+    ["multiply", "#d2d0c4"],
+    ["lighten", "#191b18"],
   ] as const) {
     ctx.globalCompositeOperation = mode;
     ctx.fillStyle = fill;
@@ -400,7 +400,7 @@ export function createStory() {
     // Only a change of ground gets a curve. It flattens as the panel arrives,
     // while the page underneath drifts up and dims.
     const curve = (enter: number) => `50% 50% 0 0 / ${9 * enter}vw ${9 * enter}vw 0 0`;
-    sheets.forEach((sheet, i) => {
+    sheets.forEach((sheet) => {
       const origin = box(sheet.parentElement!).top;
       const exit = box(sheet.parentElement!.nextElementSibling as HTMLElement).top;
       reset.add(sheet);
@@ -409,8 +409,7 @@ export function createStory() {
         const leave = ease((scroll + vh - exit) / vh);
         sheet.style.translate = "0 " + -7 * leave + "svh";
         sheet.style.setProperty("--shade", String(0.52 * leave));
-        // The first panel shares the gallery's paper, so it simply runs on.
-        if (i) sheet.style.borderRadius = curve(1 - ease((scroll + vh - origin) / vh));
+        sheet.style.borderRadius = curve(1 - ease((scroll + vh - origin) / vh));
       });
     });
     reset.add(credits);
@@ -438,7 +437,7 @@ export function createStory() {
       const turn = turns.filter((at) => scroll >= at).length;
       if (turn !== shown) {
         shown = turn;
-        projects.dataset.ground = ["moss", "olive", "sage", "paper"][turn];
+        projects.dataset.ground = ["moss", "olive", "moss", "olive"][turn];
         grounds.forEach((ground, i) => ground.classList.toggle("lit", i < turn));
       }
       if (!across) return;

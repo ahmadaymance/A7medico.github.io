@@ -24,44 +24,41 @@
 /* Registered as a length so story.ts can read it in pixels. */
 @property --small-height { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
-/* The page is graded from night to day: moss, olive, sage, paper, then the four colours
-   of the twisted pairs before the lime. Every ground leans towards the green of the cable. Lime means live: it belongs
+/* Dark neutral grounds, with one light section for contrast. Orange means live: it belongs
    to the cable and to whatever the cable is feeding. */
 :root {
-  --live: #d1fc1c;
+  --live: #ff7a1a;
   --light: #f1f2ea;
   --dark: #151712;
   --soft-on-dark: #a9aca0;
-  --soft-on-sage: #3f4337;
   --soft-on-paper: #53574b;
   --rule-on-dark: #f1f2ea24;
   --rule-on-light: #15171226;
-  --olive-line: #6b7257;
-  --olive-edge: #3b4428;
+  --olive-line: #6c7064;
+  --olive-edge: #3a3e34;
   --veil: #070805eb;
   --button-dark: #242524;
-  --device-top: #4a5533;
-  --device-left: #29301b;
-  --device-right: #171b10;
+  --device-top: #4c5046;
+  --device-left: #2b2e27;
+  --device-right: #171916;
   --sheet-left: #c9ccbd;
   --sheet-right: #a2a693;
-  --second-top: #8fb8ff;
-  --second-left: #6f97de;
-  --second-right: #5277b8;
-  --live-left: #a9cf12;
-  --live-right: #86a60c;
+  --second-top: #868a7c;
+  --second-left: #6b6f62;
+  --second-right: #53574b;
+  --live-left: #c9570c;
+  --live-right: #96400a;
   --ink: #10110f;
-  --moss: #1f2416;
-  --olive: #2f3620;
-  --sage: #b9c294;
+  --moss: #191b18;
+  --olive: #23261f;
   --paper: #ebede4;
   /* The footer before its light arrives. Difference with --flip then gives --live and
      --ink, so these four change together. */
-  --unlit: #08030a;
-  --unlit-text: #edf938;
-  --flip: #d9ff26;
+  --unlit: #0a0806;
+  --unlit-text: #ef7111;
+  --flip: #ff8220;
   --pair-1: #0f2038;
-  --pair-2: #3a1c0d;
+  --pair-2: var(--ink);
   --pair-3: #0e2b1a;
   --pair-4: #2c2318;
   /* Inks of the moving traces, read by ground.ts, so always hex. The lines stay faint
@@ -70,10 +67,8 @@
   --plate-on-light: #15171208;
   --trace-on-dark: #f1f2ea1a;
   --trace-on-olive: #f1f2ea0a;
-  --trace-on-sage: #15171211;
   --trace-on-paper: #15171220;
-  --pulse-on-sage: #435600;
-  --pulse-on-paper: #5f7a00;
+  --pulse-on-paper: #a63c00;
   --plate: var(--plate-on-dark);
   --trace: var(--trace-on-dark);
   --pulse: var(--live);
@@ -112,8 +107,8 @@
 :is([data-ground="pair-4"], html:not(.menu-open) header[data-on="pair-4"]) {
   --bg: var(--pair-4);
 }
-[data-ground]:not([data-ground="paper"], [data-ground="sage"], [data-ground="live"]),
-html:not(.menu-open) header[data-on]:not([data-on=""], [data-on="paper"], [data-on="sage"], [data-on="live"]) {
+[data-ground]:not([data-ground="paper"], [data-ground="live"]),
+html:not(.menu-open) header[data-on]:not([data-on=""], [data-on="paper"], [data-on="live"]) {
   --fg: var(--light);
   --muted: var(--soft-on-dark);
   --rule: var(--rule-on-dark);
@@ -126,24 +121,12 @@ html:not(.menu-open) header[data-on]:not([data-on=""], [data-on="paper"], [data-
 }
 :is([data-ground="paper"], html:not(.menu-open) header[data-on="paper"]) {
   --bg: var(--paper);
-  --muted: var(--soft-on-paper);
-}
-/* Sage is darker than paper, so its quiet text has to be darker too. */
-:is([data-ground="sage"], html:not(.menu-open) header[data-on="sage"]) {
-  --bg: var(--sage);
-  --muted: var(--soft-on-sage);
-}
-:is([data-ground="paper"], [data-ground="sage"]),
-html:not(.menu-open) header:is([data-on="paper"], [data-on="sage"]) {
   --fg: var(--dark);
+  --muted: var(--soft-on-paper);
   --rule: var(--rule-on-light);
   --plate: var(--plate-on-light);
   --trace: var(--trace-on-paper);
   --pulse: var(--pulse-on-paper);
-}
-[data-ground="sage"] {
-  --trace: var(--trace-on-sage);
-  --pulse: var(--pulse-on-sage);
 }
 @media (prefers-color-scheme: light) {
   :root {
@@ -340,6 +323,8 @@ html:not(.menu-open):is(.paused, :has(.socket.connected)) header[data-on="live"]
 header .action {
   background: var(--live);
   color: var(--ink);
+  /* Orange alone is too close to the light grounds. */
+  border-color: var(--ink);
 }
 header .action:hover {
   background: color-mix(in srgb, var(--live) 84%, var(--light));
@@ -1130,7 +1115,7 @@ h1 strong {
   height: auto;
   border-radius: 12px;
 }
-/* The same picture in two greens. It lifts off as the picture reaches its place. */
+/* The same picture in two greys. It lifts off as the picture reaches its place. */
 .project :is(.shot, .detail) canvas {
   position: absolute;
   inset: 0;
@@ -1525,7 +1510,8 @@ footer.block {
   width: 57.5%;
 }
 .pairs path {
-  stroke: var(--live);
+  /* Orange would vanish on the orange pair. */
+  stroke: var(--light);
   stroke-width: 7;
   stroke-linecap: round;
   stroke-dasharray: 0.1 2;
@@ -1684,6 +1670,7 @@ footer.block {
     translate: 0 var(--y);
   }
   .fan .specimen h3 {
+    white-space: nowrap;
     font-size: var(--n);
     font-weight: 740;
     line-height: var(--lh);
@@ -1692,8 +1679,22 @@ footer.block {
     transform-origin: 0 0;
     transition: color 0.3s;
   }
-  .fan .specimen.current h3 {
-    color: var(--live);
+  .fan .specimen:not(.current) h3 {
+    color: var(--muted);
+  }
+  /* The link light beside the skill being read. */
+  .fan .specimen h3::after {
+    content: "";
+    display: inline-block;
+    width: 0.16em;
+    height: 0.16em;
+    margin-inline-start: 0.14em;
+    background: var(--live);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .fan .specimen.current h3::after {
+    opacity: 1;
   }
   .fan .specimen :is(p, small) {
     translate: 0 calc((var(--a) - 1) * (1 - var(--k)) * var(--n) * var(--lh));
@@ -1939,8 +1940,8 @@ footer h2 {
   width: clamp(35px, 5vw, 84px);
   aspect-ratio: 1.7;
   border-radius: 12% / 19%;
-  background: linear-gradient(165deg,#818470,#34372c 38%,#191c13 70%);
-  box-shadow: inset 0 1px 1px #fff9, 0 3px 0 #101209, 0 6px 7px #28350044;
+  background: linear-gradient(165deg,#818470,#343632 38%,#181916 70%);
+  box-shadow: inset 0 1px 1px #fff9, 0 3px 0 #101209, 0 6px 7px #0004;
 }
 .story .socket { display: block; }
 .socket i {
@@ -1962,7 +1963,7 @@ footer h2 {
   position: absolute;
   inset: 57% 3% 2%;
   border-radius: 0 0 5px 5px;
-  background: linear-gradient(#696c5d,#292c21 24%,#11130d);
+  background: linear-gradient(#696c5d,#292b27 24%,#11130d);
 }
 .socket::after {
   content: "";

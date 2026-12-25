@@ -18,7 +18,7 @@ export function createCable() {
     const wave = Math.max(0, (time - transit) / spread);
     contact.style.setProperty("--charge", String(ease(wave)));
     const flash = Math.max(0, 1 - Math.abs(time - transit) / 180);
-    socket.style.filter = flash ? `brightness(${1 + flash}) drop-shadow(0 0 ${18 * flash}px #f7ffb0)` : "";
+    socket.style.filter = flash ? `brightness(${1 + flash}) drop-shadow(0 0 ${18 * flash}px #ffe2c4)` : "";
     plug.style.filter = flash ? `brightness(${1 + flash})` : "";
   }
   function connect(active: boolean) {
@@ -249,7 +249,7 @@ export function createCable() {
         ctx.setTransform(factor, 0, 0, factor, joint * ratio, neck * ratio);
         ctx.globalCompositeOperation = "destination-over";
         ctx.lineWidth = 45;
-        ctx.strokeStyle = "#a5b817";
+        ctx.strokeStyle = "#b8540f";
         ctx.stroke(core);
         ctx.globalCompositeOperation = "source-over";
         if (pulse > 0 && pulse < 1) {
@@ -262,8 +262,8 @@ export function createCable() {
           ctx.setLineDash([band, distance + band]);
           ctx.lineDashOffset = -head;
           ctx.lineWidth = 42;
-          ctx.strokeStyle = "#edff65";
-          ctx.shadowColor = "#cfff00";
+          ctx.strokeStyle = "#ffd0a3";
+          ctx.shadowColor = "#ff8a2a";
           ctx.shadowBlur = 18 * ratio;
           ctx.stroke(core);
           ctx.strokeStyle = "#fff";

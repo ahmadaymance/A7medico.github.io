@@ -100,7 +100,7 @@ export function createReveal(hero: HTMLElement) {
     sheet.height = canvas.height;
     const ctx = sheet.getContext("2d")!;
     ctx.scale(ratio, ratio);
-    ctx.fillStyle = "#d1fc1c";
+    ctx.fillStyle = "#ff7a1a";
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = "#10110f";
     ctx.textBaseline = "middle";
