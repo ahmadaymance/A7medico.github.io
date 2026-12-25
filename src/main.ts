@@ -83,7 +83,11 @@ function ride(section: HTMLElement) {
 document.addEventListener("click", (event) => {
   const link = (event.target as Element).closest("a");
   if (!link) return;
-  if (!nav.hidden) toggleMenu(false);
+  if (!nav.hidden) {
+    toggleMenu(false);
+    // The scrollbar is back, so the page is narrower than when it was last measured.
+    story.layout();
+  }
   if (
     !smooth ||
     event.defaultPrevented ||
@@ -113,6 +117,58 @@ document.addEventListener("keydown", (event) => {
     toggleMenu(false);
     menu.focus();
   }
+});
+
+// The strip of projects comes to rest on one of them. Lenis's own snap either pulls back a
+// single notch of the wheel or, when it follows the direction, skips the first project.
+const work = get("#projects");
+let resting = -1;
+let nudged = false;
+let touching = false;
+let pause = 0;
+function show(index: number) {
+  const stop = story.stops()[Math.max(0, Math.min(2, index))];
+  if (stop !== undefined) smooth?.scrollTo(stop, { duration: calm.matches ? 0 : 0.7 });
+}
+const position = () => {
+  const [first, second] = story.stops();
+  return first === undefined ? -1 : (scrollY - first) / (second! - first);
+};
+function settle() {
+  const at = position();
+  const near = Math.round(at);
+  if (at < -0.01 || at > 2.01) resting = -1;
+  else if (Math.abs(at - near) < 0.005) resting = near;
+  else if (nudged && !touching && nav.hidden && !riding) {
+    // From outside, take the nearest. From a project, a small push moves on by one.
+    const moved = at - resting;
+    show(resting < 0 ? near : resting + Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved))));
+  }
+  nudged = false;
+}
+const wait = () => {
+  clearTimeout(pause);
+  pause = window.setTimeout(settle, 160);
+};
+addEventListener("scroll", wait, { passive: true });
+for (const name of ["wheel", "keydown", "touchend", "touchcancel"])
+  addEventListener(name, () => {
+    nudged = true;
+    if (name.startsWith("touch")) touching = false;
+    wait();
+  }, { passive: true });
+// A link or button names its own destination, so the last key pressed no longer counts.
+addEventListener("click", () => (nudged = false), true);
+addEventListener("touchstart", () => (touching = true), { passive: true });
+get(".pager").onclick = (event) => {
+  const button = (event.target as Element).closest("button");
+  if (button) show(Math.round(position()) + (button.nextElementSibling ? -1 : 1));
+};
+work.addEventListener("keydown", (event) => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!way || !story.stops().length) return;
+  event.preventDefault();
+  show(Math.round(position()) + (arabic ? -way : way));
 });
 
 // Keep the language and motion settings independent.

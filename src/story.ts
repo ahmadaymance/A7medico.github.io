@@ -132,69 +132,24 @@ function createPreview(shot: HTMLAnchorElement) {
   });
 }
 
-// The picture in two greys, baked once so the page never runs a live filter.
-function duotone(img: HTMLImageElement, canvas: HTMLCanvasElement) {
-  canvas.width = 800;
-  canvas.height = Math.round((800 * img.naturalHeight) / img.naturalWidth);
-  const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  for (const [mode, fill] of [
-    ["color", "#808080"],
-    ["multiply", "#d2d0c4"],
-    ["lighten", "#191b18"],
-  ] as const) {
-    ctx.globalCompositeOperation = mode;
-    ctx.fillStyle = fill;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
-}
-
 export function createStory() {
   document.querySelectorAll<HTMLAnchorElement>(".shot").forEach(createPreview);
   const projects = el("#projects");
   const strip = el(".track");
-  const lines = el(".gallery .traces");
   const chapters = all(".project");
   const grounds = all(".ground");
-  const shots = all(".shot");
-  const details = all(".detail");
-  const tints = [...shots, ...details].map((tile) => {
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true");
-    tile.querySelector("img")!.after(canvas);
-    return { tile, canvas };
-  });
-  let baked = false;
-  // One at a time, so no frame has to bake them all.
-  async function bake() {
-    baked = true;
-    for (const { tile, canvas } of tints) {
-      const img = tile.querySelector("img")!;
-      img.loading = "eager";
-      // A picture that fails to load keeps an empty canvas over its description.
-      await img.decode().then(() => duotone(img, canvas)).catch(() => {});
-    }
-  }
   const anchors = all(".chapter-anchor");
   const wide = matchMedia("(min-width: 900px) and (min-aspect-ratio: 11/10) and (min-height: 560px)");
-  // Distance from the start of the strip, in reading direction.
-  function offset(node: HTMLElement) {
-    return document.dir === "rtl"
-      ? strip.offsetWidth - node.offsetLeft - node.offsetWidth
-      : node.offsetLeft;
-  }
+  const [previous, following] = [...document.querySelectorAll<HTMLButtonElement>(".pager button")];
+  const count = el(".pager span");
+  // Where each project rests, in page scroll. Empty while they are stacked.
+  let stops: number[] = [];
   // Keyboard focus can land on a link that is still beyond the edge of the gallery.
   strip.addEventListener("focusin", (event) => {
     const target = event.target as HTMLElement;
-    if (!enabled || !wide.matches || !target.matches(":focus-visible")) return;
-    const rect = target.getBoundingClientRect();
-    if (rect.left >= 0 && rect.right <= innerWidth) return;
-    const ahead = rect.left + rect.width / 2 - innerWidth / 2;
-    // Scrolling only moves the strip while it is pinned, so aim from where the pin starts.
-    const start = box(projects).top;
-    const run = projects.offsetHeight - innerHeight;
-    const along = Math.max(0, Math.min(run, scrollY - start)) + (document.dir === "rtl" ? -ahead : ahead);
-    window.scrollTo({ top: start + Math.max(0, Math.min(run, along)), behavior: "instant" });
+    const stop = stops[chapters.indexOf(target.closest<HTMLElement>(".project")!)];
+    if (stop === undefined || !target.matches(":focus-visible")) return;
+    if (Math.abs(scrollY - stop) > 1) window.scrollTo({ top: stop, behavior: "instant" });
   });
   const cable = createCable();
   const credits = el("#contact");
@@ -371,17 +326,15 @@ export function createStory() {
     }
     const run = across ? strip.scrollWidth - vw : 0;
     projects.style.height = across ? run + vh + "px" : "";
+    const start = box(projects).top;
+    stops = across ? chapters.map((_, i) => start + i * vw) : [];
     anchors.forEach((anchor, i) => {
-      const chapter = chapters[i]!;
-      anchor.style.top = (across
-        ? Math.min(run, Math.max(0, offset(chapter) - vw * 0.06))
-        : box(chapter).top - box(projects).top) + "px";
+      anchor.style.top = (stops[i] ?? box(chapters[i]!).top) - start + "px";
     });
     if (!enabled) return;
     // Rotating or narrowing the window can leave the sideways gallery mid-slide.
     if (!across)
-      for (const node of [strip, lines, ...details, ...shots])
-        for (const prop of ["transform", "translate", "scale", "--slide"]) node.style.removeProperty(prop);
+      strip.style.removeProperty("transform");
     scenes = [];
     const foot = box(credits);
     const pageHeight = document.documentElement.scrollHeight;
@@ -422,20 +375,12 @@ export function createStory() {
       spoken.forEach((word, i) => word.classList.toggle("lit", i < read * spoken.length));
     });
 
-    const start = box(projects).top;
-    const middles = details.map((detail) => {
-      const chapter = detail.closest<HTMLElement>(".project")!;
-      return offset(chapter) + chapter.offsetWidth * 0.8;
-    });
     // The ground turns once a project is a little past the middle of the window.
-    const turns = chapters.map((chapter) =>
-      across ? start + offset(chapter) - vw * 0.55 : box(chapter).top - vh * 0.55,
-    );
-    const edges = shots.map((shot) => offset(shot.closest<HTMLElement>(".project")!));
-    [strip, lines, ...details, ...shots].forEach((node) => reset.add(node));
+    const turns = chapters.map((chapter, i) => (across ? stops[i]! - vw * 0.55 : box(chapter).top - vh * 0.55));
+    reset.add(strip);
     let shown = -1;
-    track(start - vh * 1.5, start + projects.offsetHeight, (scroll) => {
-      if (!baked && scroll > start - vh * 1.5) void bake();
+    let place = -1;
+    track(start - vh, start + projects.offsetHeight, (scroll) => {
       const turn = turns.filter((at) => scroll >= at).length;
       if (turn !== shown) {
         shown = turn;
@@ -445,26 +390,14 @@ export function createStory() {
       if (!across) return;
       const x = clamp((scroll - start) / Math.max(1, run)) * run;
       strip.style.transform = `translate3d(${-rtl * x}px,0,0)`;
-      lines.style.setProperty("--slide", -rtl * x * 0.18 + "px");
-      // Each site grows to full size as it comes in from the edge.
-      shots.forEach((shot, i) => {
-        shot.style.scale = String(0.8 + 0.2 * ease((x + vw - edges[i]!) / (vw * 0.8)));
-      });
-      // The small pictures sit nearer the reader and travel slightly faster.
-      details.forEach((detail, i) => {
-        detail.style.translate = rtl * (middles[i]! - x - vw / 2) * 0.16 + "px 0";
-      });
+      const next = Math.round(x / vw);
+      if (next === place) return;
+      place = next;
+      count.textContent = `0${next + 1}/03`;
+      // Not disabled, which would drop keyboard focus at either end.
+      previous!.setAttribute("aria-disabled", String(next === 0));
+      following!.setAttribute("aria-disabled", String(next === 2));
     });
-    // The last picture never travels far, so it finishes with the gallery.
-    for (const { tile, canvas } of tints) {
-      const span = across ? vw * 0.45 : vh * 0.45;
-      const settled = across
-        ? Math.min(start + run, start + offset(tile) - vw * 0.3)
-        : box(tile).top - vh * 0.45;
-      track(settled - span, settled, (scroll) => {
-        canvas.style.opacity = String(1 - ease((scroll - settled + span) / span));
-      });
-    }
     // --p counts stops, 0 to 4. The packet waits at each one, then crosses to the next.
     const tripTop = box(trip).top;
     const tripRun = trip.offsetHeight - vh;
@@ -559,8 +492,6 @@ export function createStory() {
           "transform",
           "--p",
           "--q",
-          "scale",
-          "--slide",
           "--hold",
           "--shade",
           "border-radius",
@@ -578,5 +509,5 @@ export function createStory() {
   addEventListener("resize", layout);
   calm.addEventListener("change", layout);
   document.fonts.ready.then(layout);
-  return { draw, enable, layout, dropCable: cable.start, surge: cable.surge, eject: cable.eject };
+  return { draw, enable, layout, stops: () => stops, dropCable: cable.start, surge: cable.surge, eject: cable.eject };
 }

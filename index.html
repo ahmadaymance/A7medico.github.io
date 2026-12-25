@@ -79,8 +79,8 @@
       <a href="#skills" data-ar="المهارات">Skills</a>
       <a href="#contact" data-ar="التواصل">Contact</a>
       <div class="nav-work">
-        <a href="#work-1"><img src="/iotguard.webp" loading="lazy" width="1600" height="1024" alt="" /><span>IoTGuard</span></a>
-        <a href="#work-2"><img src="/subnetlab.webp" loading="lazy" width="1600" height="1024" alt="" /><span>SubnetLab</span></a>
+        <a href="#work-1"><img src="/subnetlab.webp" loading="lazy" width="1600" height="1024" alt="" /><span>SubnetLab</span></a>
+        <a href="#work-2"><img src="/iotguard.webp" loading="lazy" width="1600" height="1024" alt="" /><span>IoTGuard</span></a>
         <a href="#work-3"><img src="/aureum.webp" loading="lazy" width="1600" height="1024" alt="" /><span>Aureum</span></a>
       </div>
       <button id="motion" aria-pressed="false"><i></i><span>Pause motion</span></button>
@@ -141,7 +141,7 @@
           <div class="campus" dir="ltr" aria-hidden="true"></div>
           <div class="brief">
             <h2 id="packet-title" data-ar="حزمة واحدة وخمس محطات">One packet, five stops</h2>
-            <a class="link" href="#work-2" data-ar="ابنِ هذه الشبكة في SubnetLab">Build this network in SubnetLab</a>
+            <a class="link" href="#work-1" data-ar="ابنِ هذه الشبكة في SubnetLab">Build this network in SubnetLab</a>
             <a class="link onward" href="#projects" data-ar="انتقل إلى المشاريع">Skip to projects</a>
           </div>
           <ol class="stops">
@@ -199,15 +199,40 @@
         <div id="work-3" class="chapter-anchor"></div>
         <div class="gallery">
           <i class="traces" aria-hidden="true"></i>
+          <div class="brief">
+            <h2 id="work-title" data-ar="ثلاثة مشاريع تعمل الآن">Three projects, all live</h2>
+            <div class="pager">
+              <button aria-label="Previous project" data-ar-label="المشروع السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6" /></svg></button>
+              <span dir="ltr" aria-hidden="true">01/03</span>
+              <button aria-label="Next project" data-ar-label="المشروع التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></button>
+            </div>
+          </div>
           <div class="track">
-            <h2 id="work-title" data-ar="ثلاثة مشاريع تعمل الآن"><b>Three projects,</b> all live</h2>
             <article class="project" aria-labelledby="project-1">
+            <a class="shot" href="https://unipathportal.vercel.app/#" aria-haspopup="dialog" aria-label="Try it here: SubnetLab" data-ar-label="جرّبه هنا: SubnetLab">
+              <img loading="lazy" width="1600" height="1024" src="/subnetlab.webp" alt="SubnetLab campus topology with a router, two switches and four PCs" data-ar-alt="مخطط شبكة في SubnetLab يضم موجّهًا ومحوّلين وأربعة حواسيب" />
+              <span class="try" data-ar="جرّبه هنا">Try it here</span>
+            </a>
+            <div class="case">
+              <h3 id="project-1">SubnetLab</h3>
+              <p class="kind" data-ar="محاكاة الشبكات">Network simulation</p>
+              <p data-ar="مختبر شبكات لا يحتاج إلى أجهزة، بل إلى متصفح فقط. صِل الموجّهات والمحوّلات والحواسيب، واضبط عناوينها، واكتب أوامر شبيهة بأوامر Cisco، وشاهد حركة الحزم.">
+                A network lab that needs no equipment, only a browser. Connect routers, switches and PCs, set their addresses, type Cisco-style commands and watch the packets move.
+              </p>
+              <p class="tools" dir="ltr">IPv4, subnetting, VLANs, routing</p>
+              <div class="buttons">
+                <a class="action" href="https://unipathportal.vercel.app/#" aria-label="Live: SubnetLab" data-ar-label="الموقع: SubnetLab" data-ar="الموقع">Live</a>
+                <a class="action outline" href="https://github.com/ahmadaymance/SubnetLab" aria-label="GitHub: SubnetLab">GitHub</a>
+              </div>
+            </div>
+            </article>
+            <article class="project" aria-labelledby="project-2">
             <a class="shot" href="https://iotguard-five.vercel.app/#features" aria-haspopup="dialog" aria-label="Try it here: IoTGuard" data-ar-label="جرّبه هنا: IoTGuard">
               <img loading="lazy" width="1600" height="1024" src="/iotguard.webp" alt="IoTGuard edge security homepage with a blue traffic visualization" data-ar-alt="الصفحة الرئيسية لموقع IoTGuard مع رسم أزرق لحركة الشبكة" />
               <span class="try" data-ar="جرّبه هنا">Try it here</span>
             </a>
             <div class="case">
-              <h3 id="project-1">IoTGuard</h3>
+              <h3 id="project-2">IoTGuard</h3>
               <p class="kind" data-ar="أمن الشبكات، مشروع التخرج">Network security, senior project</p>
               <p data-ar="نظام كشف تسلل يعمل على Raspberry Pi. يراقب Suricata حركة المرور، ويقيّمها LightGBM وIsolationForest، ويوضح SHAP العوامل التي أطلقت كل تنبيه.">
                 An intrusion detector that runs on a Raspberry Pi. Suricata watches the traffic, LightGBM and IsolationForest score it, and SHAP shows which features raised each alert.
@@ -218,30 +243,10 @@
               </dl>
               <p class="tools" dir="ltr">Suricata, LightGBM, IsolationForest, SHAP, Raspberry Pi</p>
               <div class="buttons">
-                <a class="action" href="https://iotguard-five.vercel.app/#features" data-ar="افتح الموقع">Open live site</a>
-                <a class="link" href="https://github.com/ahmadaymance/iotguard" data-ar="الشيفرة المصدرية">Source code</a>
+                <a class="action" href="https://iotguard-five.vercel.app/#features" aria-label="Live: IoTGuard" data-ar-label="الموقع: IoTGuard" data-ar="الموقع">Live</a>
+                <a class="action outline" href="https://github.com/ahmadaymance/iotguard" aria-label="GitHub: IoTGuard">GitHub</a>
               </div>
             </div>
-            <div class="detail"><img loading="lazy" width="760" height="950" src="/iotguard-detail.webp" alt="The IoTGuard stack drawn in layers: a shield over a processor, detection modules and a rack of servers" data-ar-alt="طبقات نظام IoTGuard: درع فوق معالج، ثم وحدات الكشف، ثم خوادم" /></div>
-            </article>
-            <article class="project" aria-labelledby="project-2">
-            <a class="shot" href="https://unipathportal.vercel.app/#" aria-haspopup="dialog" aria-label="Try it here: SubnetLab" data-ar-label="جرّبه هنا: SubnetLab">
-              <img loading="lazy" width="1600" height="1024" src="/subnetlab.webp" alt="SubnetLab campus topology with a router, two switches and four PCs" data-ar-alt="مخطط شبكة في SubnetLab يضم موجّهًا ومحوّلين وأربعة حواسيب" />
-              <span class="try" data-ar="جرّبه هنا">Try it here</span>
-            </a>
-            <div class="case">
-              <h3 id="project-2">SubnetLab</h3>
-              <p class="kind" data-ar="محاكاة الشبكات">Network simulation</p>
-              <p data-ar="مختبر شبكات لا يحتاج إلى أجهزة، بل إلى متصفح فقط. صِل الموجّهات والمحوّلات والحواسيب، واضبط عناوينها، واكتب أوامر شبيهة بأوامر Cisco، وشاهد حركة الحزم.">
-                A network lab that needs no equipment, only a browser. Connect routers, switches and PCs, set their addresses, type Cisco-style commands and watch the packets move.
-              </p>
-              <p class="tools" dir="ltr">IPv4, subnetting, VLANs, routing</p>
-              <div class="buttons">
-                <a class="action" href="https://unipathportal.vercel.app/#" data-ar="افتح الموقع">Open live site</a>
-                <a class="link" href="https://github.com/ahmadaymance/SubnetLab" data-ar="الشيفرة المصدرية">Source code</a>
-              </div>
-            </div>
-            <div class="detail"><img loading="lazy" width="860" height="778" src="/subnetlab-detail.webp" alt="Router R1 connected through switch SW1 to PC1 and PC2 in SubnetLab" data-ar-alt="الموجّه R1 متصل عبر المحوّل SW1 بالحاسوبين PC1 وPC2 في SubnetLab" /></div>
             </article>
             <article class="project" aria-labelledby="project-3">
             <a class="shot" href="https://aureum-liart.vercel.app/#journal" aria-haspopup="dialog" aria-label="Try it here: Aureum" data-ar-label="جرّبه هنا: Aureum">
@@ -256,11 +261,10 @@
               </p>
               <p class="tools" dir="ltr">Node.js, Express, REST API</p>
               <div class="buttons">
-                <a class="action" href="https://aureum-liart.vercel.app/#journal" data-ar="افتح الموقع">Open live site</a>
-                <a class="link" href="https://github.com/ahmadaymance/aureum" data-ar="الشيفرة المصدرية">Source code</a>
+                <a class="action" href="https://aureum-liart.vercel.app/#journal" aria-label="Live: Aureum" data-ar-label="الموقع: Aureum" data-ar="الموقع">Live</a>
+                <a class="action outline" href="https://github.com/ahmadaymance/aureum" aria-label="GitHub: Aureum">GitHub</a>
               </div>
             </div>
-            <div class="detail"><img loading="lazy" width="660" height="855" src="/aureum-detail.webp" alt="Convergence, a green and gold abstract painting in the Aureum collection" data-ar-alt="لوحة Convergence التجريدية بالأخضر والذهبي من مجموعة Aureum" /></div>
             </article>
           </div>
         </div>
@@ -288,7 +292,7 @@
             <div>
               <h3 data-ar="بكالوريوس هندسة الحاسوب">BSc Computer Engineering</h3>
               <p class="place" data-ar="جامعة تيد، أنقرة">TED University, Ankara</p>
-              <p><a class="link" href="#work-1" data-ar="مشروع التخرج: IoTGuard">Senior project: IoTGuard</a></p>
+              <p><a class="link" href="#work-2" data-ar="مشروع التخرج: IoTGuard">Senior project: IoTGuard</a></p>
             </div>
           </div>
           <div id="training" class="row">
