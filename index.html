@@ -153,14 +153,62 @@
             interested in how data <em>travels</em> through a network and how to
             keep it <em>secure.</em>
           </p>
-          <a class="packet-link" href="#work-2">
-            <span data-ar="تتبّع حزمة من PC1 إلى PC3 في SubnetLab">Trace a packet from PC1 to PC3 in SubnetLab</span>
-            <ol class="route" dir="ltr">
-              <li><b>PC1</b><span>192.168.10.11</span></li><li><b>SW1</b></li><li><b>R1</b><span>192.168.10.1</span></li><li><b>SW2</b></li><li><b>PC3</b><span>192.168.20.11</span></li>
-            </ol>
-          </a>
         </section>
       </div>
+      <section id="packet" data-ground="ink" aria-labelledby="packet-title">
+        <div class="stage">
+          <i class="traces" aria-hidden="true"></i>
+          <div class="brief">
+            <h2 id="packet-title" data-ar="حزمة واحدة وخمس محطات">One packet, five stops</h2>
+            <a class="link" href="#work-2" data-ar="ابنِ هذه الشبكة في SubnetLab">Build this network in SubnetLab</a>
+          </div>
+          <ol class="stops">
+              <li style="--i: 0">
+                <h3 dir="ltr">PC1</h3>
+                <p data-ar="PC3 في شبكة فرعية أخرى، لذلك يوجّه PC1 الإطار إلى بوابته R1.">PC3 is on another subnet, so PC1 addresses the frame to its gateway, R1.</p>
+              </li>
+              <li style="--i: 1">
+                <h3 dir="ltr">SW1</h3>
+                <p data-ar="يقرأ المحوّل عنوان MAC الوجهة ويمرّر الإطار عبر منفذ واحد، ولا يغيّر فيه شيئاً.">The switch reads the destination MAC address and forwards the frame out of one port. It changes nothing.</p>
+              </li>
+              <li style="--i: 2">
+                <h3 dir="ltr">R1</h3>
+                <p data-ar="يزيل الموجّه ترويسة Ethernet، ويجد المسار إلى 192.168.20.0/24، ويُنقص قيمة TTL بمقدار واحد، ثم يكتب ترويسة جديدة.">The router removes the Ethernet header, finds the route to 192.168.20.0/24, lowers the TTL by one and writes a new header.</p>
+              </li>
+              <li style="--i: 3">
+                <h3 dir="ltr">SW2</h3>
+                <p data-ar="محوّل آخر بالمهمة نفسها، لكن الإطار موجّه الآن إلى PC3.">Another switch, same job. This time the frame is addressed to PC3.</p>
+              </li>
+              <li style="--i: 4">
+                <h3 dir="ltr">PC3</h3>
+                <p data-ar="تصل الحزمة. استُبدلت ترويسة Ethernet في الطريق، أما عناوين IP فلم تتغيّر.">The packet arrives. Its Ethernet header was replaced on the way, but its IP addresses never changed.</p>
+              </li>
+          </ol>
+          <div class="frame" dir="ltr" aria-hidden="true">
+            <div class="cell ethernet">
+              <div class="face">
+                <small>Ethernet</small><div><span data-ar="من">From</span><b>PC1</b></div><div><span data-ar="إلى">To</span><b>R1</b></div>
+              </div>
+              <div class="face fresh">
+                <small>Ethernet</small><div><span data-ar="من">From</span><b>R1</b></div><div><span data-ar="إلى">To</span><b>PC3</b></div>
+              </div>
+            </div>
+            <div class="cell ip">
+              <div class="face">
+                <small>IP</small><div><span data-ar="من">From</span><b>192.168.10.11</b></div><div><span data-ar="إلى">To</span><b>192.168.20.11</b></div>
+              </div>
+            </div>
+            <div class="cell ttl">
+              <div class="face"><small>TTL</small><b>64</b></div>
+              <div class="face fresh"><small>TTL</small><b>63</b></div>
+            </div>
+            <div class="cell data"><div class="face"><small data-ar="البيانات">Data</small></div></div>
+          </div>
+          <div class="rail" dir="ltr" aria-hidden="true">
+            <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i><i style="--i: 3"></i><i style="--i: 4"></i>
+          </div>
+        </div>
+      </section>
       <section id="projects" data-ground="ink" aria-labelledby="work-title">
         <div id="work-1" class="chapter-anchor"></div>
         <div id="work-2" class="chapter-anchor"></div>

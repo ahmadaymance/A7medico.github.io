@@ -220,7 +220,7 @@ addEventListener(
 function setPaused(stop: boolean) {
   // Changing motion mode changes sticky track heights. Preserve the reading position.
   const landmarks = [
-    ...document.querySelectorAll<HTMLElement>(".scene,#projects,.chapter-anchor,footer"),
+    ...document.querySelectorAll<HTMLElement>(".scene,#packet,#projects,.chapter-anchor,footer"),
   ];
   const current = landmarks
     .filter((node) => node.getBoundingClientRect().top <= innerHeight * 0.35)

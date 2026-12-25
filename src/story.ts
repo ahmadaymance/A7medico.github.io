@@ -179,11 +179,7 @@ export function createStory() {
       );
     }
   }
-  const route = el(".route");
-  const hops = all(".route li");
-  const packet = document.createElement("i");
-  packet.className = "packet";
-  route.append(packet);
+  const trip = el("#packet");
   const specimens = all(".specimen");
   const wires = document.querySelectorAll<SVGPathElement>(".pairs path");
   let featured = -1;
@@ -284,7 +280,9 @@ export function createStory() {
     const dawn = across
       ? start + offset(chapters[1]!) - vw * 0.55
       : box(chapters[1]!).top - vh * 0.55;
-    [strip, lines, ...details].forEach((node) => reset.add(node));
+    const shots = all(".shot");
+    const edges = shots.map((shot) => offset(shot.closest<HTMLElement>(".project")!));
+    [strip, lines, ...details, ...shots].forEach((node) => reset.add(node));
     let awake = false;
     track(start - vh * 1.5, start + projects.offsetHeight, (scroll) => {
       if (!awake && scroll > start - vh * 1.5) {
@@ -296,21 +294,24 @@ export function createStory() {
       const x = clamp((scroll - start) / Math.max(1, run)) * run;
       strip.style.transform = `translate3d(${-rtl * x}px,0,0)`;
       lines.style.transform = `translate3d(${-rtl * x * 0.18}px,0,0)`;
+      // Each site grows to full size as it comes in from the edge.
+      shots.forEach((shot, i) => {
+        shot.style.scale = String(0.8 + 0.2 * ease((x + vw - edges[i]!) / (vw * 0.8)));
+      });
       // The small pictures sit nearer the reader and travel slightly faster.
       details.forEach((detail, i) => {
-        detail.style.translate = rtl * (middles[i]! - x - vw / 2) * 0.09 + "px 0";
+        detail.style.translate = rtl * (middles[i]! - x - vw / 2) * 0.16 + "px 0";
       });
     });
-    // The packet crosses SubnetLab's campus network as the page moves.
-    const path = naturalBox(route);
-    const upright = hops[0]!.offsetTop !== hops.at(-1)!.offsetTop;
-    const stops = hops.map((hop) => upright ? hop.offsetTop : hop.offsetLeft);
-    reset.add(route);
-    track(path.top - vh, path.top + vh, (scroll) => {
-      const f = ease((scroll - path.top + vh * 0.85) / (vh * 0.75));
-      const at = f * stops.at(-1)!;
-      route.style.setProperty("--at", at + "px");
-      hops.forEach((hop, i) => hop.classList.toggle("passed", at >= stops[i]! - 1));
+    // --p counts stops, 0 to 4. The packet waits at each one, then crosses to the next.
+    const tripTop = box(trip).top;
+    const tripRun = trip.offsetHeight - vh;
+    reset.add(trip);
+    track(tripTop - vh, tripTop + tripRun, (scroll) => {
+      const at = clamp((scroll - tripTop) / tripRun) * 4.7;
+      const stop = Math.min(4, Math.floor(at));
+      const p = stop === 4 ? 4 : stop + ease((at - stop - 0.45) / 0.55);
+      trip.style.setProperty("--p", p.toFixed(4));
     });
     track(foot.top - vh, pageHeight, (scroll) => {
       credits.style.borderRadius = curve(1 - ease((scroll + vh - foot.top) / Math.min(vh, last)));
@@ -347,7 +348,8 @@ export function createStory() {
         for (const prop of [
           "translate",
           "transform",
-          "--at",
+          "--p",
+          "scale",
           "--hold",
           "--shade",
           "border-radius",
@@ -356,7 +358,6 @@ export function createStory() {
       }
       reset.clear();
       scenes = [];
-      hops.forEach((hop) => hop.classList.add("passed"));
     }
     layout();
   }
