@@ -377,8 +377,18 @@ export function createStory() {
     reset.add(credits);
 
     const sentence = naturalBox(statement);
-    track(sentence.top - vh, sentence.top + sentence.height, (scroll) => {
-      const read = (scroll + vh * (diving ? 0.5 : 0.72) - sentence.top) / (sentence.height + vh * 0.12);
+    if (way) {
+      // A section taller than the window waits where its sentence has the middle.
+      const about = statement.closest<HTMLElement>(".sheet")!;
+      const bar = el("header").offsetHeight;
+      const lift = sentence.top - way.end - bar - (vh - bar - sentence.height) / 2;
+      reset.add(about);
+      about.style.setProperty("--hold", -Math.max(0, Math.min(about.offsetHeight - vh, lift)) + "px");
+    }
+    track(sentence.top - vh, way ? way.end + vh : sentence.top + sentence.height, (scroll) => {
+      const read = way
+        ? (scroll - way.end + vh * 0.15) / (vh * 0.65)
+        : (scroll + vh * 0.72 - sentence.top) / (sentence.height + vh * 0.12);
       spoken.forEach((word, i) => word.classList.toggle("lit", i < read * spoken.length));
     });
 

@@ -1383,6 +1383,16 @@ footer.block {
   position: sticky;
   top: calc(100svh - var(--hero));
 }
+/* About waits to be read, or the speed of the dive would carry it straight past. */
+.story .diving + #about::after {
+  content: "";
+  display: block;
+  height: 80svh;
+}
+.story .diving + #about > .sheet {
+  position: sticky;
+  top: var(--hold, 0px);
+}
 .dive {
   position: fixed;
   z-index: 8;
