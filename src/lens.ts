@@ -307,11 +307,11 @@ export function createLens(hero: HTMLElement, inside: () => Inside | undefined) 
     if (stale && !moved()) layout();
     const step = Math.min(50, now - last);
     last = now;
-    // Left alone it takes itself round the hero: once for a mouse, for good on a touch screen.
+    // Left alone it takes itself round the hero: once for a mouse, twice there and back on a touch screen.
     const legs = tour.length - 1;
     const leg = begun < 0 ? -1 : Math.max(0, now - begun) / 1100;
     const lap = legs * 2;
-    const touring = !held && leg >= 0 && (!fine.matches || leg < legs);
+    const touring = !held && leg >= 0 && leg < (fine.matches ? legs : lap * 2);
     if (touring) {
       const place = leg % lap;
       const spot = place > legs ? lap - place : place;
